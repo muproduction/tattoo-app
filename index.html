@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="made" content="2026122801"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[)/.test(location.hostname))location.protocol='https:'</script><!-- 보안 연결이 아니면 카메라가 안 켜진다 -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타투 도안 만들기</title>
+<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
+<link id="webfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
+<style>
+/* White drawing table on top, ink-black tool tray below it. Vermilion marks the one main action and the picked style */
+:root{color-scheme:dark;--bg:#161616;--tile:#2a2a2a;--on:#474747;--line:#3a3a3a;--ink:#fff;--soft:#b9b9b9;--red:#ff5b4a;--paper:#fff;--ph:42vh;--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+@supports(height:1svh){:root{--ph:42svh}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
+header{background:var(--paper);color:#161616;padding:12px 16px 3px;margin-bottom:-1px;position:relative}
+h1{font:400 21px/1.1 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+button,.pick{font:600 15px/1.2 var(--f);min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.pick{position:relative}
+.main{background:var(--red);color:#1d0a08}
+.pick:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+button[aria-pressed=true]{background:#fff;color:#161616}
+button:disabled{opacity:.4;cursor:default}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stage{position:sticky;top:0;z-index:2;background:var(--paper)}
+#paper{background:var(--paper);display:grid;place-items:center;height:var(--ph);position:relative;overflow:hidden}
+#paper.drop{outline:4px dashed var(--red);outline-offset:-10px}
+#view{max-width:100%;max-height:100%;display:block}
+#view.live{touch-action:none;cursor:crosshair}
+#view.move{cursor:move}
+.row:has(>#camflip:not([hidden])){justify-content:center;gap:28px}
+#live[data-on=true],#camflip{flex:0 0 60px;height:60px;padding:0;border-radius:50%}#live[data-on=true] .ic,#camflip .ic{width:26px;height:26px}
+#camshot{display:flex;width:76px;height:76px;margin:16px auto 14px;padding:0;border-radius:50%;background:#fff;color:#161616;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #161616}
+#camshot .ic{width:32px;height:32px}#camshot:active{background:var(--red)}
+.row~#livehelp{margin-top:12px}
+#grip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#grip>button{flex-direction:column;gap:4px;min-height:56px;padding:5px 2px;font-size:13px}
+.row:has(>#bodysave:not([hidden])){justify-content:center;gap:28px}
+#bodypick:not(.main),#bodysave{flex:0 0 52px;height:52px;padding:0;border-radius:50%}#bodypick:not(.main) .ic,#bodysave .ic{width:26px;height:26px}
+.row+#fit,#fit #bodysl{margin-top:8px}
+#moving{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,calc(50vw - 220px))}#moving *{margin:0}
+#hint{color:#444;text-align:center;max-width:19em;margin:0;font-size:16px}
+#busy{position:absolute;right:12px;top:8px;background:#161616;color:#fff;padding:4px 12px;border-radius:14px;font-size:14px}
+#side{padding:14px 16px 24px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>button,.row>.pick{flex:1 1 auto}
+.row+.row,.row~p,.row+div,div+.row,textarea+.row,input+.row,details+.row{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles>button{flex-direction:column;min-height:78px;padding:10px 4px;font-size:14px;word-break:keep-all}
+.tiles:has(>#inv[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles .ic{width:24px;height:24px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#tabs button{background:none;color:var(--soft);flex-direction:column;gap:3px;padding:4px 0;font-size:13px;white-space:nowrap}
+#tabs .ic{width:54px;height:30px;padding:4px 16px;border-radius:15px}
+#tabs button[aria-selected=true]{color:#fff}
+#tabs button[aria-selected=true] .ic{background:#fff;color:#161616}
+#info{margin:6px 0 10px;font-size:14px}#info b{display:block;color:#fff;font-size:19px;line-height:1.3}
+section{border-top:1px solid var(--line);padding:18px 0}
+.panel>section:first-child{border-top:0;padding-top:4px}
+label.s{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4em;align-items:center;gap:10px;min-height:46px}
+label.s input.num{width:100%;height:38px;padding:0 2px;border-radius:10px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+label.s input.num:focus{background:#fff;color:#161616}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;touch-action:pan-y;cursor:pointer;border-radius:18px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--on) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--on)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--red)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+textarea,input[type=text]{width:100%;font:16px/1.4 var(--f);padding:12px 14px;border:0;border-radius:14px;background:var(--tile);color:#fff;display:block;resize:none}
+::placeholder{color:#a5a5a5}
+#modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+#modes button{flex-direction:column;gap:5px;padding:0;background:none;color:var(--soft);font-size:13px;white-space:nowrap;border-radius:12px}
+#modes canvas{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;display:block}
+#modes button[aria-pressed=true]{color:#fff}
+#modes button[aria-pressed=true] canvas{outline:3px solid var(--red);outline-offset:2px}
+#colors{margin-top:14px}
+#colors button{padding:8px 6px;font-size:14px}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}
+#colors button[aria-pressed=true] .dot{border-color:#b9b9b9}
+#fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#fonts button{padding:6px 2px;white-space:nowrap}
+summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-right:110px}
+.fine{position:relative;margin-top:6px}.fine>#reset{position:absolute;right:0;top:0}
+#keep{width:100%;justify-content:space-between;min-height:56px;padding:10px 16px;font-size:16px}
+#keep[aria-pressed=true]{background:var(--tile);color:#fff}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--on);padding:3px;flex:none}
+.sw::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff}
+#keep[aria-pressed=true] .sw{background:var(--red);padding-left:23px}
+#jobnew{margin-top:10px}
+.notes{list-style:none;margin:14px 0 0;padding:0;color:var(--soft);font-size:14px;line-height:1.4;word-break:keep-all}
+.notes li{padding:3px 0 3px 16px;position:relative}
+.notes li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--soft)}
+/* Once saving is on, the two notes that matter before switching it on step aside */
+#keep[aria-pressed=true]~.notes .pre{display:none}
+#jobempty{text-align:center;padding:36px 0}
+.job p{font-size:13px;margin:0 0 8px}.job button{min-height:44px;padding:8px;font-size:14px}
+.job{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:var(--tile)}
+.job+.job{margin-top:8px}
+.job button{background:var(--on)}.job button.main{background:var(--red)}
+.job img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px}
+.job b{display:block;overflow-wrap:anywhere}
+.key{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+[hidden]{display:none!important}
+#pager{display:none}
+html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp main{visibility:hidden}
+#arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#argoogle{font-size:12px;line-height:1.35;margin:4px 0 0}#argoogle a{color:inherit}
+/* AR ruler: lies over the camera picture, so only the controls have a background */
+#ar{position:fixed;inset:0;z-index:9;background:none;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#arsay{margin:0 0 10px;color:#fff;font-size:19px;font-weight:600;line-height:1.35;text-align:center}
+#arsay.warn{padding:8px 10px;border-radius:12px;background:#fff;color:#161616}
+#ardist{margin:-6px 0 10px;color:#fff;font-size:15px;text-align:center}
+#arend{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top,0px));width:46px;padding:0;background:rgba(22,22,22,.86)}
+#arx{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border:3px solid #fff;border-radius:50%;opacity:.55;box-shadow:0 0 0 1.5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(0,0,0,.5);pointer-events:none}
+#arx::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
+#arx.on{border-color:var(--red);opacity:1}#arx.on::after{background:var(--red)}
+.arlen{position:absolute;left:0;top:0;padding:5px 12px;border-radius:16px;background:#161616;font-size:18px;white-space:nowrap;pointer-events:none}
+#artray{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(14px,env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:rgba(22,22,22,.86);border-radius:22px 22px 0 0}
+#artools{margin-top:8px}#artools>button{min-height:58px;gap:4px;padding:6px 4px}
+.cms{padding:10px 14px 12px;border-radius:14px;background:var(--tile)}.cms+.cms{margin-top:8px}.cms h3{margin:0 0 4px;font-size:15px;color:#fff}.cms div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cms p{margin:0;color:#fff;font-size:16px;white-space:nowrap}.cms b{margin:0 2px 0 8px;font-size:30px;line-height:1.1}
+#arcard{margin-top:12px}.size .cms{padding:0;background:none}
+.size{padding:12px 14px;border-radius:14px;background:var(--tile)}.size+.size{margin-top:8px}.size .when{font-size:13px;margin:4px 0 8px}.size button{min-height:44px;padding:8px;font-size:14px;background:var(--on)}.size button.main{background:var(--red)}
+#ardot{width:100%;min-height:56px;font-size:17px}
+#arsize{margin:0 0 4px;color:#fff;text-align:center;font-weight:600}
+/* Phone held upright: one screen like an app. Picture on top, controls as pages you swipe sideways, menu at the bottom */
+@media(max-width:559px),(max-width:859px) and (min-height:521px){
+  body{overflow:hidden}
+  main{height:100vh;height:100svh;display:flex;flex-direction:column}
+  header{flex:none}
+  #stage{position:static;flex:1 1 0;min-height:120px;padding-bottom:22px}
+  #paper{height:100%}
+  #side{position:relative;z-index:3;display:flex;flex-direction:column;flex:none;height:54vh;height:min(54svh,460px);margin-top:-22px;padding:12px 16px max(6px,env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:22px 22px 0 0}
+  #cropbar{overflow-y:auto;padding-top:8px}
+  #info{order:1;flex:none;margin:0 0 8px;line-height:1.35;text-align:center}
+  #info:empty{display:none}
+  #pager{order:1;display:flex;gap:2px;flex:none;margin:0 0 12px;padding:3px;border-radius:14px;background:var(--tile)}
+  #pager button{flex:1 1 0;min-height:44px;padding:4px 2px;border-radius:11px;background:none;color:var(--soft);white-space:nowrap}
+  #pager button[aria-current]{background:var(--on);color:#fff}
+  .panel{order:2;flex:1 1 0;min-height:0;display:flex;margin:0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .panel::-webkit-scrollbar{display:none}
+  .panel>section,.panel>section:first-child{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;border-top:0;padding:4px 16px;scrollbar-width:none}
+  .panel>section>h2:first-child{display:none}
+  #tabs{order:4;flex:none;padding-top:6px}
+}
+/* Short phones: a taller tray and tighter rows, so each page still fits without scrolling */
+@media(max-width:559px) and (max-height:811px),(max-width:859px) and (min-height:521px) and (max-height:811px){
+  #side{height:min(62vh,440px);height:min(62svh,440px);padding-top:8px}#info{margin-bottom:5px}#pager{margin-bottom:6px}#pager button{min-height:40px}
+  .panel>section,.panel>section:first-child{padding-top:4px;padding-bottom:2px}
+  #bodypick:not(.main),#bodysave{flex-basis:46px;height:46px;min-height:0}#grip>button{min-height:50px;gap:2px;padding:3px 2px}
+  .tiles>button{min-height:66px;padding:6px 4px;gap:5px}label.s{min-height:42px}#fonts{gap:6px}#fonts button{min-height:40px}
+  #modes,#colors{margin-top:10px}.row+.row,.row~p,.row+div,div+.row,details+.row{margin-top:8px}.fine{margin-top:0}.notes{margin-top:8px}.notes li{padding-top:1px;padding-bottom:1px}.notes li::before{top:8px}#keep{min-height:50px}#tabs{padding-top:2px}
+}
+/* Keyboard open: keep the picture and the field being typed in, put the menu away */
+@media(max-width:559px) and (max-height:520px){header,#tabs,#info{display:none}#stage{min-height:90px}}
+/* Computer, or a phone on its side: drawing table on the left, tool tray on the right */
+@media(min-width:860px),(min-width:560px) and (max-height:520px){
+  body{overflow:hidden}
+  main{height:100vh;height:100svh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(300px,36vw,460px)}
+  header{padding:20px 28px 6px}h1{font-size:clamp(21px,2.6vw,34px)}
+  #stage{position:static;grid-area:2/1;padding-bottom:14px}
+  #paper{height:100%}
+  #side{grid-area:1/2/3/3;overflow-y:auto;padding:0 clamp(16px,2vw,28px) 28px;scrollbar-width:thin;scrollbar-color:var(--on) transparent}
+  #tabs{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px}
+  #cropbar{padding-top:24px}
+}
+</style></head><body>
+<main>
+<header><h1>타투 도안 만들기</h1></header>
+<div id="stage"><div id="paper"><canvas id="view" role="img" aria-label="타투 도안 그림"></canvas><p id="hint" hidden></p><span id="busy" hidden>만드는 중</span></div></div>
+<div id="side">
+<div id="cropbar" hidden><h2>사진 자르기</h2><p>밝은 네모의 모서리나 변을 끌어 남길 부분을 맞추세요. 네모 안쪽을 끌면 통째로 움직입니다.</p>
+<div class="row"><button id="cropok" class="main">이대로 자르기</button><button id="cropall">전체 사진으로</button><button id="cropno">취소</button></div></div>
+<div id="tabs" role="tablist" aria-label="작업 단계"></div>
+<p id="info" role="status"></p>
+<div class="panel" id="p-design">
+<section data-label="스타일"><div class="row"><label class="pick main">도안 만들 사진 고르기<input id="file" type="file" accept="image/*"></label></div>
+<div id="modes" role="group" aria-label="스타일 고르기"></div><div class="row" id="colors" role="group" aria-label="도안 색"></div></section>
+<section data-label="자르기"><div class="row tiles"><button id="crop">사진 자르기</button><button id="orig" aria-pressed="false">원본 보기</button><button id="mirror" aria-pressed="false">그림 좌우 반전</button><button id="bg" aria-pressed="false">단색 배경 지우기</button><button id="inv" aria-pressed="false">명암 뒤집기</button></div></section>
+<section data-label="다듬기"><h2>다듬기</h2><div id="sliders"></div>
+<div class="fine"><details><summary>더 세밀하게</summary><div id="sliders2"></div></details>
+<button id="reset" aria-label="다듬기 값을 처음으로 되돌리기">리셋</button></div></section>
+</div>
+<div class="panel" id="p-draw" hidden>
+<section data-label="펜"><h2>펜과 지우개</h2><div class="row tiles" id="tools"></div><div id="brushbox"></div>
+<div class="row"><button id="undo" disabled>되돌리기</button><button id="redoop" disabled>다시 하기</button></div></section>
+<section data-label="글자"><h2>글자</h2><textarea id="text" rows="2" maxlength="120" placeholder="이름, 날짜, 문구" aria-label="도안에 넣을 글자"></textarea>
+<div class="row"><button id="addtext" class="main">새 글자 넣기</button><button id="deltext">고른 글자 빼기</button></div>
+</section>
+<section data-label="글꼴" id="textopts"><h2>글꼴</h2><div class="row" id="fonts"></div><div id="textsl"></div></section>
+</div>
+<div class="panel" id="p-body" hidden>
+<section data-label="카메라"><h2>카메라</h2>
+<div class="row"><button id="live" class="main">카메라 켜기</button><button id="camflip" aria-label="앞뒤 카메라 바꾸기" hidden></button></div>
+<button id="camshot" aria-label="촬영" hidden></button>
+<p id="liveinfo" role="status" hidden></p>
+<div id="arcard" hidden></div>
+<div id="livehelp"><p>도안을 몸에 실제 크기로 대 보고, 크기를 재고, 촬영합니다. AR이 안 되는 기기에서는 일반 카메라가 켜집니다.</p>
+<ul class="notes"><li>밝은 곳에서 30~50cm 떨어져 천천히 움직이세요.</li><li>놓은 도안은 몸을 따라가지 않습니다.</li><li>잰 크기는 어림값이니 자로 확인하세요.</li><li>사진과 카메라 화면은 밖으로 보내지 않습니다.</li></ul></div>
+<p id="argoogle" hidden>이 앱은 Google에서 제공하는 <a href="https://play.google.com/store/apps/details?id=com.google.ar.core" target="_blank" rel="noopener">Google Play Services for AR</a>(ARCore)로 작동하며, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>이 적용됩니다.</p></section>
+<section data-label="잰 크기" id="sizepage" hidden><h2>잰 크기</h2><div id="sizes"></div></section>
+<section data-label="몸 사진"><h2>몸에 미리보기</h2>
+<div class="row"><label class="pick main" id="bodypick"><span>몸 사진 넣기</span><input id="bodyfile" type="file" accept="image/*"></label><button id="bodysave" aria-label="합친 사진 저장"></button></div>
+<div id="fit"><div class="row" id="grip" role="group" aria-label="끌어서 할 일"><button data-grip="move">옮기기</button><button data-grip="tilt">기울이기</button><button data-grip="bend">휘기</button><button id="posereset" aria-label="도안 위치와 모양을 처음으로">리셋</button></div>
+<div id="bodysl"></div></div></section>
+</div>
+<div class="panel" id="p-save" hidden>
+<section data-label="저장"><h2>실제 크기와 저장</h2><div id="size"></div>
+<div class="row"><button id="flip" aria-pressed="false">글자까지 뒤집어 저장</button></div>
+<div class="row"><button id="save" class="main">도안 저장 (투명 배경)</button><button id="a4">A4 한 장으로 저장</button></div></section>
+<section data-label="A4 나누기"><h2>A4 여러 장으로 나누기</h2><p id="tileinfo"></p><div class="row"><button id="pdf">전체를 PDF 한 파일로</button></div><div class="row" id="pages"></div></section>
+<section data-label="가는 선"><h2>가는 선과 붙은 선 찾기</h2><p>아래 숫자는 참고용 시작값입니다. 쓰는 바늘과 부위에 맞게 직접 정하세요.</p>
+<div class="row"><button id="check" aria-pressed="false">화면에 표시</button></div><div id="checksl"></div>
+<p id="checkinfo" hidden></p></section>
+</div>
+<div class="panel" id="p-jobs" hidden>
+<section data-label="작업 저장"><h2>작업 저장</h2>
+<button id="keep" aria-pressed="false"><span>이 기기에 저장하기</span><i class="sw"></i></button>
+<div id="jobnew" hidden><input id="jobname" type="text" maxlength="40" autocomplete="off" placeholder="작업 이름" aria-label="작업 이름">
+<div class="row"><button id="jobsave" class="main">지금 작업 저장</button><button id="jobcopy" hidden>새로 저장</button></div></div>
+<ul class="notes"><li class="pre">고객 사진과 몸 사진도 함께 저장됩니다.</li><li id="keepwhere">이 기기의 브라우저에만 남고 다른 기기에는 안 보입니다.</li><li id="keeplost">기록을 지우거나 오래 안 쓰면 사라질 수 있습니다.</li><li class="pre">같이 쓰는 기기에서는 꺼 두세요.</li><li><a id="privacy" href="privacy.html" target="_blank" rel="noopener" style="color:inherit">개인정보처리방침</a></li></ul></section>
+<section data-label="이어 하기" id="joblist"><h2>이어 하기</h2><p id="jobempty">저장한 작업이 없습니다. 작업 저장에서 먼저 저장해 주세요.</p><div id="jobs"></div><div class="row"><button id="joball">모두 지우기</button></div></section>
+</div>
+</div>
+</main>
+<div id="ar" hidden><button id="arend" aria-label="카메라 끄기"></button><i id="arx"></i><b class="arlen" id="arw" hidden></b><b class="arlen" id="arh" hidden></b>
+<div id="artray"><p id="arsay" role="status"></p><p id="ardist" hidden></p><button id="ardot" class="main"></button><div id="arfit"><p id="arsize"></p><div id="arsl"></div></div>
+<div class="row tiles" id="artools"><button id="armeasure">크기 재기</button><button id="arfill">도안 맞추기</button><button id="arsave">크기 저장</button><button id="arturn">돌리기</button><button id="arplace">다시 놓기</button><button id="arshot">촬영</button><button id="arplain">일반 카메라</button><button id="arskip">세로 건너뛰기</button><button id="arcancel">그만 재기</button></div></div></div>
+<script id="core">
+/*CONVERT: pure functions only, also run by _test/convert-test.js without a page*/
+// The two innermost loops of the blur as WebAssembly (made by _test/make-wasm.js): the same sums in the same order as the plain version below, about five times as fast
+const FAST=(()=>{try{return new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABCQFgBX9/f39/AAMDAgAABQMBAAEHDQMBbQIAAWEAAAFkAAEK5AQClgICBH8FewNA/QwAAAAAAAAAAAAAAAAAAAAAIQr9DAAAAAAAAAAAAAAAAAAAAAAhC/0MAAAAAAAAAAAAAAAAAAAAACEM/QwAAAAAAAAAAAAAAAAAAAAAIQ0gASEGIAIhByAAIQUDQCAG/QoDACEJIAogCSAF/QAAAP3yAf3wASEKIAsgCSAF/QAAEP3yAf3wASELIAwgCSAF/QAAIP3yAf3wASEMIA0gCSAF/QAAMP3yAf3wASENIAVBCGohBSAGQQhqIQYgB0EBayIHDQALIAMgCv1e/VsCAAAgAyAL/V79WwIIACADIAz9Xv1bAhAAIAMgDf1e/VsCGAAgAEHAAGohACADQSBqIQMgBEEIayIEQQBKDQALC8kCAgR/BXtBACEIA0D9DAAAAAAAAAAAAAAAAAAAAAAhCv0MAAAAAAAAAAAAAAAAAAAAACEL/QwAAAAAAAAAAAAAAAAAAAAAIQz9DAAAAAAAAAAAAAAAAAAAAAAhDSABIQYgAiEHIAAhBQNAIAb9CgMAIQkgCiAJIAUoAgAgCGr9XQIA/V/98gH98AH9Xv1fIQogCyAJIAUoAgAgCGr9XQII/V/98gH98AH9Xv1fIQsgDCAJIAUoAgAgCGr9XQIQ/V/98gH98AH9Xv1fIQwgDSAJIAUoAgAgCGr9XQIY/V/98gH98AH9Xv1fIQ0gBUEEaiEFIAZBCGohBiAHQQFrIgcNAAsgAyAK/V79WwIAACADIAv9Xv1bAggAIAMgDP1e/VsCEAAgAyAN/V79WwIYACADQSBqIQMgCEEgaiEIIARBCGsiBEEASg0ACws='),c=>c.charCodeAt(0)))).exports}catch{return null}})();
+function gauss(a,w,h,s){
+  if(s<.3)return new Float32Array(a);
+  const r=Math.ceil(s*2.6),m=2*r+1,n=w*h,k=new Float64Array(m);let t=0;
+  for(let i=-r;i<=r;i++){const v=Math.exp(-(i*i)/(2*s*s));k[i+r]=v;t+=v}
+  for(let i=0;i<m;i++)k[i]/=t;
+  if(FAST)try{
+    const up=v=>v+15&~15,R=up(m*12),B=up(R+(w+2*r+8)*8),C=up(B+(n+8)*4),more=C+(n+8)*4-FAST.m.buffer.byteLength;if(more>0)FAST.m.grow(Math.ceil(more/65536));
+    const M=FAST.m.buffer,tab=new Int32Array(M,m*8,m),row=new Float64Array(M,R,w+2*r+8);new Float64Array(M,0,m).set(k);
+    for(let y=0;y<h;y++){const o=y*w;row.fill(a[o],0,r);row.set(a.subarray(o,o+w),r);row.fill(a[o+w-1],w+r);FAST.a(R,0,m,B+o*4,w)}
+    for(let y=0;y<h;y++){for(let i=0;i<m;i++){const q=y+i-r;tab[i]=B+(q<0?0:q>=h?h-1:q)*w*4}FAST.d(m*8,0,m,C+y*w*4,w)}
+    return new Float32Array(M,C,n).slice();
+  }catch{} // not enough memory: the plain way
+  const b=new Float32Array(n),c=new Float32Array(n);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;const o=y*w;if(x>=r&&x<w-r)for(let i=-r;i<=r;i++)v+=k[i+r]*a[o+x+i];else for(let i=-r;i<=r;i++){const q=x+i;v+=k[i+r]*a[o+(q<0?0:q>=w?w-1:q)]}b[o+x]=v}
+  for(let y=0;y<h;y++){const p=y*w;for(let i=-r;i<=r;i++){const f=k[i+r],q=y+i,o=(q<0?0:q>=h?h-1:q)*w;for(let x=0;x<w;x++)c[p+x]+=f*b[o+x]}}
+  return c;
+}
+// Wide blur worked out on a small copy
+function wide(a,w,h,s){
+  const f=Math.max(1,Math.floor(s/6));if(f<2)return gauss(a,w,h,s);
+  const W=Math.ceil(w/f),H=Math.ceil(h/f),q=new Float32Array(W*H),c=new Float32Array(W*H),X0=new Int32Array(w),X1=new Int32Array(w),Z=new Float64Array(w);
+  for(let x=0;x<w;x++){const X=Math.min(W-1,Math.max(0,(x+.5)/f-.5));X0[x]=X;X1[x]=Math.min(W-1,X0[x]+1);Z[x]=X-X0[x]}
+  for(let y=0;y<h;y++){const p=y*w,o=(y/f|0)*W;for(let X=0,x=0;X<W;X++)for(const e=Math.min(w,x+f);x<e;x++){q[o+X]+=a[p+x];c[o+X]++}}
+  for(let i=0;i<q.length;i++)q[i]/=c[i];
+  const g=gauss(q,W,H,s/f),o=new Float32Array(w*h);let A=new Float64Array(w),B=new Float64Array(w),a0=-1,b0=-1;
+  const across=(y,T)=>{const p=y*W;for(let x=0;x<w;x++)T[x]=g[p+X0[x]]*(1-Z[x])+g[p+X1[x]]*Z[x]};
+  for(let y=0;y<h;y++){const Y=Math.min(H-1,Math.max(0,(y+.5)/f-.5)),y0=Y|0,y1=Math.min(H-1,y0+1),v=Y-y0,p=y*w;
+    if(a0!==y0){if(b0===y0){const t=A;A=B;B=t;b0=a0}else across(y0,A);a0=y0}if(b0!==y1){across(y1,B);b0=y1}
+    for(let x=0;x<w;x++)o[p+x]=A[x]*(1-v)+B[x]*v}
+  return o;
+}
+// Walks each connected group of set pixels; drops it when keep(count, longest side) says no
+function groups(m,w,h,keep){
+  const seen=new Uint8Array(w*h),q=new Int32Array(w*h);
+  for(let s=0;s<m.length;s++){
+    if(!m[s]||seen[s])continue;
+    let a=0,b=1,x0=w,x1=0,y0=h,y1=0;q[0]=s;seen[s]=1;
+    while(a<b){const p=q[a++],y=p/w|0,x=p-y*w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      const l=x?-1:0,r=x<w-1?1:0;
+      for(let o=y?p-w:p,e=y<h-1?p+w:p;o<=e;o+=w)for(let n=o+l;n<=o+r;n++)if(m[n]&&!seen[n]){seen[n]=1;q[b++]=n}}
+    if(!keep(b,Math.hypot(x1-x0+1,y1-y0+1)))for(let i=0;i<b;i++)m[q[i]]=0;
+  }
+  return m;
+}
+// Flood fill from the edges over pixels close to the median edge colour
+function background(d,w,h){
+  const L=2*(w+h),med=c=>{const H=new Uint32Array(256);for(let x=0;x<w;x++){H[d[x*4+c]]++;H[d[((h-1)*w+x)*4+c]]++}for(let y=0;y<h;y++){H[d[y*w*4+c]]++;H[d[(y*w+w-1)*4+c]]++}let i=0,n=H[0];while(n<=L>>1)n+=H[++i];return i},R=med(0),G=med(1),B=med(2);
+  const n=w*h,m=new Uint8Array(n),q=new Int32Array(n);let b=0;
+  const go=p=>{if(m[p])return;const i=p*4,x=d[i]-R,y=d[i+1]-G,z=d[i+2]-B,s=x*x+y*y+z*z;if(s<2700||s<2709&&Math.hypot(x,y,z)<52){m[p]=1;q[b++]=p}};
+  for(let x=0;x<w;x++){go(x);go((h-1)*w+x)}for(let y=0;y<h;y++){go(y*w);go(y*w+w-1)}
+  for(let a=0;a<b;a++){const p=q[a],x=p%w;if(x)go(p-1);if(x<w-1)go(p+1);if(p>=w)go(p-w);if(p<n-w)go(p+w)}
+  return m;
+}
+const step=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+const N8=w=>[-w,-w+1,1,w+1,w,w-1,-1,-w-1];
+// Which of the 256 neighbourhoods lose their middle pixel, for each of the two passes of Zhang-Suen thinning
+const THIN=[0,1].map(k=>Uint8Array.from({length:256},(_,v)=>{const N=[0,1,2,3,4,5,6,7].map(i=>v>>i&1),b=N.reduce((a,c)=>a+c),t=N.filter((c,i)=>!c&&N[(i+1)%8]).length,[n,,e,,s,,o]=N;return t===1&&b>1&&b<7&&(k?!(n&&e&&o)&&!(n&&s&&o):!(n&&e&&s)&&!(e&&s&&o))?1:0}));
+// Thinning to one pixel wide centre lines
+function thin(src,w,h){
+  const m=Uint8Array.from(src);let L=0;
+  for(let x=0;x<w;x++)m[x]=m[(h-1)*w+x]=0;for(let y=0;y<h;y++)m[y*w]=m[y*w+w-1]=0;
+  for(let i=0;i<m.length;i++)if(m[i])L++;
+  const list=new Int32Array(L),del=new Int32Array(L);L=0;for(let i=0;i<m.length;i++)if(m[i])list[L++]=i;
+  for(let go=1;go;){go=0;
+    for(const T of THIN){let D=0;
+      for(let i=0;i<L;i++){const p=list[i];if(T[m[p-w]|m[p-w+1]<<1|m[p+1]<<2|m[p+w+1]<<3|m[p+w]<<4|m[p+w-1]<<5|m[p-1]<<6|m[p-w-1]<<7])del[D++]=p}
+      if(!D)continue;go=1;for(let i=0;i<D;i++)m[del[i]]=0;let j=0;for(let i=0;i<L;i++)if(m[list[i]])list[j++]=list[i];L=j}}
+  return{m,list:list.subarray(0,L)};
+}
+// Joins line ends that point at each other, or at a line just ahead
+function bridge(m,w,h,gap,u){
+  const{m:t,list}=thin(m,w,h),N=N8(w),ends=[],back=Math.max(5,Math.round(12*u));
+  for(const p of list){if(t[p-w-1]+t[p-w]+t[p-w+1]+t[p-1]+t[p+1]+t[p+w-1]+t[p+w]+t[p+w+1]!==1)continue;
+    let a=p,prev=-1,k=0;for(;k<back;k++){let nx=-1,cnt=0;for(const n of N)if(t[a+n]&&a+n!==prev){nx=a+n;cnt++}if(nx<0||(cnt>1&&k))break;prev=a;a=nx}
+    if(k<3)continue;const x=p%w,y=p/w|0,X=a%w,Y=a/w|0,l=Math.hypot(x-X,y-Y)||1;ends.push({x,y,dx:(x-X)/l,dy:(y-Y)/l})}
+  const R=Math.max(1,Math.round(.9*u)),line=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0))||1;for(let i=0;i<=n;i++){const X=Math.round(x0+(x1-x0)*i/n),Y=Math.round(y0+(y1-y0)*i/n);for(let b=-R+1;b<=R;b++)for(let a=-R+1;a<=R;a++)if(X+a>=0&&Y+b>=0&&X+a<w&&Y+b<h)m[(Y+b)*w+X+a]=1}};
+  const C=Math.max(1,Math.ceil(gap)),cell=new Map(),key=(x,y)=>(y/C|0)*100003+(x/C|0);
+  ends.forEach((e,i)=>{const k=key(e.x,e.y);(cell.get(k)||cell.set(k,[]).get(k)).push(i)});
+  let joined=0;
+  ends.forEach((e,i)=>{if(e.done)return;let best=-1,bs=1e9;
+    for(let gy=-1;gy<=1;gy++)for(let gx=-1;gx<=1;gx++)for(const j of cell.get(key(e.x,e.y)+gy*100003+gx)||[]){if(j===i||ends[j].done)continue;const f=ends[j],vx=f.x-e.x,vy=f.y-e.y,l=Math.hypot(vx,vy);if(l<2||l>gap)continue;
+      const a=(e.dx*vx+e.dy*vy)/l,b=-(f.dx*vx+f.dy*vy)/l;if(a<.55||b<.55)continue;const s=l*(3-a-b);if(s<bs){bs=s;best=j}}
+    if(best>=0){const f=ends[best];line(e.x,e.y,f.x,f.y);e.done=f.done=1;joined++;return}
+    let out=false;for(let l=1;l<gap*.6+3*u;l++){const X=Math.round(e.x+e.dx*l),Y=Math.round(e.y+e.dy*l);if(X<0||Y<0||X>=w||Y>=h)break;const v=m[Y*w+X];if(!v)out=true;else if(out){line(e.x,e.y,X,Y);e.done=1;joined++;break}}
+  });
+  return joined;
+}
+// The work on every single pixel sits in functions of its own: inside a generator the browser runs such loops many times slower at first
+function grey(d,g,H,out){const n=g.length;let N=0;for(let i=0,p=0;i<n;i++,p+=4){const v=.299*d[p]+.587*d[p+1]+.114*d[p+2];g[i]=v;if(!out||!out[i]){H[v|0]++;N++}}return N}
+function lift(g,out,lo,k,ga){const n=g.length;for(let i=0;i<n;i++){if(out&&out[i]){g[i]=255;continue}const v=Math.min(1,Math.max(0,(g[i]-lo)*k/255));g[i]=255*(ga===1?v:v**ga)}}
+function spread(g,M){const n=g.length,V=new Float32Array(n);for(let i=0;i<n;i++){const q=g[i]-M[i];V[i]=q*q}return V}
+function level(G,g,M,S,out,ev){const n=g.length;for(let i=0;i<n;i++){if(out&&out[i]){G[i]=g[i];continue}const q=1+ev*(Math.min(3.2,Math.max(1,52/(Math.sqrt(S[i])+9)))-1),B=M[i]+(M[i]<165?(165-M[i])*ev*.8:0);G[i]=Math.min(255,Math.max(0,B+(g[i]-M[i])*q))}}
+function less(E,a){const n=E.length;for(let i=0;i<n;i++)E[i]-=a[i]}
+function mean(a){const n=a.length;let m=0;for(let i=0;i<n;i++)m+=a[i]/n;return m}
+function hue(d,g,mg,out,two){const n=g.length,c=new Float32Array(n);let mc=0,cv=0;for(let i=0,p=0;i<n;i++,p+=4){const v=out&&out[i]?0:two?(d[p]+d[p+1])/2-d[p+2]:d[p]-d[p+1];c[i]=v;mc+=v/n}for(let i=0;i<n;i++)cv+=(c[i]-mc)*(g[i]-mg);return{c,cv}}
+function most(E,y,x,sg){const n=E.length;for(let i=0;i<n;i++){const v=(y[i]-x[i])*sg;if(v>E[i])E[i]=v}}
+function trace(E,w,h,t,join){
+  const n=w*h,weak=t*(1-.62*join),m=new Uint8Array(n),q=new Int32Array(n);let A=0,B=0;for(let i=0;i<n;i++)if(E[i]>t){m[i]=1;q[B++]=i}
+  if(join>0)while(A<B){const p=q[A++],y=p/w|0,x=p-y*w,l=x?-1:0,r=x<w-1?1:0;for(let o=y?p-w:p,e=y<h-1?p+w:p;o<=e;o+=w)for(let z=o+l;z<=o+r;z++)if(!m[z]&&E[z]>weak){m[z]=1;q[B++]=z}}
+  return m}
+function firm(e,a,b){const n=e.length;for(let i=0;i<n;i++)e[i]=step(a,b,e[i])}
+function dark(tone,out,inv,H){const n=tone.length,k=new Float32Array(n);for(let i=0;i<n;i++){const v=Math.min(1,Math.max(0,tone[i]/255));k[i]=inv?v:1-v;if(!out||!out[i])H[k[i]*255|0]++}return k}
+function above(k,out,L){const n=k.length,m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(!out||!out[i])&&k[i]>L?1:0;return m}
+function flip(m){const n=m.length;for(let i=0;i<n;i++)m[i]^=1}
+function add(ink,e){const n=ink.length;for(let i=0;i<n;i++)ink[i]=Math.max(ink[i],step(.36,.64,e[i]))}
+function light(k,out,p){const n=k.length;for(let i=0;i<n;i++)k[i]=out&&out[i]?0:p===1?k[i]:k[i]**p}
+function shade(ink,k,amt){const n=ink.length;for(let i=0;i<n;i++)ink[i]=Math.max(ink[i],Math.min(1,k[i]**1.2*amt*1.8))}
+function hatch(ink,dk,w,h,u,amt){const P=9*u;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,v=Math.min(1,dk[i]*(.4+amt*1.3)),wd=Math.max(0,v-.14)*.95;if(wd<=0)continue;
+  const f=Math.abs((((x+y)/Math.SQRT2)/P)%1-.5)*2;ink[i]=Math.max(ink[i],step(1-wd-.12,1-wd+.12,f))}}
+// Error diffusion on a coarse grid gives evenly spread dots whose density follows the tone
+function dots(ink,dk,w,h,u,amt){
+  const P=4.6*u,cw=Math.ceil(w/P),ch=Math.ceil(h/P),er=new Float32Array(cw*ch),R=P*.3;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)er[j*cw+i]=Math.max(0,dk[Math.min(h-1,(j+.5)*P|0)*w+Math.min(w-1,(i+.5)*P|0)]-.05)**1.2*(.25+amt*1.4);
+  for(let j=0;j<ch;j++){const r=j%2===0;for(let z=0;z<cw;z++){const i=r?z:cw-1-z,c=j*cw+i,v=er[c],on=v>.35+rnd()*.3,E=v-(on?1:0),D=r?1:-1,ad=(I,J,f)=>{if(I>=0&&I<cw&&J<ch)er[J*cw+I]+=E*f};
+    ad(i+D,j,7/16);ad(i-D,j+1,3/16);ad(i,j+1,5/16);ad(i+D,j+1,1/16);
+    if(on){const X=(i+.5+(rnd()-.5)*.5)*P,Y=(j+.5+(rnd()-.5)*.5)*P;
+      for(let y=Math.max(0,Y-R-1|0);y<=Math.min(h-1,Y+R+1);y++)for(let x=Math.max(0,X-R-1|0);x<=Math.min(w-1,X+R+1);x++){const v=Math.min(1,Math.max(0,R+.5-Math.hypot(x+.5-X,y+.5-Y))),c=y*w+x;if(v>ink[c])ink[c]=v}}}}
+}
+// Photo pixels + settings -> ink amount 0..1 per pixel, one step at a time so that whoever runs it can stop in between.
+// K keeps what earlier runs on the same photo worked out: a changed setting only redoes the steps that depend on it
+function* steps(d,w,h,o,K={}){
+  const u=o.u||Math.max(w,h)/1000,n=w*h,ev=o.even/100,cl=o.clean/100,ka=[o.bg,o.even,u].join(),kb=ka+'/'+o.simple,kc=kb+'/'+o.thick,kd=kc+'/'+[o.detail,o.join,o.clean];
+  const pct=(H,T,f)=>{let c=0,i=0;while(i<H.length-1&&(c+=H[i])<T*f)i++;return i};
+  // 1. Light: levels, dark photos lifted, then evened out area by area
+  if(!K.a||K.a.key!==ka){
+    K.a=K.b=K.c=K.d=K.t=null;
+    const g=new Float32Array(n),hist=new Uint32Array(256),out=o.bg?K.bg||(K.bg=background(d,w,h)):null,N=grey(d,g,hist,out);
+    const lo=pct(hist,N,.008),hi=pct(hist,N,.992);
+    if(!N||hi-lo<8)K.a={key:ka,flat:true}; // nothing but one flat colour
+    else{
+      const k=255/Math.max(24,hi-lo),mid=Math.min(255,Math.max(4,(pct(hist,N,.5)-lo)*k))/255,gm=mid<.45?Math.max(.38,Math.log(.45)/Math.log(mid)):1,ga=1+(gm-1)*Math.min(1,ev*2);
+      lift(g,out,lo,k,ga);let G=g;yield;
+      if(ev>0){
+        const M=wide(g,w,h,70*u);yield;G=spread(g,M);const S=wide(G,w,h,70*u);yield;level(G,g,M,S,out,ev);
+      }
+      K.a={key:ka,g:G,lit:g,out,N,k};yield;
+    }
+  }
+  const{g,lit,out,N,k,flat}=K.a;if(flat)return new Float32Array(n);
+  // 2. Small detail smoothed away
+  const bl=(.5+o.simple/100*5)*u;if(!K.b||K.b.key!==kb){K.b=K.c=K.d=K.t=null;K.b={key:kb,base:gauss(g,w,h,bl)};yield}
+  const base=K.b.base;
+  // 3. How strong an edge is at every point
+  if(!K.c||K.c.key!==kc){
+    K.c=K.d=null;const s=(.8+o.thick/100*1.6)*u,a=gauss(base,w,h,s);yield;const E=gauss(base,w,h,s*1.6);less(E,a);yield;
+    // Colour borders count too: yellow on pink has no light-dark edge
+    const mg=mean(g);
+    for(const two of[false,true]){
+      const{c,cv}=hue(d,g,mg,out,two),sg=(cv<0?-1:1)*.55*Math.min(2.2,k),r=Math.hypot(bl,1.5*u),x=gauss(c,w,h,Math.hypot(r,s));yield;most(E,gauss(c,w,h,Math.hypot(r,s*1.6)),x,sg);yield}
+    K.c={key:kc,E}}
+  // 4. Lines: strong edges start one, weaker neighbours continue it, specks go, gaps close
+  if(!K.d||K.d.key!==kd){
+    K.d=null;const join=o.join/100,m=trace(K.c.E,w,h,.9+12*((1-o.detail/100)**2),join);
+    groups(m,w,h,(c,l)=>l>(3+cl*9)*u);yield;
+    if(join>0){bridge(m,w,h,(5+join*26)*u,u);yield}
+    groups(m,w,h,(c,l)=>l>(6+cl*70)*u&&c>(20+cl*120+o.simple)*u*u);yield;
+    const e=gauss(new Float32Array(m),w,h,(.8+o.thick/100*1.8)*u),cut=.46-o.thick/100*.28;firm(e,cut-.14,cut+.14);
+    K.d={key:kd,line:e};yield;
+  }
+  const ink=K.d.line.slice();if(o.mode==='line')return ink;
+  // 5. Shading from the smoothed light; turned-over tones keep the photo's own light
+  const kt=kb+'/'+o.inv;if(!K.t||K.t.key!==kt){K.t={key:kt,tone:gauss(o.inv?lit:base,w,h,o.inv?Math.hypot(bl,2*u):2*u)};yield}
+  const amt=o.tone/100,H=new Uint32Array(256),dk=dark(K.t.tone,out,o.inv,H);
+  if(o.mode==='black'){
+    // Otsu split of this photo's own tones, never more than about two fifths black by itself
+    let sum=0,sb=0,wb=0,mx=-1,T=128;for(let i=0;i<256;i++)sum+=i*H[i];
+    for(let i=0;i<255;i++){wb+=H[i];sb+=i*H[i];if(!wb||wb===N)continue;const v=wb*(N-wb)*(sb/wb-(sum-sb)/(N-wb))**2;if(v>mx){mx=v;T=i+1}}
+    let c=0;for(let i=T;i<256;i++)c+=H[i];const auto=Math.min(.4,Math.max(.01,c/N)),want=amt<.5?.004+(auto-.004)*amt*2:auto+(.82-auto)*(amt*2-1);
+    const bm=above(dk,out,(pct(H,N,1-want)+.5)/255);
+    const sz=(60+cl*700)*u*u;groups(bm,w,h,c=>c>sz);yield;flip(bm);groups(bm,w,h,c=>c>sz*.6);yield;
+    flip(bm);add(ink,gauss(new Float32Array(bm),w,h,1.3*u));return ink;
+  }
+  // Keep the average shading light enough to read as a drawing
+  let p=1;for(;p<4;p+=.15){let z=0;for(let i=0;i<256;i++)z+=H[i]*(i/255)**p;if(z/N<.3)break}
+  light(dk,out,p);yield;(o.mode==='shade'?shade(ink,dk,amt):o.mode==='hatch'?hatch(ink,dk,w,h,u,amt):o.mode==='dot'&&dots(ink,dk,w,h,u,amt));
+  return ink;
+}
+const convert=(d,w,h,o)=>{for(const g=steps(d,w,h,o);;){const r=g.next();if(r.done)return r.value}};
+// Squared distance to the nearest pixel where f is 0
+function dist2(f,w,h){
+  const INF=1e12,o=new Float64Array(w*h),L=Math.max(w,h),v=new Int32Array(L),z=new Float64Array(L+1),r=new Float64Array(L);
+  for(let i=0;i<o.length;i++)o[i]=f[i]?INF:0;
+  const run=(s,st,n)=>{let k=0;v[0]=0;z[0]=-INF;z[1]=INF;for(let i=0;i<n;i++)r[i]=o[s+i*st];
+    for(let q=1;q<n;q++){let a;do{const p=v[k];a=(r[q]+q*q-r[p]-p*p)/(2*q-2*p)}while(a<=z[k]&&--k>=0);if(k<0)k=0,a=-INF;else k++;v[k]=q;z[k]=a;z[k+1]=INF}
+    k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;o[s+q*st]=(q-v[k])**2+r[v[k]]}};
+  for(let x=0;x<w;x++)run(x,w,h);for(let y=0;y<h;y++)run(y*w,1,w);
+  return o;
+}
+// 1 = thinner than minLine pixels, 2 = gap narrower than minGap pixels
+function check(on,w,h,minLine,minGap){
+  const n=w*h,res=new Uint8Array(n),not=f=>Uint8Array.from(f,v=>v?0:1);
+  // what a disc of the given diameter cannot fit into
+  const left=(f,dia)=>{const r=dia/2,a=dist2(f,w,h),c=new Uint8Array(n);for(let i=0;i<n;i++)c[i]=Math.sqrt(a[i])-.5>=r?0:1;const b=dist2(c,w,h),l=new Uint8Array(n);for(let i=0;i<n;i++)l[i]=f[i]&&Math.sqrt(b[i])>=r+.5?1:0;return l};
+  const a=groups(left(on,minLine),w,h,(c,l)=>l>=Math.max(4,minLine*2)),b=groups(left(not(on),minGap),w,h,(c,l)=>l>=Math.max(4,minGap*1.5));
+  for(let i=0;i<n;i++)res[i]=a[i]?1:b[i]?2:0;
+  return res;
+}
+// Box around everything stronger than `least`, as fractions of the picture (d: four numbers per pixel, the last is the strength)
+function area(d,w,h,least){
+  const row=y=>{for(let i=y*w*4+3,e=i+w*4;i<e;i+=4)if(d[i]>least)return true;return false};let t=0,b=h-1,l=w,r=-1;
+  while(t<h&&!row(t))t++;if(t===h)return null;while(!row(b))b--;
+  for(let y=t;y<=b;y++){const o=y*w*4+3;for(let x=0;x<l;x++)if(d[o+x*4]>least){l=x;break}for(let x=w-1;x>r;x--)if(d[o+x*4]>least){r=x;break}}
+  return{x:l/w,y:t/h,w:(r-l+1)/w,h:(b-t+1)/h};
+}
+// Does the work, inside the worker or (without one) on the page: a small version first so that something shows at once, then the full one, then a sample of every style.
+// Newer settings stop whatever is left between two steps; the small version is always finished, so a slider being dragged keeps showing something
+function serve(post){
+  let P=null,want=null,busy=false,wake=null;const ch=new MessageChannel(),turn=()=>new Promise(r=>{wake=r;ch.port2.postMessage(0)});ch.port1.onmessage=()=>wake();
+  const run=async(p,o,whole)=>{const g=steps(p.d,p.w,p.h,o,p.K||(p.K={}));for(;;){const r=g.next();if(r.done)return r.value;if(!whole){await turn();if(want)return null}}};
+  async function go(){
+    for(busy=true;want;){
+      const m=want,Q=P;want=null;
+      const give=(kind,p,a,mode)=>{const px=new Uint8ClampedArray(a.length*4),[R,G,B]=m.rgb;for(let i=0,j=0;i<a.length;i++,j+=4){px[j]=R;px[j+1]=G;px[j+2]=B;px[j+3]=a[i]*255}
+        post({no:m.no,pic:m.pic,color:m.color,kind,mode,w:p.w,h:p.h,px,box:mode?null:area(px,p.w,p.h,m.o.mode==='shade'?20:110)},[px.buffer])};
+      try{
+        if(Q.small){give('small',Q.small,await run(Q.small,m.o,true));await turn();if(want)continue}
+        let a=await run(Q.full,m.o);if(!a)continue;give('full',Q.full,a);
+        for(const mode of['line','black','dot','hatch','shade']){a=await run(Q.th,{...m.o,mode,u:.5});if(!a)break;give('th',Q.th,a,mode)}
+      }catch{post({no:m.no,pic:m.pic,bad:true})}}
+    busy=false}
+  return m=>{
+    if(m.check){let r=null;try{r=check(...m.a)}catch{}post({check:m.check,r},r?[r.buffer]:[]);return}
+    if(m.pics)P=m.pics;want=m;if(!busy)go()};
+}
+/*END*/
+</script>
+<script>
+{
+const $=id=>document.getElementById(id), KEY='tattoo-stencil-v1';
+const TABS=[['design','도안'],['draw','손질'],['body','미리보기'],['save','저장'],['jobs','작업함']];
+const MODES=[['line','라인'],['black','블랙워크'],['dot','도트'],['hatch','빗금'],['shade','음영']];
+const COLORS=[['#111111','검정'],['#4327a8','보라'],['#b3191f','빨강']];
+const TOOLS=[['pen','펜'],['erase','지우개'],['text','글자 옮기기']];
+const FONTS=[['Black Han Sans','굵은 고딕'],['Song Myung','명조'],['Nanum Pen Script','손글씨'],['East Sea Dokdo','붓글씨'],['Great Vibes','영문 필기체'],['UnifrakturCook','영문 옛글씨'],['Cinzel','영문 로마체']];
+const SL=[['detail','세부 묘사',0,100],['simple','단순하게',0,100],['thick','선 굵기',0,100],['tone','명암 양',0,100]];
+const SL2=[['even','밝기 고르게',0,100],['join','끊긴 선 잇기',0,100],['clean','잔점 정리',0,100]];
+const DEF={mode:'line',color:'#111111',detail:60,simple:25,thick:35,tone:50,even:50,join:50,clean:40,cm:12,bg:false,inv:false,mirror:false,brush:10,minLine:.3,minGap:.5};
+let st={...DEF};
+const known=o=>{const r={};for(const k in DEF)if(o&&typeof o[k]===typeof DEF[k])r[k]=o[k];return r};
+try{Object.assign(st,known(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch{}
+let full=null,crop={x:0,y:0,w:1,h:1},src=null,W=0,H=0,ink=null,ops=[],undone=[],texts=[],sel=-1;
+// Where the design sits on the body: place, size, turn, strength, tilt (degrees) and bend (-100..100)
+const POSE={x:.5,y:.5,s:45,r:0,o:85,tx:0,ty:0,bx:0,by:0};
+let box=null,body=null,grip='move',pose={...POSE},tab='design',tool='pen',sample=true,showOrig=false,cropping=null,flip=false,checking=false,marks=null,note='',curId=null;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const design=mk(1,1), layer=mk(1,1), view=$('view');
+const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
+const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input class="num" id="o-${k}" type="text" inputmode="${a<0?'text':'decimal'}" autocomplete="off" aria-label="${n} 숫자로 입력"></label>`;
+// Line icons drawn with the text colour, so they follow pressed and normal states
+const IC={ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>',move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',tilt:'<path d="M5 3l14 4v10L5 21zM12 1.5v3M12 19.5v3"/>',bend:'<path d="M3 8q9-7 18 0v11q-9-7-18 0zM12 4.5v11"/>',
+  camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3M9.5 11a3.5 3.5 0 0 0 5 5"/>',camflip:'<path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/>',
+  reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
+  design:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
+  draw:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>',
+  body:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  jobs:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  photo:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  crop:'<path d="M6.1 1L6 16a2 2 0 0 0 2 2h15M1 6.1L16 6a2 2 0 0 1 2 2v15"/>',
+  orig:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  mirror:'<path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z"/>',
+  bg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M2 2l20 20"/>',
+  inv:'<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/>',
+  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  erase:'<path d="M20 20H7l-4-4a1.4 1.4 0 0 1 0-2L13 4a1.4 1.4 0 0 1 2 0l5 5a1.4 1.4 0 0 1 0 2l-9 9M9 9l6 6"/>',
+  text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  undo:'<path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+  redo:'<path d="M21 7v6h-6M3 17a9 9 0 0 1 15-6.7L21 13"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
+for(const[k]of TABS)$('p-'+k).setAttribute('role','tabpanel');
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo'],['arend','close'],['armeasure','ruler'],['arfill','crop'],['arsave','save'],['arturn','camflip'],['arplace','move'],['arshot','body'],['arplain','camflip'],['arskip','redo'],['arcancel','close']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const b of document.querySelectorAll('#grip [data-grip]'))b.insertAdjacentHTML('afterbegin',ic(b.dataset.grip));
+for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
+$('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
+$('colors').innerHTML=COLORS.map(([v,n])=>`<button data-color="${v}"><span class="dot" style="background:${v}"></span>${n}</button>`).join('');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
+$('fonts').innerHTML=FONTS.map(([f,n],i)=>`<button data-font="${i}" style="font-family:'${f}','Song Myung',serif;font-weight:400;font-size:19px">${n}</button>`).join('');
+$('sliders').innerHTML=SL.map(slider).join('');$('sliders2').innerHTML=SL2.map(slider).join('');
+$('brushbox').innerHTML=slider(['brush','굵기',1,60]);
+$('size').innerHTML=slider(['cm','여백 포함 가로',2,60,.1]);
+$('arsl').innerHTML=slider(['arcm','도안 가로',1,40,.1]);$('textsl').innerHTML=slider(['tsize','크기',2,40])+slider(['trot','각도',-180,180]);
+$('bodysl').innerHTML=`<div data-grip="move">${slider(['bsize','도안 크기',3,150])+slider(['bcm','도안 가로',1,60,.1])+slider(['brot','각도',-180,180])+slider(['bop','진하기',20,100])}</div><div data-grip="tilt">${slider(['btx','좌우 기울기',-75,75])+slider(['bty','상하 기울기',-75,75])}</div><div data-grip="bend">${slider(['bbx','좌우 휘기',-100,100])+slider(['bby','상하 휘기',-100,100])}</div>`;
+$('checksl').innerHTML=slider(['minLine','가는 선 기준',.1,2,.1])+slider(['minGap','붙은 선 기준',.1,3,.1]);
+
+// Heavy work runs beside the page so sliders stay smooth; without a worker, or when it breaks, the page does it itself a step at a time
+let worker=null,local=null,checkId=0;const checks=new Map();
+try{
+  worker=new Worker(URL.createObjectURL(new Blob([$('core').textContent+';const take=serve((m,t)=>postMessage(m,t));onmessage=e=>take(e.data)'],{type:'text/javascript'})));
+  worker.onmessage=e=>made(e.data);worker.onerror=()=>alone();
+}catch{worker=null}
+const send=(m,t)=>{if(worker)worker.postMessage(m,t);else(local=local||serve(made))(m)};
+function alone(){if(worker)worker.terminate();worker=null;sent=null;for(const q of checks.values())q[1](new Error('worker'));checks.clear();if(running)redo()}
+const inspect=(...a)=>new Promise((ok,no)=>{checks.set(++checkId,[ok,no]);send({check:checkId,a},[a[0].buffer])});
+
+const rgb=()=>[1,3,5].map(i=>parseInt(st.color.slice(i,i+2),16));
+const dye=c=>{const x=c.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle=st.color;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over'}; // new colour, same strength
+const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+
+/* strokes are kept in picture coordinates, letters in the coordinates you see */
+function stroke(x,s,from=0){x.save();x.globalCompositeOperation=s.t==='pen'?'source-over':'destination-out';x.strokeStyle=st.color;x.lineCap=x.lineJoin='round';x.lineWidth=s.r*2;x.beginPath();
+  const p=s.p.slice(Math.max(0,from-1));p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(p.length<2)x.lineTo(p[0][0]+.1,p[0][1]);x.stroke();x.restore()}
+function rebuild(){layerNo++;const x=sized(layer,W,H);if(ink&&design.width===W&&design.height===H)x.drawImage(design,0,0);for(const s of ops)stroke(x,s)}
+const fontOf=(t,z)=>`${z}px "${FONTS[t.f][0]}","Song Myung","Malgun Gothic",serif`;
+const lines=t=>t.t.split('\n'), zOf=t=>t.z/100*Math.max(W,H);
+function textBox(x,t){const z=zOf(t);x.save();x.font=fontOf(t,z);const w=Math.max(z*.5,...lines(t).map(l=>x.measureText(l).width));x.restore();return[w,lines(t).length*z*1.15]}
+function drawText(x,t){const z=zOf(t);x.save();x.translate(t.x,t.y);x.rotate(t.r*Math.PI/180);x.font=fontOf(t,z);x.fillStyle=st.color;x.textAlign='center';x.textBaseline='middle';
+  lines(t).forEach((l,i,a)=>x.fillText(l,0,(i-(a.length-1)/2)*z*1.15));x.restore()}
+function loadFont(t){if(document.fonts)document.fonts.load(fontOf(t,40),t.t||'가').then(()=>{fontNo++;paint()},()=>{})}
+function compose(x){x.save();if(st.mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(layer,0,0);x.restore();for(const t of texts)drawText(x,t)}
+function finished(){const c=mk(W,H);compose(c.getContext('2d'));return c}
+// Tilt and bend: the design is laid on a small net, the net is curled and turned in space, then each cell is drawn where it lands
+let shape={},stir=0;const settle=()=>{clearTimeout(stir);stir=setTimeout(()=>{stir=0;paint()},180)}; // while it is being moved a coarser net will do
+function shaped(art){
+  const{tx,ty,bx,by}=pose,w=art.width,h=art.height;if(!tx&&!ty&&!bx&&!by)return{c:art,x:w/2,y:h/2};
+  const N=stir?10:20,key=[tx,ty,bx,by,N].join();if(shape.art===art&&shape.key===key)return shape;if(shape.c)shape.c.width=shape.c.height=0; // hand its memory back at once
+  const M=Math.max(w,h),D=Math.PI/180,cx=Math.cos(tx*D),sx=Math.sin(tx*D),cy=Math.cos(ty*D),sy=Math.sin(ty*D),P=[];
+  const curl=(u,len,b)=>{const a=b/100*165*D;if(Math.abs(a)<.01)return[u,0];const R=len/a;return[R*Math.sin(u/R),-R*(1-Math.cos(u/R))]};
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const land=(u,v)=>{const[a,za]=curl((u-.5)*w/M,w/M,bx),[b,zb]=curl((v-.5)*h/M,h/M,by),z=za+zb,X=a*cx+z*sx,Z=z*cx-a*sx,Y=b*cy+Z*sy,Q=Z*cy-b*sy,f=2.4/(2.4-Q)*M;return[X*f,Y*f]};
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const[X,Y]=land(i/N,j/N);P.push([X,Y]);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+  const c=mk(x1-x0+4,y1-y0+4),g=c.getContext('2d'),ox=2-x0,oy=2-y0;g.imageSmoothingQuality='high';
+  const tri=(A,B,C,a,b,d,X,Y,W1,H1)=>{ // A,B,C on the picture; a,b,d where they land
+    const k=(b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1]);if(k<=.01)return; // turned away from the eye
+    const q=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]),m=v=>[((b[v]-a[v])*(C[1]-A[1])-(d[v]-a[v])*(B[1]-A[1]))/q,((d[v]-a[v])*(B[0]-A[0])-(b[v]-a[v])*(C[0]-A[0]))/q],[p0,p2]=m(0),[p1,p3]=m(1);
+    const mx=(a[0]+b[0]+d[0])/3,my=(a[1]+b[1]+d[1])/3,e=t=>{const l=Math.hypot(t[0]-mx,t[1]-my)||1;return[t[0]+(t[0]-mx)/l*.8+ox,t[1]+(t[1]-my)/l*.8+oy]};
+    g.save();g.beginPath();g.moveTo(...e(a));g.lineTo(...e(b));g.lineTo(...e(d));g.clip();
+    g.transform(p0,p1,p2,p3,a[0]-p0*A[0]-p2*A[1]+ox,a[1]-p1*A[0]-p3*A[1]+oy);
+    const l=Math.max(0,X-3),t=Math.max(0,Y-3),ww=Math.min(w,X+W1+3)-l,hh=Math.min(h,Y+H1+3)-t;g.drawImage(art,l,t,ww,hh,l,t,ww,hh);g.restore()};
+  const cw=w/N,ch=h/N;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i,X=i*cw,Y=j*ch,a=[X,Y],b=[X+cw,Y],d=[X,Y+ch],e=[X+cw,Y+ch];
+    tri(a,b,d,P[k],P[k+1],P[k+N+1],X,Y,cw,ch);tri(b,e,d,P[k+1],P[k+N+2],P[k+N+1],X,Y,cw,ch)}
+  if(stir){const o=inkBox(art);if(o){let l=1e9,t=1e9,r=-1e9,b=-1e9;for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){const[X,Y]=land(o.x+o.w*i/8,o.y+o.h*j/8);l=Math.min(l,X);r=Math.max(r,X);t=Math.min(t,Y);b=Math.max(b,Y)}
+    boxes.set(c,{x:(l+ox)/c.width,y:(t+oy)/c.height,w:(r-l)/c.width,h:(b-t)/c.height})}} // close enough for the size lines until it rests
+  return shape={art,key,c,x:ox,y:oy}}
+function placed(x,w,h,art){const f=pose.s/100*w/art.width;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=pose.o/100;x.translate(pose.x*w,pose.y*h);x.rotate(pose.r*Math.PI/180);x.scale(f,f);x.imageSmoothingQuality='high';const g=shaped(art);x.drawImage(g.c,-g.x,-g.y);x.restore()}
+// The finished design, kept until something in it changes
+let artCache=null,artKey='',layerNo=0,fontNo=0;
+function bodyArt(){const k=[layerNo,fontNo,st.mirror,st.color,JSON.stringify(texts)].join();if(!artCache||k!==artKey){if(artCache)artCache.width=artCache.height=0;artCache=finished();artKey=k}return artCache}
+// ppc: pixels of the body photo in one centimetre, known for photos taken in AR. Then the size on the photo and the size to save are one and the same
+let ppc=null,lastAr=null;const scaled=()=>!!(ppc&&body&&!cam);
+function setSize(v){if(scaled()){st.cm=clamp(v/100*body.width/ppc,2,60);marks=null}else pose.s=clamp(v,3,150)}
+// Width and height written beside the design, on the screen and in the saved photo
+function sizeMarks(x,w,h,px,art,names=true){
+  const g=shaped(art),size=inkBox(art),o=inkBox(g.c,480);if(!o||!size)return;
+  const f=pose.s/100*w/art.width,q=pose.r*Math.PI/180,c=Math.cos(q),s=Math.sin(q),W1=g.c.width,H1=g.c.height,l=(o.x*W1-g.x)*f,t=(o.y*H1-g.y)*f,r=l+o.w*W1*f,b=t+o.h*H1*f,e=10*px,k=6*px,[A,B]=real(size);
+  const at=(a,d)=>[pose.x*w+a*c-d*s,pose.y*h+a*s+d*c],bar=(...p)=>{for(const[v,n]of[['#fff',5],['#ff5b4a',2.5]]){x.strokeStyle=v;x.lineWidth=n*px;x.beginPath();p.forEach((z,i)=>i%2?x.lineTo(...at(...z)):x.moveTo(...at(...z)));x.stroke()}};
+  // Each writing goes to the side with more room, far enough out to clear its bar whichever way the design is turned
+  const hw=(names?56:38)*px,hh=13*px,tag=(m,d,nx,ny)=>{const p=at(m,d),z=Math.abs(nx)*hw+Math.abs(ny)*hh+9*px,X=p[0]+nx*z,Y=p[1]+ny*z;return{X,Y,over:Math.max(0,Math.abs(X-w/2)+hw-w/2)+Math.max(0,Math.abs(Y-h/2)+hh-h/2)}},best=(p,q)=>p.over<=q.over?[p,1]:[q,0];
+  const[m,low]=best(tag((l+r)/2,b+e,-s,c),tag((l+r)/2,t-e,s,-c)),[n,far]=best(tag(r+e,(t+b)/2,c,s),tag(l-e,(t+b)/2,-c,-s)),y=low?b+e:t-e,u=far?r+e:l-e;
+  x.save();x.lineCap='round';bar([l,y],[r,y],[l,y-k],[l,y+k],[r,y-k],[r,y+k]);bar([u,t],[u,b],[u-k,t],[u+k,t],[u-k,b],[u+k,b]);x.restore();
+  pill(x,`${names?'가로 ':''}${A.toFixed(1)}cm`,m.X,m.Y,px,w,h);pill(x,`${names?'세로 ':''}${B.toFixed(1)}cm`,n.X,n.Y,px,w,h)}
+// Real size: the part that actually has ink (fractions of the picture)
+const boxes=new WeakMap();
+function inkBox(art,max=1200){
+  if(boxes.has(art))return boxes.get(art);
+  if(art===artCache&&ink&&ink.box!==undefined&&!ops.length&&!texts.length){const q=ink.box,o=q&&st.mirror?{...q,x:1-q.x-q.w}:q;boxes.set(art,o);return o} // came with the design
+  const f=Math.min(1,max/Math.max(art.width,art.height)),c=mk(art.width*f,art.height*f),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(art,0,0,c.width,c.height);
+  const o=area(pixels(c),c.width,c.height,st.mode==='shade'?20:110);boxes.set(art,o);return o}
+const real=o=>{const[a,b]=fit();return o?[o.w*a,o.h*b]:[a,b]};
+function pill(x,t,X,Y,px,w,h){x.save();const F=()=>x.font=`600 ${14*px}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;F();px*=Math.min(1,(w-4*px)/(x.measureText(t).width+16*px));F();const a=x.measureText(t).width+16*px,b=24*px;X=clamp(X,a/2+2*px,Math.max(a/2,w-a/2-2*px));Y=clamp(Y,b/2+2*px,h-b/2-2*px);x.fillStyle='#161616';x.beginPath();x.roundRect?x.roundRect(X-a/2,Y-b/2,a,b,b/2):x.rect(X-a/2,Y-b/2,a,b);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y+px);x.restore()}
+/* The app's logo (the rose of its icon) and name, in the corner of body photos away from the design */
+try{localStorage.removeItem(KEY+'-shop')}catch{}
+const ROSE=['M54,25 C60,21 68,24 69,31 C76,32 79,40 75,46 C78,53 73,60 66,60 C62,66 54,66 50,62 C43,64 36,60 36,52 C30,47 32,38 39,36 C40,28 48,23 54,25 Z','M45,48 C42,39 50,32 57,34 C66,35 68,46 62,51 C56,56 48,53 49,46 C50,41 57,40 59,44','M55,66 C55,73 54,79 52,84 M54,76 C59,68 66,67 71,69 C69,76 62,79 54,76'].map(p=>new Path2D(p));
+function appMark(x,w,h,px){
+  const t='타투 도안 만들기',k=32*px,H=k+8*px;x.save();x.font=`400 ${15*px}px "Black Han Sans","Malgun Gothic",sans-serif`;const W=k+x.measureText(t).width+19*px;
+  x.translate(pose.x>.55?10*px:w-W-10*px,pose.y>.6?10*px:h-H-10*px);x.fillStyle='#161616';x.beginPath();x.roundRect?x.roundRect(0,0,W,H,9*px):x.rect(0,0,W,H);x.fill();
+  x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,k+10*px,H/2+px);
+  x.translate(5*px,4*px);x.scale(k/62,k/62);x.translate(-24,-20.5);x.lineCap=x.lineJoin='round';
+  ROSE.forEach((p,i)=>{x.strokeStyle=i<2?'#fff':'#ff5b4a';x.lineWidth=i<2?3:3.5;x.stroke(p)});x.restore()}
+/* live camera: works on an ordinary https address; claude.ai pages are not allowed to open the camera */
+// Where the app lives. Next move: write the new address in HOME, add the old host to MOVED, and keep this same file at the old address too.
+// The Android app reads this HOME line to learn where to look next time, so its form must stay the same
+const HOME='https://tattoo.muproduction.com/',MOVED=['muproduction.github.io'];$('privacy').href=HOME+'privacy.html';
+let cam=null,camNo=0,camWait=false,facing='environment',raf=0;const video=document.createElement('video');video.playsInline=true;video.muted=true;video.setAttribute('playsinline','');
+function frame(x,w,h){x.save();if(facing==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(video,0,0,w,h);x.restore()}
+function stopCam(){camNo++;camWait=false;if(cam)for(const t of cam.getTracks())t.stop();cam=null;cancelAnimationFrame(raf);video.srcObject=null}
+// Drawn once for every new camera picture; ten times a second at least, should the browser not say when one has come
+let camNew=true,camAt=0,camCall=0;const camSeen=()=>{camNew=true;camCall=video.requestVideoFrameCallback(camSeen)};
+function loop(t){if(!cam)return;if(tab==='body'&&!cropping&&video.videoWidth&&(camNew||t-camAt>100)){camNew=!video.requestVideoFrameCallback;camAt=t;paint()}raf=requestAnimationFrame(loop)}
+function liveSay(t,link){const p=$('liveinfo');p.hidden=!t;p.textContent=t;if(link){const a=document.createElement('a');a.href=link;a.textContent=link;a.style.color='#fff';a.target='_blank';a.rel='noopener';p.append(document.createElement('br'),a)}}
+async function startCam(){
+  stopCam();const no=camNo;camWait=true;lastAr=null;liveSay('카메라를 켜는 중입니다.');
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('none');
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});if(document.hidden)await wait(1200); // the permission window hides the page for a moment
+    // Pressed again, turned around or left while it was starting: this one must not stay on unseen
+    if(no!==camNo||document.hidden){for(const t of s.getTracks())t.stop();if(no===camNo){stopCam();liveSay('화면을 벗어나서 카메라를 껐습니다.');refresh()}return}
+    cam=s;video.srcObject=s;await video.play();if(no!==camNo)return;camWait=false;camNew=true;if(video.requestVideoFrameCallback){video.cancelVideoFrameCallback(camCall);camSeen()}liveSay('한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요. 촬영한 뒤에는 기울이고 휘어 맞출 수 있습니다.');loop();
+  }catch(e){if(no!==camNo)return;stopCam();
+    if(hosted)liveSay('이 Claude 페이지 안에서는 카메라를 켤 수 없습니다. 아래 주소를 휴대폰 브라우저에서 열면 실시간 카메라를 쓸 수 있습니다.',HOME);
+    else liveSay(e&&e.name==='NotAllowedError'?window.TattooApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 타투 도안을 골라 카메라를 허용해 주세요.':'카메라 사용이 막혀 있습니다. 브라우저 주소창의 자물쇠 표시에서 카메라를 허용한 뒤 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 카메라가 있는 기기에서, https 주소로 열었는지 확인해 주세요.')}
+  refresh();
+}
+/* AR ruler: the phone's own AR (WebXR) finds where the spot in the middle of the screen is. Two spots give a length, and the design is laid there at its real size */
+let ar=null;
+const sub3=(a,b)=>a.map((v,i)=>v-b[i]),dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len3=a=>Math.hypot(...a),unit=a=>{const l=len3(a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],along=(p,d,k)=>p.map((v,i)=>v+d[i]*k);
+const mul=(m,p)=>[0,1,2,3].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]*(p.length>3?p[3]:1));
+// In the Android app (1.2 and later) the app itself runs the camera and AR behind this page; this stands in for the browser's WebXR
+let arBusy=false;const inApp=!!(window.TattooApp&&window.TattooApp.arStart);const canShot=inApp&&!!window.TattooApp.arShot;$('argoogle').hidden=!inApp;if(window.TattooApp){$('keepwhere').textContent='이 휴대폰의 앱 안에만 남고 다른 기기에는 안 보입니다.';$('keeplost').textContent='앱을 지우거나 앱 데이터를 지우면 사라집니다.'}
+function appXr(){
+  const A=window.TattooApp,root=document.documentElement;let s=null,cb=null,open=null,c=null;
+  const done=()=>{if(!s)return;const e=s;s=cb=null;root.classList.remove('arapp');if(c)c.remove();e.dispatchEvent(new Event('end'))};
+  window.tattooAr={end:done,shot(b,m){if(ar&&s)arShot(b,m)},ready(why){const o=open;open=null;if(o)why?o[1](Object.assign(new Error(why),{name:why})):o[0]()},
+    frame(m){if(!s||!cb)return;const f=cb,t=m&&{matrix:m.slice(0,16),inverse:{matrix:m.slice(16,32)}};cb=null;
+      f(0,{session:s,getViewerPose:()=>t?{transform:t,views:[{transform:t,projectionMatrix:m.slice(32,48)}]}:null,getHitTestResults:()=>m&&m.length>50?[{getPose:()=>({transform:{position:{x:m[48],y:m[49],z:m[50]}}})}]:[]})}};
+  return{isSessionSupported:async()=>true,
+    async requestSession(){await new Promise((ok,no)=>{open=[ok,no];A.arStart()});const e=s=new EventTarget();root.classList.add('arapp');
+      return Object.assign(e,{renderState:{},updateRenderState(r){Object.assign(e.renderState,r)},requestReferenceSpace:async t=>t,requestHitTestSource:async()=>1,requestAnimationFrame(f){cb=f},async end(){if(s!==e)return;A.arStop();done()}})},
+    layer(gl){c=gl.canvas;c.id='arc';const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;$('ar').prepend(c);return{framebuffer:null,getViewport:()=>({x:0,y:0,width:c.width,height:c.height})}},
+    art:t=>A.arArt(t.toDataURL('image/png').split(',')[1]),last:'',place(v){if(v!==this.last){this.last=v;A.arPlace(v)}}}}
+// One camera button: AR where the phone can do it, the ordinary camera everywhere else
+async function openCam(){
+  if(ar||arBusy)return;stopCam();arBusy=true;let r='none';try{r=await openAr()}finally{arBusy=false}
+  if(r==='ok')return;
+  if(r==='NotAllowedError'){liveSay(inApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 타투 도안을 골라 카메라를 허용해 주세요.':'카메라나 AR 사용이 막혀 있습니다. 주소창 왼쪽의 표시를 눌러 권한을 허용한 뒤 다시 눌러 주세요.');refresh();return}
+  await startCam();if(cam)liveSay((r==='fail'?"AR을 켜지 못해 일반 카메라를 켰습니다. 플레이스토어에서 'AR용 Google Play 서비스'를 설치하거나 업데이트하면 크기도 잴 수 있습니다.":'이 기기나 브라우저는 AR을 지원하지 않아 크기를 잴 수 없습니다.')+' 한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요.')}
+async function openAr(){
+  if(hosted||(window.TattooApp&&!inApp))return'none';
+  const app=inApp?appXr():null,xr=app||navigator.xr;let ok=false;for(let i=0;running&&i<30;i++)await wait(100); // the design may still be on its way
+  try{ok=!!xr&&await xr.isSessionSupported('immersive-ar')}catch{}
+  if(!ok)return'none';
+  let s;try{
+    s=await xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],optionalFeatures:['depth-sensing'],domOverlay:{root:$('ar')},depthSensing:{usagePreference:['cpu-optimized'],dataFormatPreference:['luminance-alpha','float32']}});
+    const gl=mk(1,1).getContext('webgl',{xrCompatible:true,alpha:true}),a=ar={s,gl,app,mode:'aim',a:null,b:null,area:null,lay:null,seen:[],zs:[],turn:0,n:0,said:''};
+    s.addEventListener('end',()=>endAr(a));
+    s.updateRenderState({baseLayer:app?app.layer(gl):new XRWebGLLayer(s,gl)});arGl(a);
+    a.space=await s.requestReferenceSpace('local');a.eye=await s.requestReferenceSpace('viewer');
+    a.hits=await s.requestHitTestSource({space:a.eye,entityTypes:['plane','point']});
+    liveSay('');$('ar').hidden=false;arUi();s.requestAnimationFrame(arFrame);return'ok';
+  }catch(e){if(s)s.end().catch(()=>{});ar=null;$('ar').hidden=true;return e&&e.name==='NotAllowedError'?e.name:e&&e.name==='Unsupported'?'none':'fail'}
+}
+function endAr(a){if(ar!==a)return;ar=null;$('ar').hidden=true;const x=a.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();
+  lastAr={area:a.area};liveSay('');refresh()}
+function arGl(a){
+  const g=a.gl,p=g.createProgram();for(const[t,c]of[[g.VERTEX_SHADER,'attribute vec4 p;attribute vec2 q;varying vec2 u;void main(){gl_Position=p;u=q;}'],[g.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec4 c;uniform float k;void main(){float r=length(u-.5);gl_FragColor=k<.5?texture2D(t,u)*c.a:k<1.5?c:c*(1.-smoothstep(.44,.5,r));}']]){const s=g.createShader(t);g.shaderSource(s,c);g.compileShader(s);g.attachShader(p,s)}
+  g.bindAttribLocation(p,0,'p');g.bindAttribLocation(p,1,'q');g.linkProgram(p);g.useProgram(p);a.c=g.getUniformLocation(p,'c');a.k=g.getUniformLocation(p,'k');
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.enableVertexAttribArray(0);g.enableVertexAttribArray(1);g.vertexAttribPointer(0,4,g.FLOAT,false,24,0);g.vertexAttribPointer(1,2,g.FLOAT,false,24,16);
+  // Only the inked part of the design, on a square picture so it stays clean when shown small
+  const art=bodyArt(),o=a.box=inkBox(art)||{x:0,y:0,w:1,h:1},t=mk(1024,1024),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(art,o.x*art.width,o.y*art.height,o.w*art.width,o.h*art.height,4,4,1016,1016);if(a.app)a.app.art(t);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,t);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)}
+// Corners arrive already projected: top left, top right, bottom left, bottom right
+function arQuad(a,v,kind,c){const g=a.gl,e=4/1024,m=kind?0:e,n=1-m,d=[];[[m,m],[n,m],[m,n],[n,n]].forEach((q,i)=>d.push(...v[i],...q));g.uniform4fv(a.c,c);g.uniform1f(a.k,kind);g.bufferData(g.ARRAY_BUFFER,new Float32Array(d),g.DYNAMIC_DRAW);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
+// Skin has little pattern for AR to hold on to, so a surface found well behind it (table, floor) gives way to the depth picture when the phone has one
+function arSpot(a,f,view,pose){
+  const P=view.projectionMatrix,m=pose.transform.matrix,eye=[m[12],m[13],m[14]],dir=[-m[8],-m[9],-m[10]];let hit=0,deep=0;
+  const r=f.getHitTestResults(a.hits)[0],q=r&&r.getPose(a.space);if(q){const t=q.transform.position;hit=dot3(sub3([t.x,t.y,t.z],eye),dir)}
+  try{const d=f.getDepthInformation&&f.getDepthInformation(view);if(d){const l=[],u=(1-P[8])/2,v=(1+P[9])/2;for(const i of[-.015,0,.015])for(const j of[-.015,0,.015]){const z=d.getDepthInMeters(u+i,v+j);if(z>0)l.push(z)}l.sort((x,y)=>x-y);if(l.length>4)deep=l[l.length>>1]}}catch{}
+  const z=deep&&(!hit||deep<hit-.03)?deep:hit;return z>.05?{p:along(eye,dir,z),z}:null}
+const arReal=a=>{const[w,h]=fit();return[a.box.w*w,a.box.h*h]};
+const areaText=r=>[r.w&&`가로 ${r.w.toFixed(1)}`,r.h&&`세로 ${r.h.toFixed(1)}`].filter(Boolean).join(' × ')+'cm';
+const cmsHtml=(n,r)=>`<div class="cms">${n?`<h3>${n}</h3>`:''}<div>${[['가로',r.w],['세로',r.h]].filter(q=>q[1]).map(([k,v])=>`<p>${k}<b>${v.toFixed(1)}</b>cm</p>`).join('')}</div></div>`;
+// Largest size of the design that stays inside the measured area
+function fillArea(r,o,turn){let w=o.w*fit()[0],h=o.h*fit()[1];if(turn%2)[w,h]=[h,w];st.cm=clamp(fit()[0]*Math.min(r.w?r.w/w:1e9,r.h?r.h/h:1e9),2,60);marks=null}
+const arAxes=a=>{const q=a.turn*Math.PI/2,{x,y}=a.lay;return[x.map((v,i)=>v*Math.cos(q)-y[i]*Math.sin(q)),x.map((v,i)=>v*Math.sin(q)+y[i]*Math.cos(q))]};
+const arMid=l=>{const m=[...l].sort((x,y)=>x-y);return m[m.length>>1]},arPoint=a=>[0,1,2].map(i=>arMid(a.seen.map(p=>p[i]))); // middle value, so the shake of the press does not count
+// From the end of the first side to p, square to that side
+const arSide=(a,p)=>{const x=unit(sub3(a.b,a.a)),v=sub3(p,a.b);return along(v,x,-dot3(v,x))};
+function arFrame(t,f){
+  const a=ar;if(!a||f.session!==a.s)return;a.s.requestAnimationFrame(arFrame);
+  const g=a.gl,L=a.s.renderState.baseLayer,pose=f.getViewerPose(a.space);g.bindFramebuffer(g.FRAMEBUFFER,L.framebuffer);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  if(!pose){a.now=null;a.seen=[];a.zs=[];if(a.mode==='aim'){a.lay=null;if(a.app)a.app.place('')}$('arw').hidden=$('arh').hidden=true;arUi();return}
+  const view=pose.views[0],vp=L.getViewport(view),P=view.projectionMatrix,V=view.transform.inverse.matrix,m=pose.transform.matrix,eye=[m[12],m[13],m[14]],right=[m[0],m[1],m[2]],up=[m[4],m[5],m[6]];
+  g.viewport(vp.x,vp.y,vp.width,vp.height);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);a.cam={eye,up,right};
+  const on=p=>mul(P,mul(V,p)),W2=innerWidth,H2=innerHeight,scr=c=>[(c[0]/c[3]+1)/2*W2,(1-c[1]/c[3])/2*H2],px=2/W2,py=2/H2,flat=c=>c[3]>.02;
+  if(a.mode!=='set'){const s=a.now=arSpot(a,f,view,pose);a.seen=s?[...a.seen,s.p].slice(-8):[];a.zs=s?[...a.zs,s.z].slice(-8):[];
+    if(a.mode==='aim')a.lay=s&&s.z<=1.5?{o:along(eye,[-m[8],-m[9],-m[10]],arMid(a.zs)),x:right,y:up}:null}
+  $('arx').style.left=(1-P[8])*50+'%';$('arx').style.top=(1+P[9])*50+'%';
+  const labs={arw:null,arh:null},RED=[1,.357,.29,1],WHITE=[1,1,1,1];
+  // A label sits just outside the middle of a side, pushed away from c
+  const lab=(k,p,c,n,v)=>{const q=on(p),z=on(c);if(!v||!flat(q)||!flat(z))return;const A=scr(q),B=scr(z),d=Math.hypot(A[0]-B[0],A[1]-B[1])||1,r=k==='arw'?24:52;labs[k]=[A[0]+(A[0]-B[0])/d*r,A[1]+(A[1]-B[1])/d*r,`${n} ${v.toFixed(1)}cm`]};
+  if((a.mode==='aim'||a.mode==='set')&&a.lay){
+    const[w,h]=arReal(a),o=a.lay.o,[X,Y]=arAxes(a),k=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([i,j])=>along(along(o,X,i*w/200),Y,j*h/200));
+    if(a.app)a.app.place([...k.flat(),pose1()].map(v=>v.toFixed(5)).join());else arQuad(a,k.map(on),0,[0,0,0,pose1()]);
+    lab('arw',along(o,Y,-h/200),o,'가로',w);lab('arh',along(o,X,w/200),o,'세로',h)}
+  else if(a.app)a.app.place('');
+  const dot=(p,r,c)=>{const q=on(p);if(flat(q))arQuad(a,[[-1,1],[1,1],[-1,-1],[1,-1]].map(([i,j])=>[q[0]+i*r*px*q[3],q[1]+j*r*py*q[3],q[2],q[3]]),2,c)};
+  const line=(A,B)=>{const p=on(A),q=on(B);if(!flat(p)||!flat(q))return;const s=scr(p),e=scr(q),d=Math.hypot(e[0]-s[0],e[1]-s[1])||1,nx=-(e[1]-s[1])/d,ny=(e[0]-s[0])/d,o=(c,k)=>[c[0]+nx*k*px*c[3],c[1]-ny*k*py*c[3],c[2],c[3]];for(const[k,c]of[[3.5,WHITE],[2,RED]])arQuad(a,[o(p,k),o(q,k),o(p,-k),o(q,-k)],1,c)};
+  const p=a.now&&a.now.p,size=(A,B)=>len3(sub3(A,B))*100,mid=(A,B)=>along(A,sub3(B,A),.5);
+  if(a.mode==='m2'){if(p){const d=sub3(p,a.a);a.side=Math.abs(dot3(d,up))>Math.abs(dot3(d,right))?'세로':'가로';line(a.a,p);lab('arw',mid(a.a,p),along(mid(a.a,p),up,-.05),a.side,size(a.a,p))}dot(a.a,10,WHITE);dot(a.a,7,RED)}
+  if(a.mode==='m3'){line(a.a,a.b);if(p){const r=arSide(a,p),C=along(a.b,r,1),D=along(a.a,r,1),o=mid(a.a,C);line(a.b,C);line(C,D);line(D,a.a);lab('arh',mid(a.b,C),o,a.side==='가로'?'세로':'가로',len3(r)*100);lab('arw',mid(a.a,a.b),o,a.side,size(a.a,a.b))}for(const q of[a.a,a.b]){dot(q,10,WHITE);dot(q,7,RED)}}
+  for(const k in labs){const e=$(k),l=labs[k];e.hidden=!l;if(l){const v=l[2].trim();if(e.textContent!==v)e.textContent=v;e.style.transform=`translate(${clamp(l[0],58,W2-58)}px,${clamp(l[1],30,H2-(a.th||150)-24)}px) translate(-50%,-50%)`}}
+  if(!(a.n++%6))arUi();
+}
+const pose1=()=>Math.max(.5,pose.o/100);
+const arReady=a=>!!a.now&&a.now.z<=1.5&&a.seen.length>3;
+function arUi(){
+  const a=ar;if(!a)return;const M=a.mode,ok=arReady(a),far=a.now&&a.now.z>1.5,set1=M==='set',t=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v},show=(k,v)=>{$(k).hidden=!v},side=a.side||'가로',other=side==='가로'?'세로':'가로';$('arskip').lastChild.textContent=other+' 건너뛰기';
+  show('arx',!set1&&!(M==='aim'&&ok));show('ardot',!set1);show('arfit',set1);$('arx').classList.toggle('on',ok);$('ardot').disabled=!ok;
+  t('ardot',{aim:'여기에 놓기',m1:'시작점 정하기',m2:`${side} 끝점 정하기`,m3:`${other} 끝점 정하기`,set:''}[M]);
+  const rest=M==='aim'||set1;show('armeasure',rest);show('arfill',set1&&a.area);show('arsave',set1&&a.area);show('arturn',set1);show('arplace',set1);show('arshot',rest&&a.app&&canShot);show('arplain',M==='aim');show('arskip',M==='m3');show('arcancel',!rest);
+  $('arsay').classList.toggle('warn',!set1&&!ok);show('ardist',!set1&&ok);$('arshot').disabled=M==='aim'&&!a.lay;
+  if(set1){const[w]=arReal(a);t('arsay',a.said||'크기를 바꾸거나 촬영하세요.');show('arsize',a.area);if(a.area)t('arsize','잰 크기 '+areaText(a.area));const r=$('arcm');r.max=Math.round(60*a.box.w*10)/10;set('arcm',+w.toFixed(1),'cm')}
+  else{t('arsay',far?'너무 멉니다. 더 가까이 대 주세요.':!ok?'자리를 찾는 중입니다. 폰을 좌우로 천천히 움직이세요.':a.said||{aim:'도안을 자리에 맞추고 놓으세요.',m1:'동그라미를 한쪽 끝에 맞추세요.',m2:'동그라미를 반대쪽 끝에 맞추세요.',m3:`동그라미를 ${other}의 끝에 맞추세요.`}[M]);if(ok)t('ardist',`폰에서 ${Math.round(a.now.z*100)}cm 떨어짐`)}
+  a.th=$('artray').offsetHeight;
+}
+const arGo=(m,said='')=>{const a=ar;if(!a)return;a.mode=m;a.said=said;a.seen=[];a.zs=[];if(m==='m1')a.a=a.b=a.area=null;if(m==='aim')a.lay=null;arUi()};
+// The measured sides become width and height by how the phone is held, so either side may be measured first
+function arDone(a,r){
+  const d=sub3(a.b,a.a),o=along(along(a.a,d,.5),r||[0,0,0],.5),e=sub3(a.cam.eye,o),x=unit(d),y=r?unit(r):cross(unit(along(e,x,-dot3(e,x))),x),up=a.cam.up,w=len3(d)*100,h=r?len3(r)*100:null,s=Math.abs(dot3(x,up))>Math.abs(dot3(y,up));
+  let Y=s?x:y,X=s?y:x;if(dot3(Y,up)<0)Y=Y.map(v=>-v);if(dot3(cross(X,Y),e)<0)X=X.map(v=>-v);
+  a.area=s?{w:h,h:w}:{w,h};a.lay={o,x:X,y:Y};a.turn=0;arGo('set')}
+$('ardot').onclick=()=>{const a=ar;if(!a||!arReady(a)||(a.mode==='aim'&&!a.lay))return;const p=arPoint(a);
+  const near=v=>{if(len3(v)>=.005)return false;a.said='두 점이 너무 가깝습니다. 동그라미를 더 옮겨 주세요.';arUi();return true};
+  if(a.mode==='aim')arGo('set');
+  else if(a.mode==='m1'){a.a=p;arGo('m2')}
+  else if(a.mode==='m2'){if(!near(sub3(p,a.a))){a.b=p;arGo('m3')}}
+  else if(a.mode==='m3'){const r=arSide(a,p);if(!near(r))arDone(a,r)}};
+$('armeasure').onclick=()=>arGo('m1');$('arcancel').onclick=()=>arGo('aim');$('arplace').onclick=()=>arGo('aim');
+$('arskip').onclick=()=>{if(ar&&ar.cam)arDone(ar,null)};
+$('arturn').onclick=()=>{if(ar){ar.turn=(ar.turn+1)%4;ar.said='';arUi()}};
+$('arcm').oninput=e=>{const a=ar;if(!a)return;st.cm=clamp(+e.target.value/a.box.w,2,60);marks=null;a.set=true;a.said='';arUi()};
+$('arfill').onclick=()=>{const a=ar;if(!a||!a.area)return;fillArea(a.area,a.box,a.turn);a.set=true;a.said='';arUi()};
+$('arend').onclick=()=>{if(ar)ar.s.end().catch(()=>{})};
+$('arplain').onclick=async()=>{const a=ar;if(!a)return;try{await a.s.end()}catch{}await wait(600);if(!ar&&!cam&&tab==='body')startCam()};
+$('arshot').onclick=()=>{const a=ar;if(a&&a.app&&!a.shooting){a.shooting=true;window.TattooApp.arShot();a.said='촬영하는 중입니다.';arUi();setTimeout(()=>{if(ar===a&&a.shooting){a.shooting=false;a.said='촬영하지 못했습니다. 다시 눌러 주세요.';arUi()}},5000)}};
+// The app sends the camera picture and where the phone was at that moment: the picture becomes the body photo with the design where it was
+function arShot(b64,m){
+  const a=ar,im=new Image();im.onload=()=>{if(ar!==a)return;
+    const all=shrink(im,im.naturalWidth,im.naturalHeight,2000);body=mk(all.width,all.height*(1-(a.th||0)/innerHeight));body.getContext('2d').drawImage(all,0,0); // only what was visible above the buttons
+    pose={...POSE,o:pose.o};ppc=null;
+    if(m&&a.lay&&(a.mode==='aim'||a.mode==='set')){const V=m.slice(16,32),P=m.slice(32,48),[w,h]=fit(),b=a.box,[X,Y]=arAxes(a),c=along(along(a.lay.o,X,(.5-b.x-b.w/2)*w/100),Y,-(.5-b.y-b.h/2)*h/100),at=p=>{const q=mul(P,mul(V,p));return[(q[0]/q[3]+1)/2*all.width,(1-q[1]/q[3])/2*all.height]},p=at(c),e=at(along(c,X,w/200)),d=[e[0]-p[0],e[1]-p[1]];
+      pose.x=clamp(p[0]/body.width,0,1);pose.y=clamp(p[1]/body.height,0,1);ppc=Math.hypot(...d)*2/w;pose.r=turn(Math.atan2(d[1],d[0])*180/Math.PI)}
+    a.s.end().catch(()=>{});note='촬영했습니다.';tab='body';grip='move';refresh();const p=$('p-body');p.scrollTo({left:p.scrollWidth});keepShot()};
+  im.onerror=()=>{if(ar===a){a.shooting=false;a.said='촬영하지 못했습니다. 다시 눌러 주세요.';arUi()}};im.src='data:image/jpeg;base64,'+b64}
+// Measured sizes kept on this device: numbers only
+const SIZES=KEY+'-sizes';let sizes=[];try{sizes=JSON.parse(localStorage.getItem(SIZES)||'[]').filter(r=>r&&(r.w>0||r.h>0))}catch{}
+const keepSizes=()=>{try{localStorage.setItem(SIZES,JSON.stringify(sizes));return true}catch{return false}};
+function sizesUi(){$('sizepage').hidden=!sizes.length;$('sizes').replaceChildren(...sizes.map(r=>{const d=document.createElement('div');d.className='size';d.innerHTML=cmsHtml('',r)+'<p class="when"></p><div class="row"><button>도안 맞추기</button><button>지우기</button></div>';
+  d.querySelector('.when').textContent=new Date(r.t).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});const[u,x]=d.querySelectorAll('button');
+  u.onclick=()=>{const o=inkBox(bodyArt());if(!o)return;fillArea(r,o,0);const[a,b]=real(o);note=`도안을 가로 ${a.toFixed(1)} × 세로 ${b.toFixed(1)}cm로 맞췄습니다.`;refresh()};
+  sure(x,()=>{sizes=sizes.filter(q=>q!==r);keepSizes();sizesUi()});return d}))}
+$('arsave').onclick=()=>{const a=ar;if(!a||!a.area)return;if(a.kept!==a.area||!sizes.includes(a.rec)){a.rec={...a.area,t:Date.now()};a.kept=a.area;sizes=[a.rec,...sizes].slice(0,20)}
+  a.said=keepSizes()?'크기를 저장했습니다. 미리보기의 잰 크기에서 볼 수 있습니다.':'이 기기에서는 크기를 저장할 수 없습니다.';sizesUi();arUi()};
+const what=()=>cropping?'crop':tab==='body'?(cam?'live':'body'):tab==='design'&&showOrig?'orig':'design';
+// Room for the picture, measured only when it may have changed
+let PW=0,PH=0;const room=()=>{const p=$('paper');PW=p.clientWidth;PH=p.clientHeight};
+// While the finger rests, the finished design and its edges are worked out, so that the next screens open without waiting for them
+let warm=0;const ready=()=>{clearTimeout(warm);warm=setTimeout(()=>{if(W&&ink&&!running&&tab!=='body')inkBox(bodyArt())},250)};
+function paint(){
+  if(!W)return;const k=what(),x=view.getContext('2d');let w=W,h=H;
+  const empty=k==='body'&&!body;view.hidden=empty;$('hint').hidden=!empty;
+  if(empty){$('hint').textContent='카메라를 켜거나 몸 사진을 넣으면 여기에서 도안을 얹어 볼 수 있습니다.';return}
+  if(k==='live'){w=video.videoWidth||640;h=video.videoHeight||480}
+  if(k==='crop'){w=full.width;h=full.height}if(k==='body'){w=body.width;h=body.height}
+  if(view.width!==w||view.height!==h){view.width=w;view.height=h}else x.clearRect(0,0,w,h);
+  // Canvas is a replaced element: size it to fit the paper in both directions
+  if(!PW)room();const f=Math.max(.01,Math.min((PW-28)/w,(PH-28)/h)),px=1/f;
+  view.style.width=w*f+'px';view.style.height=h*f+'px';
+  if(k==='orig')x.drawImage(src,0,0);
+  if(k==='body'){const a=bodyArt();x.drawImage(body,0,0);placed(x,w,h,a);if(ppc)sizeMarks(x,w,h,px*.8,a,w/px>260);appMark(x,w,h,px*.8)}
+  if(k==='live'){frame(x,w,h);placed(x,w,h,bodyArt())}
+  if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h;x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.rect(0,0,w,h);x.rect(X,Y,A,B);x.fill('evenodd');
+    x.strokeStyle='#ff5b4a';x.lineWidth=2.5*px;x.strokeRect(X,Y,A,B);x.fillStyle='#ff5b4a';for(const a of[0,.5,1])for(const b of[0,.5,1])if(a!==.5||b!==.5){x.beginPath();x.arc(X+A*a,Y+B*b,(a===.5||b===.5?5:8)*px,0,7);x.fill()}}
+  if(k==='design'){
+    // Strokes and letters change at any moment, so they are drawn straight on the paper; the save page keeps one finished copy
+    const show=tab==='save'&&checking&&marks;x.globalAlpha=show?.4:1;if(tab==='save')x.drawImage(bodyArt(),0,0);else{compose(x);ready()}x.globalAlpha=1;
+    if(show)x.drawImage(marks,0,0,W,H);
+    if(tab==='save'){box=inkBox(bodyArt());info();if(box){const X=box.x*W,Y=box.y*H,A=box.w*W,B=box.h*H,[a,b]=real(box);x.save();x.strokeStyle='#ff5b4a';x.lineWidth=1.5*px;x.setLineDash([6*px,5*px]);x.strokeRect(X,Y,A,B);x.restore();pill(x,a.toFixed(1)+'cm',X+A/2,Y+B,px,W,H);pill(x,b.toFixed(1)+'cm',X+A,Y+B/2,px,W,H)}}
+    if(tab==='draw'&&texts[sel]){const t=texts[sel],[a,b]=textBox(x,t);x.save();x.translate(t.x,t.y);x.rotate(t.r*Math.PI/180);x.setLineDash([8*px,6*px]);x.lineWidth=1.5*px;x.strokeStyle='#ff5b4a';x.strokeRect(-a/2-8*px,-b/2-4*px,a+16*px,b+8*px);x.restore()}
+  }
+}
+const fit=()=>{let w=st.cm,h=w*H/W;if(h>90){h=90;w=h*W/H}return[w,h]};
+const attr=(e,k,v)=>{v=String(v);if(e.getAttribute(k)!==v)e.setAttribute(k,v)},text=(e,v)=>{if(e.textContent!==v)e.textContent=v}; // only what changed is touched
+const press=(id,v)=>attr($(id),'aria-pressed',!!v);
+let typing=null;
+const set=(k,v,u='')=>{const e=$(k),p=(v-e.min)/(e.max-e.min)*100+'%';if(e.value!==String(v))e.value=v;if(e.shown!==p){e.shown=p;e.style.setProperty('--p',p)}const o=$('o-'+k);if(o!==typing&&o.value!==v+u)o.value=v+u};
+const mark=(id,k,v,at='aria-pressed')=>{for(const b of $(id).children)attr(b,at,b.dataset[k]===String(v))};
+function info(){
+  const[a,b]=fit(),[c,d]=real(box);
+  const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:!box?running?'도안을 만드는 중입니다.':'그려진 선이 없습니다. 다듬기에서 세부 묘사를 올리거나 다른 사진을 넣어 보세요.':`그림 크기 가로 ${c.toFixed(1)}cm, 세로 ${d.toFixed(1)}cm${box&&(box.w<.97||box.h<.97)?` (여백까지 ${a.toFixed(1)} × ${b.toFixed(1)}cm)`:''}`,jobs:''}[tab];
+  const t=[note,say].filter(Boolean).join(' '),i=$('info');let m='';if(W&&tab==='body'&&scaled()){const[w,h]=real(inkBox(bodyArt()));m=`가로 ${w.toFixed(1)}cm × 세로 ${h.toFixed(1)}cm`}
+  if(i.textContent!==t+m||!m!==!i.children.length){i.textContent=t;if(m){const e=document.createElement('b');e.textContent=m;i.append(e)}}
+}
+function ui(){
+  if(W&&scaled())pose.s=fit()[0]*ppc/body.width*100;
+  {const on=scaled();$('l-bsize').hidden=on;$('l-bcm').hidden=!on;const c=$('arcard');c.hidden=!lastAr||!!cam;
+    if(W&&tab==='body'&&(on||lastAr)){const o=inkBox(bodyArt()),[w,h]=real(o);$('bcm').max=Math.round(60*(o?o.w:1)*10)/10;set('bcm',+w.toFixed(1),'cm');if(lastAr){const t=cmsHtml('도안 크기',{w,h})+(lastAr.area?cmsHtml('잰 크기',lastAr.area):'');if(c.shown!==t){c.shown=t;c.innerHTML=t}}}}
+  mark('tabs','tab',tab,'aria-selected');mark('modes','mode',st.mode);mark('colors','color',st.color);mark('tools','tool',tool);
+  for(const[k]of TABS)$('p-'+k).hidden=!!cropping||k!==tab;
+  $('tabs').hidden=$('info').hidden=!!cropping;$('cropbar').hidden=!cropping;
+  for(const[k]of[...SL,...SL2])set(k,st[k]);
+  set('brush',st.brush);set('cm',+st.cm.toFixed(1),'cm');set('minLine',st.minLine,'mm');set('minGap',st.minGap,'mm');
+  set('bsize',Math.round(pose.s),'%');set('brot',Math.round(pose.r),'°');set('bop',pose.o,'%');set('btx',Math.round(pose.tx),'°');set('bty',Math.round(pose.ty),'°');set('bbx',Math.round(pose.bx));set('bby',Math.round(pose.by));
+  for(const b of $('grip').children)if(b.dataset.grip)b.setAttribute('aria-pressed',b.dataset.grip===grip);for(const g of $('bodysl').children)g.hidden=g.dataset.grip!==grip;
+  $('l-tone').hidden=$('inv').hidden=st.mode==='line';
+  press('bg',st.bg);press('inv',st.inv);press('mirror',st.mirror);press('orig',showOrig);press('flip',flip);press('check',checking);
+  $('undo').disabled=!ops.length;$('redoop').disabled=!undone.length;
+  const t=texts[sel];$('deltext').disabled=!t;$('textopts').hidden=!t;if(t){set('tsize',t.z);set('trot',t.r,'°');mark('fonts','font',t.f)}
+  $('bodysave').hidden=!body;$('bodypick').classList.toggle('main',!body);$('bodypick').querySelector('span').hidden=!!body;$('bodyfile').setAttribute('aria-label',body?'다른 몸 사진 넣기':'몸 사진 넣기');$('fit').hidden=!body&&!cam;
+  {const b=$('live'),on=!!cam;if(b.dataset.on!==String(on)){b.dataset.on=on;b.className=on?'':'main';b.innerHTML=on?ic('camoff'):ic('body')+'카메라 켜기';if(on)b.setAttribute('aria-label','카메라 끄기');else b.removeAttribute('aria-label')}}$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam||!!lastAr;
+  view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',!!cropping||tab==='body'||(tab==='draw'&&tool==='text'));
+  if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
+    info();
+    $('a4').disabled=n>1;
+    text($('tileinfo'),n>1?`이 크기는 A4 ${n}장입니다(가로 ${p.cols}장, 세로 ${p.rows}장${p.land?', 종이를 눕혀서':''}). 장마다 1cm씩 겹치고 맞춤 표시가 들어갑니다. 인쇄할 때 '실제 크기(100%)'를 고르세요.`:`이 크기는 A4 한 장에 들어갑니다${p.land?'(종이를 눕혀서)':''}. 인쇄할 때 '실제 크기(100%)'를 고르고, 종이의 5cm 눈금을 자로 확인하세요. 가로 길이를 키우면 여러 장으로 나뉩니다.`);
+    text($('pdf'),n>1?'전체를 PDF 한 파일로':'A4 한 장을 PDF로 저장');const pg=n>1?n:0;if($('pages').dataset.n!==String(pg)){$('pages').dataset.n=pg;$('pages').innerHTML=Array.from({length:pg},(_,i)=>`<button data-page="${i}">${i+1}번 장</button>`).join('')}
+  }
+  const now=JSON.stringify(st);if(now!==stored)try{localStorage.setItem(KEY,stored=now)}catch{}
+}
+let stored='';
+const refresh=()=>{ui();room();paint()};
+// Sliders and fingers can send several moves for one picture on the screen: it is drawn once for all of them
+let due=0,dueUi=false;const later=u=>{dueUi=dueUi||u;if(due)return;const go=()=>{due=0;if(dueUi){dueUi=false;ui()}if(what()==='live')camNew=true;else paint()};if(document.hidden)go();else due=requestAnimationFrame(go)};
+
+/* conversion: the newest settings always win. A small version comes first, then the full one, then the five samples */
+let running=false,askNo=0,picNo=0,sent=null;const tiny=mk(1,1);
+const opts=()=>({mode:st.mode,detail:st.detail,simple:st.simple,thick:st.thick,tone:st.tone,even:st.even,join:st.join,clean:st.clean,bg:st.bg,inv:st.inv});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function redo(){
+  running=true;ui();$('busy').hidden=false;const m={no:++askNo,o:opts(),color:st.color,rgb:rgb()},give=[];
+  if(sent!==src){ // the photo itself goes over once
+    sent=src;picNo++;const at=max=>{const f=Math.min(1,max/Math.max(W,H)),c=mk(W*f,H*f),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return{d:pixels(c),w:c.width,h:c.height}};
+    m.pics={full:{d:pixels(src),w:W,h:H},th:at(260)};if(Math.max(W,H)>800)m.pics.small=at(600);for(const k in m.pics)give.push(m.pics[k].d.buffer)}
+  m.pic=picNo;send(m,give);
+}
+const sized=(c,w,h)=>{if(c.width!==w||c.height!==h){c.width=w;c.height=h}else c.getContext('2d').clearRect(0,0,w,h);return c.getContext('2d')};
+function made(m){
+  if(m.check){const q=checks.get(m.check);checks.delete(m.check);if(q)m.r?q[0](m.r):q[1](new Error('check'));return}
+  if(m.pic!==picNo)return; // another photo or crop since
+  const over=()=>{running=false;$('busy').hidden=true};
+  if(m.bad){if(m.no!==askNo)return;if(worker)alone();else{over();note='도안을 만들지 못했습니다. 다른 사진으로 해 보세요.';ui()}return}
+  const c=m.kind==='th'?$('th-'+m.mode):m.kind==='full'?design:tiny;sized(c,m.w,m.h).putImageData(new ImageData(m.px,m.w,m.h),0,0);if(m.color!==st.color)dye(c);
+  if(m.kind==='th')return;
+  if(m.kind==='small'){const x=sized(design,W,H);x.imageSmoothingQuality='high';x.drawImage(tiny,0,0,W,H)}
+  const last=m.kind==='full'&&m.no===askNo;if(last)over();ink={box:m.box};rebuild();marks=null;paint();if(last&&checking)runCheck();
+}
+function recolor(){if(ink)dye(design);for(const[k]of MODES)dye($('th-'+k));rebuild();paint()}
+
+/* photo and crop */
+function shrink(im,w,h,max){const f=Math.min(1,max/Math.max(w,h)),c=mk(w*f,h*f),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c}
+function cut(next){ // apply a crop, carrying strokes and letters along
+  const o=crop,oW=W,oH=H,sx=next.x*full.width,sy=next.y*full.height,sw=next.w*full.width,sh=next.h*full.height,f=Math.min(1,1200/Math.max(sw,sh));
+  crop=next;W=Math.max(1,Math.round(sw*f));H=Math.max(1,Math.round(sh*f));src=mk(W,H);const x=src.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(full,sx,sy,sw,sh,0,0,W,H);
+  if(oW){const k=o.w/next.w*W/oW,X=a=>((a/oW*o.w+o.x)-next.x)/next.w*W,Y=b=>((b/oH*o.h+o.y)-next.y)/next.h*H,big=Math.max(oW,oH)/Math.max(W,H);
+    for(const s of[...ops,...undone]){s.r*=k;s.p=s.p.map(([a,b])=>[X(a),Y(b)])}
+    for(const t of texts){const a=st.mirror?W-X(oW-t.x):X(t.x);t.x=Math.min(W*.95,Math.max(W*.05,a));t.y=Math.min(H*.95,Math.max(H*.05,Y(t.y)));t.z=Math.min(40,Math.max(2,Math.round(t.z*k*big)))}}
+  ink=null;marks=null;artCache=null;layerNo++;layer.width=W;layer.height=H;
+}
+function setImage(c,isSample){full=c;W=H=0;ops=[];undone=[];texts=[];sel=-1;curId=null;lastAr=null;$('jobname').value='';$('text').value='';cropping=null;sample=isSample;showOrig=false;note='';cut({x:0,y:0,w:1,h:1});redo();jobsUi()}
+const dataUrl=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+// Photos the page cannot open itself (HEIC from an iPhone): the Android app (1.7 and later) turns them into JPEG with the phone's own decoder
+async function phoneJpeg(f){
+  const A=window.TattooApp;if(!A||!A.toJpeg||f.size>4e7)return null;
+  try{const u=await dataUrl(f),j=A.toJpeg(u.slice(u.indexOf(',')+1));return j?new File([Uint8Array.from(atob(j),c=>c.charCodeAt(0))],'photo.jpg',{type:'image/jpeg'}):null}catch{return null}
+}
+function load(f,then,again){
+  if(!f)return;const url=URL.createObjectURL(f),im=new Image(),end=()=>{URL.revokeObjectURL(url);if(!running)$('busy').hidden=true};$('busy').hidden=false; // said at once: opening a large photo takes a moment
+  const bad=async()=>{const j=again?null:await phoneJpeg(f);end();if(j){load(j,then,true);return}
+    note=/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type)?'아이폰 사진 형식(HEIC)은 여기에서 열 수 없습니다. JPG로 바꾸거나 화면을 캡처해서 넣어 주세요.':'이 파일은 열 수 없습니다. JPG나 PNG 사진으로 넣어 주세요.';ui()};
+  im.onload=()=>{if(!im.naturalWidth){bad();return}then(im);end()};
+  im.onerror=bad;im.src=url;
+}
+const loadPhoto=f=>load(f,im=>{tab='design';st.mirror=false;setImage(shrink(im,im.naturalWidth,im.naturalHeight,2400),false)});
+const loadBody=f=>load(f,im=>{body=shrink(im,im.naturalWidth,im.naturalHeight,2000);ppc=null;tab='body';note='';refresh()});
+function rose(){
+  const c=mk(900,1100),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1100);
+  const leaf=(X,Y,a,s)=>{x.save();x.translate(X,Y);x.rotate(a);x.scale(s,s);const g=x.createLinearGradient(0,-60,0,60);g.addColorStop(0,'#9aa89a');g.addColorStop(.5,'#4a5a4a');g.addColorStop(.52,'#8b998b');g.addColorStop(1,'#3a463a');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(60,-95,170,-80,250,0);x.bezierCurveTo(170,70,60,85,0,0);x.fill();x.restore()};
+  x.lineWidth=20;x.strokeStyle='#4c5a4c';x.lineCap='round';x.beginPath();x.moveTo(450,620);x.bezierCurveTo(470,780,420,900,455,1050);x.stroke();
+  leaf(452,800,-.45,1.05);leaf(446,880,Math.PI+.4,1);
+  const petal=(r,a,s,w)=>{x.save();x.translate(450,400);x.rotate(a);x.translate(0,-r);x.scale(s*w,s);const g=x.createRadialGradient(0,70,8,0,0,135);g.addColorStop(0,'#3c1016');g.addColorStop(.55,'#a8444e');g.addColorStop(.93,'#f0bcc0');g.addColorStop(1,'#7c2a33');x.fillStyle=g;x.beginPath();x.moveTo(0,130);x.bezierCurveTo(-120,90,-150,-40,-80,-95);x.bezierCurveTo(-45,-120,-20,-92,0,-100);x.bezierCurveTo(25,-118,60,-118,88,-88);x.bezierCurveTo(150,-30,115,95,0,130);x.fill();x.restore()};
+  [[175,5,1.35,1.1,.2],[120,5,1.15,1.1,.85],[75,5,.92,1.05,.3],[38,4,.68,1,.9],[14,3,.46,1,.2]].forEach(([r,n,s,w,o])=>{for(let i=0;i<n;i++)petal(r,o+i*Math.PI*2/n,s,w)});
+  setImage(c,true);
+}
+
+/* files: PNG with its print resolution stored, and a plain PDF made of JPEG pages */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const blobOf=(c,type,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),type,q));
+async function png(c,dpcm){
+  const a=new Uint8Array(await(await blobOf(c,'image/png')).arrayBuffer()),k=new Uint8Array(21),v=new DataView(k.buffer),ppm=Math.round(dpcm*100);
+  v.setUint32(0,9);k.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);k[16]=1;
+  let r=0xffffffff;for(let i=4;i<17;i++)r=CRC[(r^k[i])&255]^(r>>>8);v.setUint32(17,(r^0xffffffff)>>>0);
+  return new Blob([a.slice(0,33),k,a.slice(33)],{type:'image/png'});
+}
+async function pdf(count,page){
+  const parts=[],at=[];let len=0;const add=p=>{const b=typeof p==='string'?new TextEncoder().encode(p):p;parts.push(b);len+=b.length},obj=(n,s)=>{at[n]=len;add(n+' 0 obj\n'+s)};
+  add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  obj(2,`<</Type/Pages/Count ${count}/Kids[${Array.from({length:count},(_,i)=>3+i*3+' 0 R').join(' ')}]>>\nendobj\n`);
+  for(let i=0;i<count;i++){if(count>1){note=`파일을 만드는 중입니다(${count}장 중 ${i+1}장).`;ui();await wait(20)}const c=page(i),j=new Uint8Array(await(await blobOf(c,'image/jpeg',.92)).arrayBuffer()),n=3+i*3,[w,h]=c.width>c.height?[841.89,595.28]:[595.28,841.89],s=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>\nendobj\n`);
+    obj(n+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);add(j);add('\nendstream\nendobj\n');
+    obj(n+2,`<</Length ${s.length}>>\nstream\n${s}\nendstream\nendobj\n`);c.width=c.height=1}
+  const x=len;add(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${at.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let dl=null;const hosted=!!window.claude;
+if(hosted)Promise.resolve(window.claude.use('downloads')).then(d=>{dl=d},()=>{});
+async function save(make,name){
+  note='파일을 만드는 중입니다.';ui();await wait(30);while(running)await wait(80); // a design still being made would be saved blank
+  try{
+    const data=await make();
+    if(window.TattooApp){ // inside the Android app: the app writes the file itself
+      const u=await dataUrl(data),where=window.TattooApp.save(name,data.type,u.slice(u.indexOf(',')+1));
+      if(!where)throw 0;note=`${where}의 '타투 도안'에 저장했습니다.`;ui();return}
+    if(dl)await dl.save({filename:name,data});
+    else if(hosted){note='지금은 저장 기능을 쓸 수 없습니다. 잠시 뒤 다시 눌러 주세요.';ui();return}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    note='저장을 요청했습니다.';
+  }catch{note='저장하지 못했습니다.'}
+  ui();
+}
+const D=300/2.54;
+// Part of the design (in cm) drawn at print size, with edges kept crisp when enlarged
+function piece(art,X,Y,w,h,dpcm=D){
+  const[a]=fit(),k=W/a,c=mk(w*dpcm,h*dpcm),x=c.getContext('2d');x.imageSmoothingQuality='high';if(flip){x.translate(c.width,0);x.scale(-1,1);X=a-X-w}
+  x.drawImage(art,X*k,Y*k,w*k,h*k,0,0,c.width,c.height);
+  const up=dpcm/k;if(up>1.2&&st.mode!=='shade'){const im=x.getImageData(0,0,c.width,c.height),d=im.data,L=new Uint8ClampedArray(256);for(let i=0;i<256;i++)L[i]=(i-128)*up*.8+128;L[0]=0;for(let i=3;i<d.length;i+=4)if(d[i])d[i]=L[d[i]];x.putImageData(im,0,0)}
+  return c;
+}
+// A4 sheets: 1cm margins, 1cm overlap, room for a footer; lays the paper whichever way needs fewer sheets
+function plan(a,b){
+  const n=(v,u)=>Math.max(1,Math.ceil((v-1)/(u-1)-1e-6)),P={U:19,V:26.4,land:false},L={U:27.7,V:17.7,land:true};
+  for(const q of[P,L]){q.cols=n(a,q.U);q.rows=n(b,q.V)}
+  return L.cols*L.rows<P.cols*P.rows?L:P;
+}
+function ruler(x,X,Y){x.fillStyle='#555';x.font='32px sans-serif';x.textAlign='left';x.fillRect(X,Y,5*D,3);for(let i=0;i<=5;i++)x.fillRect(X+i*D,Y-13,3,29);x.fillText('5cm',X+5*D+16,Y+12)}
+function sheet(i,art){
+  const[a,b]=fit(),p=plan(a,b),c=i%p.cols,r=i/p.cols|0,X=c*(p.U-1),Y=r*(p.V-1),w=Math.min(p.U,a-X),h=Math.min(p.V,b-Y),o=mk(p.land?3508:2480,p.land?2480:3508),x=o.getContext('2d'),M=D;
+  x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);const q0=piece(art,X,Y,w,h);x.drawImage(q0,M,M);q0.width=q0.height=1;
+  x.strokeStyle='#2a8fd0';x.lineWidth=2;x.setLineDash([16,12]);
+  const ln=(x0,y0,x1,y1)=>{x.beginPath();x.moveTo(M+x0*D,M+y0*D);x.lineTo(M+x1*D,M+y1*D);x.stroke()};
+  const L=c>0,R=c<p.cols-1,T=r>0,B=r<p.rows-1;
+  if(L)ln(1,0,1,h);if(R)ln(w-1,0,w-1,h);if(T)ln(0,1,w,1);if(B)ln(0,h-1,w,h-1);x.setLineDash([]);
+  // The same crosses fall on the same spot of the design on both neighbouring sheets
+  const cross=(X,Y)=>{const A=M+X*D,B=M+Y*D;x.beginPath();x.moveTo(A-36,B);x.lineTo(A+36,B);x.moveTo(A,B-36);x.lineTo(A,B+36);x.stroke();x.beginPath();x.arc(A,B,20,0,7);x.stroke()};
+  for(const f of[.2,.8]){if(L)cross(.5,h*f);if(R)cross(w-.5,h*f);if(T)cross(w*f,.5);if(B)cross(w*f,h-.5)}
+  x.strokeRect(M,M,w*D,h*D);
+  const F=o.height-95;ruler(x,M,F);x.fillStyle='#333';x.font='600 34px "Malgun Gothic",sans-serif';x.fillText(`${i+1} / ${p.cols*p.rows}장, 위에서 ${r+1}번째 줄, 왼쪽에서 ${c+1}번째. 파란 동그라미끼리 겹치세요`,M+5*D+110,F+12);
+  const q=26,mx=o.width-M-p.cols*q;for(let v=0;v<p.rows;v++)for(let u=0;u<p.cols;u++){const Z=F+30-(p.rows-v)*q;x.strokeStyle='#333';x.fillStyle=u===c&&v===r?'#ff5b4a':'#fff';x.fillRect(mx+u*q,Z,q,q);x.strokeRect(mx+u*q,Z,q,q)}
+  return o;
+}
+// One A4 with the design in the middle, the paper laid whichever way it fits
+function onePage(){const[a,b]=fit(),s=piece(finished(),0,0,a,b),c=plan(a,b).land?mk(3508,2480):mk(2480,3508),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(s,(c.width-s.width)/2,(c.height-s.height)/2-50);ruler(x,120,c.height-78);return c}
+// The time goes in every name: Android refuses a file once about thirty share one name
+const stamp=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19).replace(/\D/g,'');
+$('save').onclick=()=>{const[a,b]=fit(),dp=Math.min(D,Math.sqrt(16e6/(a*b)));save(()=>png(piece(finished(),0,0,a,b,dp),dp),`tattoo-design-${stamp()}.png`)};
+$('a4').onclick=()=>save(()=>png(onePage(),D),`tattoo-design-a4-${stamp()}.png`);
+$('pdf').onclick=()=>{const p=plan(...fit()),n=p.cols*p.rows;let art;save(()=>pdf(n,n>1?i=>sheet(i,art=art||finished()):onePage),`tattoo-design-a4-${stamp()}.pdf`)};
+$('pages').onclick=e=>{const b=e.target.closest('button');if(b)save(()=>png(sheet(+b.dataset.page,finished()),D),`tattoo-design-page-${+b.dataset.page+1}-${stamp()}.png`)};
+
+/* thin and touching lines */
+let checkNo=0;
+async function runCheck(){
+  const no=++checkNo;if(!W||!checking)return;const info=$('checkinfo');info.hidden=false;info.textContent='찾는 중입니다.';await wait(150);if(no!==checkNo)return;
+  const[a]=fit(),p=W/a/10,k=Math.min(Math.max(1,3/(Math.min(st.minLine,st.minGap)*p)),Math.max(1,Math.sqrt(3.5e6/(W*H))),4),c=mk(W*k,H*k),x=c.getContext('2d');x.drawImage(finished(),0,0,c.width,c.height);
+  const d=pixels(c),on=new Uint8Array(c.width*c.height);for(let i=0;i<on.length;i++)on[i]=d[i*4+3]>127?1:0;
+  const r=await inspect(on,c.width,c.height,st.minLine*p*k,st.minGap*p*k).catch(()=>null);if(no!==checkNo)return;if(!r){info.textContent='확인하는 중에 문제가 생겼습니다. 화면에 표시를 다시 눌러 주세요.';return}
+  const im=x.createImageData(c.width,c.height);let A=0,B=0;
+  for(let i=0;i<r.length;i++)if(r[i]){const t=r[i]===1;t?A++:B++;const o=i*4;im.data[o]=t?255:0;im.data[o+1]=t?60:130;im.data[o+2]=t?40:255;im.data[o+3]=255}
+  x.clearRect(0,0,c.width,c.height);x.putImageData(im,0,0);marks=c;
+  info.innerHTML=`<span class="key" style="background:#ff3c28"></span>${A?`${st.minLine}mm보다 가는 곳이 있습니다.`:`${st.minLine}mm보다 가는 곳을 찾지 못했습니다.`}<br><span class="key" style="background:#0082ff"></span>${B?`사이가 ${st.minGap}mm보다 좁은 곳이 있습니다.`:`사이가 ${st.minGap}mm보다 좁은 곳을 찾지 못했습니다.`}${Math.min(st.minLine,st.minGap)*p*k<2?'<br>고른 크기에 비해 그림이 성겨서 아주 가는 곳은 정확하지 않을 수 있습니다.':''}${/dot|shade|hatch/.test(st.mode)?'<br>이 스타일은 점, 빗금, 옅은 명암도 함께 잡힙니다. 선만 보려면 라인 스타일로 확인하세요.':''}`;
+  paint();
+}
+
+/* keep and resume: only in this browser, only when switched on */
+let keep=false;try{keep=localStorage.getItem(KEY+'-keep')==='1'}catch{}
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('tattoo-stencil-jobs',1);r.onupgradeneeded=()=>r.result.createObjectStore('jobs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function store(mode,f){const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('jobs',mode),r=f(t.objectStore('jobs'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}}
+let listNo=0;
+async function jobsUi(){
+  const no=++listNo;press('keep',keep);$('jobnew').hidden=!keep;$('jobcopy').hidden=!curId;
+  let all=[];try{all=await store('readonly',s=>s.getAll())}catch{if(keep){note='이 기기에서는 작업을 저장할 수 없습니다.';ui()}}
+  if(no!==listNo)return;
+  all.sort((a,b)=>b.time-a.time);$('joball').hidden=!all.length;$('jobempty').hidden=!!all.length;const box=$('jobs');box.textContent='';
+  for(const j of all){const d=document.createElement('div');d.className='job';d.innerHTML='<img alt=""><div><b></b><p></p><div class="row"><button>이어 하기</button><button>지우기</button></div></div>';
+    d.querySelector('img').src=j.thumb;d.querySelector('b').textContent=j.name;d.querySelector('p').textContent=new Date(j.time).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})+(j.id===curId?' (지금 작업)':'');
+    const[o,x]=d.querySelectorAll('button');o.onclick=()=>openJob(j.id);sure(x,async()=>{await store('readwrite',s=>{s.delete(j.id)});if(curId===j.id)curId=null;jobsUi()});box.append(d)}
+}
+// Deleting takes a second press
+function sure(b,f){const t=b.textContent;let arm=0;const off=()=>{clearTimeout(arm);arm=0;b.textContent=t;b.classList.remove('main')};
+  b.onclick=async()=>{if(!arm){b.textContent='한 번 더 누르면 지워집니다';b.classList.add('main');arm=setTimeout(off,4000);return}off();try{await f()}catch{note='지우지 못했습니다.';ui()}}}
+async function saveJob(fresh){
+  while(running)await wait(80);
+  try{
+    const id=!fresh&&curId||Date.now()+'-'+Math.random().toString(36).slice(2,7),c=mk(160,160),x=c.getContext('2d'),a=finished(),f=160/Math.max(W,H);x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(a,(160-W*f)/2,(160-H*f)/2,W*f,H*f);
+    const job={id,name:$('jobname').value.trim()||'이름 없는 작업',time:Date.now(),sample,photo:full.jpg||(full.jpg=await blobOf(full,'image/jpeg',.93)),body:body?body.jpg||(body.jpg=await blobOf(body,'image/jpeg',.9)):null,crop,st:{...st},ops,texts,pose,ppc,thumb:c.toDataURL('image/png')};
+    await store('readwrite',s=>{s.put(job)});curId=id;note='이 기기에 저장했습니다.';
+  }catch{note='저장하지 못했습니다. 기기의 남은 공간을 확인해 주세요.'}
+  ui();jobsUi();
+}
+const image=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{ok(shrink(im,im.naturalWidth,im.naturalHeight,2400));URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u});
+async function openJob(id){
+  try{
+    const j=await store('readonly',s=>s.get(id)),p=await image(j.photo),b=j.body?await image(j.body):null;p.jpg=j.photo;if(b)b.jpg=j.body; // kept as they are, so saving again does not wear them down
+    Object.assign(st,known(j.st));setImage(p,!!j.sample);cut(j.crop);ops=j.ops;texts=j.texts;body=b;ppc=b&&j.ppc>0?j.ppc:null;pose={...POSE,...j.pose};
+    curId=j.id;$('jobname').value=j.name;for(const t of texts)loadFont(t);tab='design';note=`'${j.name}' 작업을 열었습니다.`;redo();jobsUi();
+  }catch{note='이 작업을 열지 못했습니다.';ui()}
+}
+$('keep').onclick=()=>{keep=!keep;if(keep&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});try{localStorage.setItem(KEY+'-keep',keep?'1':'0')}catch{}note=keep?'켰습니다. 저장 버튼을 눌러야 작업이 남습니다.':'껐습니다. 이미 저장한 작업이 있으면 이어 하기에서 지울 수 있습니다.';ui();jobsUi()};
+$('jobsave').onclick=()=>saveJob(false);$('jobcopy').onclick=()=>saveJob(true);
+sure($('joball'),async()=>{await store('readwrite',s=>{s.clear()});curId=null;note='저장한 작업을 모두 지웠습니다.';ui();jobsUi()});
+
+/* controls */
+const pickFile=(id,f)=>$(id).onchange=e=>{f(e.target.files[0]);e.target.value=''};pickFile('file',loadPhoto);pickFile('bodyfile',loadBody);
+const choose=(id,k,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset[k])};
+const pickText=i=>{sel=i;$('text').value=texts[i]?texts[i].t:''};
+choose('tabs','tab',v=>{tab=v;note='';if(v!=='body'&&(cam||camWait)){stopCam();liveSay('')}if(v==='jobs')jobsUi();refresh();if(v==='save'&&checking&&!marks)runCheck()});
+choose('modes','mode',v=>{st.mode=v;showOrig=false;redo()});
+choose('colors','color',v=>{st.color=v;showOrig=false;ui();recolor()});
+choose('tools','tool',v=>{tool=v;if(v==='text'&&sel<0&&texts.length)pickText(0);refresh()});
+for(const[k]of[...SL,...SL2])$(k).oninput=e=>{st[k]=+e.target.value;showOrig=false;redo()};
+$('brush').oninput=e=>{st.brush=+e.target.value;ui()};
+for(const k of['cm','minLine','minGap'])$(k).oninput=e=>{st[k]=+e.target.value;marks=null;later(true);if(checking)runCheck()};
+$('bg').onclick=()=>{st.bg=!st.bg;showOrig=false;redo()};$('inv').onclick=()=>{st.inv=!st.inv;showOrig=false;redo()};
+$('mirror').onclick=()=>{st.mirror=!st.mirror;marks=null;refresh()};
+$('flip').onclick=()=>{flip=!flip;ui()};
+$('orig').onclick=()=>{showOrig=!showOrig;refresh()};
+$('reset').onclick=()=>{for(const[k]of[...SL,...SL2])st[k]=DEF[k];st.bg=st.inv=false;redo()};
+$('check').onclick=()=>{checking=!checking;if(checking)runCheck();else{checkNo++;marks=null;$('checkinfo').hidden=true}refresh()};
+const changed=()=>{marks=null;rebuild();refresh()};
+$('undo').onclick=()=>{if(ops.length)undone.push(ops.pop());changed()};$('redoop').onclick=()=>{if(undone.length)ops.push(undone.pop());changed()};
+$('addtext').onclick=()=>{const v=$('text').value.trim();if(!v){note='먼저 글자를 적어 주세요.';ui();return}const old=texts[sel];
+  texts.push({t:v,f:old?old.f:0,x:W/2,y:H*(old&&old.t===v?.6:.85),z:9,r:0});sel=texts.length-1;tool='text';note='';marks=null;loadFont(texts[sel]);refresh()};
+$('text').oninput=e=>{const t=texts[sel];if(t&&e.target.value.trim()){t.t=e.target.value;marks=null;loadFont(t);paint()}};
+$('deltext').onclick=()=>{texts.splice(sel,1);pickText(-1);marks=null;refresh()};
+const edit=f=>v=>{const t=texts[sel];if(t){f(t,v);marks=null;refresh()}};
+choose('fonts','font',edit((t,v)=>{t.f=+v;loadFont(t)}));
+$('tsize').oninput=edit((t,e)=>{t.z=+e.target.value});$('trot').oninput=edit((t,e)=>{t.r=+e.target.value});
+for(const[id,k]of[['brot','r'],['bop','o'],['btx','tx'],['bty','ty'],['bbx','bx'],['bby','by']])$(id).oninput=e=>{pose[k]=+e.target.value;if(k.length>1)settle();later(true)};
+$('bsize').oninput=e=>{pose.s=+e.target.value;later(true)};$('bcm').oninput=e=>{const o=inkBox(bodyArt());st.cm=clamp(+e.target.value/(o?o.w:1),2,60);marks=null;later(true)};
+/* numbers beside the sliders can be typed: the slider takes the value, so both always agree */
+document.addEventListener('focusin',e=>{const o=e.target;if(o.classList.contains('num')){typing=o;o.value=$(o.id.slice(2)).value;o.select()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===typing)typing.blur()});
+document.addEventListener('focusout',e=>{const o=e.target;if(o!==typing)return;typing=null;const a=$(o.id.slice(2)),t=o.value.replace(',','.').replace(/[−–]/g,'-').replace(/[^\d.-]/g,''),v=parseFloat(t);
+  if(isFinite(v)&&String(v)!==a.value){a.value=a.min==='-180'?turn(v):v;a.dispatchEvent(new Event('input'))}ui()});
+$('live').onclick=()=>{if(cam){stopCam();liveSay('');refresh()}else openCam()};
+$('camflip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+// Keeps the current camera picture as the body photo, so it can be adjusted and saved
+$('camshot').onclick=()=>{const w=video.videoWidth,h=video.videoHeight;if(!w)return;body=mk(w,h);ppc=null;frame(body.getContext('2d'),w,h);stopCam();liveSay('');note='촬영했습니다.';refresh();const p=$('p-body');p.scrollTo({left:p.scrollWidth});keepShot()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam){stopCam();liveSay('화면을 벗어나서 카메라를 껐습니다.');refresh()}});
+for(const b of $('grip').children)if(b.dataset.grip)b.onclick=()=>{grip=b.dataset.grip;refresh()};
+$('posereset').onclick=()=>{pose={...POSE};refresh()};
+// The Android app (1.7 and later) asks here first when back is pressed: true means something was open and is closed now
+window.appBack=()=>{if(cropping){$('cropno').click();return true}if(cam||camWait){stopCam();liveSay('');refresh();return true}return false};
+const bodySave=()=>save(()=>{clearTimeout(stir);stir=0;const c=mk(body.width,body.height),x=c.getContext('2d');const a=bodyArt();x.drawImage(body,0,0);placed(x,c.width,c.height,a);const u=Math.max(c.width,c.height)/430;if(scaled())sizeMarks(x,c.width,c.height,u,a);appMark(x,c.width,c.height,u);return blobOf(c,'image/jpeg',.93)},`tattoo-${stamp()}.jpg`);
+$('bodysave').onclick=()=>bodySave();
+
+/* moving house: an old address sends people on to HOME. Work saved at the old address is locked to it by the browser,
+   so it goes along through a window that this page opens when asked. The Android app keeps its own copy and stays where it is */
+const LEFT=KEY+'-moved';
+async function leave(){
+  let jobs=[],gone=false;try{jobs=await store('readonly',s=>s.getAll());gone=localStorage.getItem(LEFT)==='1'}catch{}
+  if(gone||!jobs.length&&!sizes.length){location.replace(HOME+location.hash);return}
+  const d=document.createElement('div');d.id='moving';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','movehead');
+  d.innerHTML='<h2 id="movehead">주소가 바뀌었습니다</h2><p></p><div class="row"><button class="main">새 주소로 옮기기</button><button>옮기지 않고 가기</button></div>';
+  const say=d.querySelector('p'),[go,skip]=d.querySelectorAll('button'),what=[jobs.length?`저장한 작업 ${jobs.length}개`:'',sizes.length?`잰 크기 ${sizes.length}개`:''].filter(Boolean).join('와 ');
+  say.textContent=`이 주소에 남아 있는 ${what}를 새 주소로 옮깁니다. 여기에 있는 것은 지우지 않습니다.`;
+  let w=null,late=0;const no=t=>{clearTimeout(late);say.textContent=t;go.disabled=false};
+  go.onclick=()=>{go.disabled=true;say.textContent='옮기는 중입니다.';w=open(HOME+'#move');if(!w){no('새 창이 막혀 있습니다. 브라우저에서 새 창을 허용한 뒤 다시 눌러 주세요.');return}late=setTimeout(()=>no('새 주소가 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요.'),30000)};
+  skip.onclick=()=>location.assign(HOME);
+  addEventListener('message',e=>{if(!w||e.source!==w||e.origin!==new URL(HOME).origin)return;
+    if(e.data==='tattoo-ready')w.postMessage({jobs,sizes,keep,st},e.origin);
+    else if(e.data==='tattoo-done'){clearTimeout(late);try{localStorage.setItem(LEFT,'1')}catch{}say.textContent='모두 옮겼습니다. 이제 새 창에서 쓰시면 됩니다.';go.hidden=true;skip.textContent='새 주소로 가기'}
+    else if(e.data==='tattoo-fail')no('옮기지 못했습니다. 기기의 남은 공간을 확인하고 다시 눌러 주세요.')});
+  document.body.append(d);go.focus();
+}
+function arrive(){
+  const from=opener;history.replaceState(null,'',location.pathname+location.search);
+  addEventListener('message',async e=>{
+    if(e.source!==from||!MOVED.includes(new URL(e.origin).hostname)||!e.data||!Array.isArray(e.data.jobs))return;
+    try{const has=new Set(await store('readonly',s=>s.getAllKeys())),jobs=e.data.jobs.filter(j=>j&&typeof j.id==='string'&&!has.has(j.id));if(jobs.length)await store('readwrite',s=>{for(const j of jobs)s.put(j)});
+      const old=new Set(sizes.map(r=>r.t));for(const r of Array.isArray(e.data.sizes)?e.data.sizes:[]){const q={w:+r.w||0,h:+r.h||0,t:+r.t||0};if((q.w>0||q.h>0)&&!old.has(q.t))sizes.push(q)}
+      sizes.sort((a,b)=>b.t-a.t);if(!keepSizes())throw 0;if(e.data.keep){keep=true;localStorage.setItem(KEY+'-keep','1')}
+      Object.assign(st,known(e.data.st));tab=e.data.jobs.length?'jobs':'body';note='옛 주소에 있던 것을 옮겨 왔습니다.';sizesUi();jobsUi();redo();from.postMessage('tattoo-done',e.origin);
+    }catch{from.postMessage('tattoo-fail',e.origin)}
+  });
+  from.postMessage('tattoo-ready','*'); // says only that this page is open
+}
+if(!window.TattooApp&&!hosted&&MOVED.includes(location.hostname))leave();else if(location.hash==='#move'&&opener)arrive();
+// A shot is kept at once, as it looked; changes made later need the save button
+async function keepShot(){await bodySave();if(!note.includes('못했습니다')){note=(window.TattooApp?'촬영해서 사진첩에 저장했습니다.':'촬영해서 저장했습니다.')+' 고친 뒤에는 다시 저장하세요.';ui()}}
+$('crop').onclick=()=>{cropping={...crop};showOrig=false;refresh();scrollTo(0,0)};
+$('cropno').onclick=()=>{cropping=null;refresh()};$('cropall').onclick=()=>{cropping={x:0,y:0,w:1,h:1};paint()};
+$('cropok').onclick=()=>{const c=cropping;cropping=null;cut(c);redo()};
+
+/* fingers and mouse on the paper */
+const ptr=new Map();let act=null;
+const at=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)/r.width*view.width,(e.clientY-r.top)/r.height*view.height]};
+const perPx=()=>view.width/view.getBoundingClientRect().width;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=r=>((r+540)%360+360)%360-180;
+function hit(X,Y){const x=view.getContext('2d'),s=10*perPx();for(let i=texts.length-1;i>=0;i--){const t=texts[i],[a,b]=textBox(x,t),q=-t.r*Math.PI/180,dx=X-t.x,dy=Y-t.y,u=dx*Math.cos(q)-dy*Math.sin(q),v=dx*Math.sin(q)+dy*Math.cos(q);if(Math.abs(u)<a/2+s&&Math.abs(v)<b/2+s)return i}return-1}
+const pinch=()=>{const[a,b]=[...ptr.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+view.onpointerdown=e=>{
+  if(!view.classList.contains('live')||e.button>0)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch{}const p=at(e);ptr.set(e.pointerId,p);
+  if(tab==='body'&&!cropping){act=ptr.size===2?{k:'pinch',s:pinch(),pose:{...pose}}:{k:'pose',p,pose:{...pose}};return}
+  if(ptr.size>1)return;
+  if(cropping){const c=cropping,w=view.width,h=view.height,s=26*perPx(),n=(v,a,b)=>Math.abs(v-a)<s&&Math.abs(v-a)<=Math.abs(v-b)?-1:Math.abs(v-b)<s?1:0;
+    if(p[0]>c.x*w-s&&p[0]<(c.x+c.w)*w+s&&p[1]>c.y*h-s&&p[1]<(c.y+c.h)*h+s)act={k:'crop',id:e.pointerId,p,c:{...c},h:n(p[0],c.x*w,(c.x+c.w)*w),v:n(p[1],c.y*h,(c.y+c.h)*h)};return}
+  if(tool==='text'){const i=hit(...p);pickText(i);if(i>=0)act={k:'text',id:e.pointerId,p,x:texts[i].x,y:texts[i].y};refresh();return}
+  const s={t:tool,r:st.brush/2*perPx()*(tool==='erase'?2:.6),p:[st.mirror?[W-p[0],p[1]]:p]};ops.push(s);undone=[];act={k:'draw',id:e.pointerId,s,n:1};stroke(layer.getContext('2d'),s);layerNo++;marks=null;refresh();
+};
+view.onpointermove=e=>{
+  if(!ptr.has(e.pointerId)||!act)return;const p=at(e);ptr.set(e.pointerId,p);if(act.id!=null&&act.id!==e.pointerId)return;const w=view.width,h=view.height;
+  if(act.k==='draw'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],s=act.s;for(const q of ev.length?ev:[e]){const[a,b]=at(q);s.p.push(st.mirror?[W-a,b]:[a,b])}stroke(layer.getContext('2d'),s,act.n);act.n=s.p.length;layerNo++;later();return}
+  if(act.k==='pinch'){if(ptr.size>1){const n=pinch(),o=act.s,q=act.pose;setSize(q.s*n.d/o.d);pose.r=turn(q.r+n.a-o.a);pose.x=clamp(q.x+(n.m[0]-o.m[0])/w,0,1);pose.y=clamp(q.y+(n.m[1]-o.m[1])/h,0,1);later(true)}return}
+  const dx=p[0]-act.p[0],dy=p[1]-act.p[1];
+  if(act.k==='text'&&texts[sel]){const t=texts[sel];t.x=clamp(act.x+dx,0,W);t.y=clamp(act.y+dy,0,H);marks=null;later()}
+  if(act.k==='pose'&&grip!=='move'){ // drag turns or curls the design, measured along its own sides
+    const q=act.pose,a=-q.r*Math.PI/180,m=Math.min(w,h),X=(dx*Math.cos(a)-dy*Math.sin(a))/m,Y=(dx*Math.sin(a)+dy*Math.cos(a))/m;
+    if(grip==='tilt'){pose.tx=clamp(q.tx+X*130,-75,75);pose.ty=clamp(q.ty+Y*130,-75,75)}else{pose.bx=clamp(q.bx+X*200,-100,100);pose.by=clamp(q.by+Y*200,-100,100)}settle();later(true)}
+  else if(act.k==='pose'){pose.x=clamp(act.pose.x+dx/w,0,1);pose.y=clamp(act.pose.y+dy/h,0,1);later()}
+  if(act.k==='crop'&&cropping){const c=act.c,n=cropping,m=.05,X=dx/w,Y=dy/h;
+    if(!act.h&&!act.v){n.x=clamp(c.x+X,0,1-c.w);n.y=clamp(c.y+Y,0,1-c.h)}
+    if(act.h<0){n.x=clamp(c.x+X,0,c.x+c.w-m);n.w=c.x+c.w-n.x}if(act.h>0)n.w=clamp(c.w+X,m,1-c.x);
+    if(act.v<0){n.y=clamp(c.y+Y,0,c.y+c.h-m);n.h=c.y+c.h-n.y}if(act.v>0)n.h=clamp(c.h+Y,m,1-c.y);later()}
+};
+view.onpointerup=view.onpointercancel=e=>{ptr.delete(e.pointerId);if(act&&act.k==='pinch'&&ptr.size===1)act={k:'pose',p:[...ptr.values()][0],pose:{...pose}};else if(!ptr.size)act=null};
+view.addEventListener('wheel',e=>{if(tab!=='body'||cropping||(!body&&!cam))return;e.preventDefault();setSize(pose.s*Math.exp(-e.deltaY*.0012));later(true)},{passive:false});
+const P=$('paper'),take=f=>tab==='body'?loadBody(f):loadPhoto(f);
+P.ondragover=e=>{e.preventDefault();P.classList.add('drop')};P.ondragleave=()=>P.classList.remove('drop');
+P.ondrop=e=>{e.preventDefault();P.classList.remove('drop');take(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];if(f)take(f)});
+const ro=new ResizeObserver(()=>{const w=PW,h=PH;room();if(w!==PW||h!==PH)paint()});ro.observe(P);
+rose();sizesUi();
+// Letter shapes come after the page, so a slow network never leaves a blank screen; letters already drawn are redone then
+{const l=$('webfonts'),go=()=>{l.media='all';for(const t of texts)loadFont(t);if(document.fonts)Promise.all(['400 15px "Black Han Sans"','600 14px "IBM Plex Sans KR"'].map(f=>document.fonts.load(f,'타투 도안 만들기 가로 세로 0123456789.cm'))).then(()=>{fontNo++;paint()},()=>{})};if(l.sheet)go();else l.onload=go}
+// Letters typed before a page update come back; photos are never kept without the switch above
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({texts,text:$('text').value}));
+if(hot&&hot.ready)hot.ready(d=>{if(d&&Array.isArray(d.texts)&&d.texts.length){texts=d.texts;for(const t of texts)loadFont(t);refresh()}if(d&&d.text)$('text').value=d.text});
+}
+</script>
+<script>
+/* Page turner for the phone layout: each section of the open menu is one page */
+{
+const $=id=>document.getElementById(id),mq=matchMedia('(max-width:559px),(max-width:859px) and (min-height:521px)');
+const pg=document.createElement('nav');pg.id='pager';pg.setAttribute('aria-label','이 메뉴의 페이지');
+$('side').append(pg);
+const panels=[...document.querySelectorAll('.panel')],open=()=>panels.find(p=>!p.hidden),pages=p=>[...p.children].filter(s=>!s.hidden);
+const at=p=>Math.max(0,Math.round(p.scrollLeft/Math.max(1,p.clientWidth)));
+let shown='';
+function update(){
+  const p=open();if(!p||!mq.matches){pg.hidden=true;return}
+  const l=pages(p),i=Math.min(at(p),l.length-1),key=p.id+l.map(s=>s.dataset.label);pg.hidden=l.length<2;
+  if(key!==shown){shown=key;pg.replaceChildren(...l.map((s,k)=>{const b=document.createElement('button');b.textContent=s.dataset.label;b.onclick=()=>go(k);return b}))}
+  [...pg.children].forEach((b,k)=>{if(k===i!==b.hasAttribute('aria-current'))k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+}
+const go=k=>{const p=open();if(p)p.scrollTo({left:k*p.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+let due=0;const soon=()=>{if(document.hidden)update();else if(!due)due=requestAnimationFrame(()=>{due=0;update()})};
+for(const p of panels){p.addEventListener('scroll',soon,{passive:true});new MutationObserver(soon).observe(p,{attributes:true,attributeFilter:['hidden'],subtree:true})}
+// A page that grows or hides (saved jobs, text options) keeps the names right
+addEventListener('resize',update);mq.addEventListener?mq.addEventListener('change',update):mq.addListener(update);
+update();
+if(location.hash==='#ar'){document.querySelector('[data-tab=body]').click();document.querySelector('[data-label="카메라"]').scrollIntoView();update()}
+}
+</script></body></html>
