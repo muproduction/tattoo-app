@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="made" content="2026122801"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
+<meta name="made" content="2026122802"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[)/.test(location.hostname))location.protocol='https:'</script><!-- 보안 연결이 아니면 카메라가 안 켜진다 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>타투 도안 만들기</title>
-<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
+<title>새겨봄 - 사진으로 타투 도안 만들기</title>
+<meta name="claude:search" content="새겨봄. 사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
 <link id="webfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
 <style>
 /* White drawing table on top, ink-black tool tray below it. Vermilion marks the one main action and the picked style */
@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
 header{background:var(--paper);color:#161616;padding:12px 16px 3px;margin-bottom:-1px;position:relative}
-h1{font:400 21px/1.1 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}
+h1{font:400 21px/1.1 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}h1 small{font:400 13px/1 var(--f);color:#5c5c5c;margin-left:4px}
 h2{font-size:16px;margin:0 0 10px}
 p{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 button,.pick{font:600 15px/1.2 var(--f);min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
@@ -165,7 +165,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 }
 </style></head><body>
 <main>
-<header><h1>타투 도안 만들기</h1></header>
+<header><h1>새겨봄 <small>사진으로 타투 도안 만들기</small></h1></header>
 <div id="stage"><div id="paper"><canvas id="view" role="img" aria-label="타투 도안 그림"></canvas><p id="hint" hidden></p><span id="busy" hidden>만드는 중</span></div></div>
 <div id="side">
 <div id="cropbar" hidden><h2>사진 자르기</h2><p>밝은 네모의 모서리나 변을 끌어 남길 부분을 맞추세요. 네모 안쪽을 끌면 통째로 움직입니다.</p>
@@ -593,7 +593,7 @@ function pill(x,t,X,Y,px,w,h){x.save();const F=()=>x.font=`600 ${14*px}px "IBM P
 try{localStorage.removeItem(KEY+'-shop')}catch{}
 const ROSE=['M54,25 C60,21 68,24 69,31 C76,32 79,40 75,46 C78,53 73,60 66,60 C62,66 54,66 50,62 C43,64 36,60 36,52 C30,47 32,38 39,36 C40,28 48,23 54,25 Z','M45,48 C42,39 50,32 57,34 C66,35 68,46 62,51 C56,56 48,53 49,46 C50,41 57,40 59,44','M55,66 C55,73 54,79 52,84 M54,76 C59,68 66,67 71,69 C69,76 62,79 54,76'].map(p=>new Path2D(p));
 function appMark(x,w,h,px){
-  const t='타투 도안 만들기',k=32*px,H=k+8*px;x.save();x.font=`400 ${15*px}px "Black Han Sans","Malgun Gothic",sans-serif`;const W=k+x.measureText(t).width+19*px;
+  const t='새겨봄',k=32*px,H=k+8*px;x.save();x.font=`400 ${15*px}px "Black Han Sans","Malgun Gothic",sans-serif`;const W=k+x.measureText(t).width+19*px;
   x.translate(pose.x>.55?10*px:w-W-10*px,pose.y>.6?10*px:h-H-10*px);x.fillStyle='#161616';x.beginPath();x.roundRect?x.roundRect(0,0,W,H,9*px):x.rect(0,0,W,H);x.fill();
   x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,k+10*px,H/2+px);
   x.translate(5*px,4*px);x.scale(k/62,k/62);x.translate(-24,-20.5);x.lineCap=x.lineJoin='round';
@@ -619,7 +619,7 @@ async function startCam(){
     cam=s;video.srcObject=s;await video.play();if(no!==camNo)return;camWait=false;camNew=true;if(video.requestVideoFrameCallback){video.cancelVideoFrameCallback(camCall);camSeen()}liveSay('한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요. 촬영한 뒤에는 기울이고 휘어 맞출 수 있습니다.');loop();
   }catch(e){if(no!==camNo)return;stopCam();
     if(hosted)liveSay('이 Claude 페이지 안에서는 카메라를 켤 수 없습니다. 아래 주소를 휴대폰 브라우저에서 열면 실시간 카메라를 쓸 수 있습니다.',HOME);
-    else liveSay(e&&e.name==='NotAllowedError'?window.TattooApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 타투 도안을 골라 카메라를 허용해 주세요.':'카메라 사용이 막혀 있습니다. 브라우저 주소창의 자물쇠 표시에서 카메라를 허용한 뒤 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 카메라가 있는 기기에서, https 주소로 열었는지 확인해 주세요.')}
+    else liveSay(e&&e.name==='NotAllowedError'?window.TattooApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 이 앱을 골라 카메라를 허용해 주세요.':'카메라 사용이 막혀 있습니다. 브라우저 주소창의 자물쇠 표시에서 카메라를 허용한 뒤 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 카메라가 있는 기기에서, https 주소로 열었는지 확인해 주세요.')}
   refresh();
 }
 /* AR ruler: the phone's own AR (WebXR) finds where the spot in the middle of the screen is. Two spots give a length, and the design is laid there at its real size */
@@ -643,7 +643,7 @@ function appXr(){
 async function openCam(){
   if(ar||arBusy)return;stopCam();arBusy=true;let r='none';try{r=await openAr()}finally{arBusy=false}
   if(r==='ok')return;
-  if(r==='NotAllowedError'){liveSay(inApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 타투 도안을 골라 카메라를 허용해 주세요.':'카메라나 AR 사용이 막혀 있습니다. 주소창 왼쪽의 표시를 눌러 권한을 허용한 뒤 다시 눌러 주세요.');refresh();return}
+  if(r==='NotAllowedError'){liveSay(inApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 이 앱을 골라 카메라를 허용해 주세요.':'카메라나 AR 사용이 막혀 있습니다. 주소창 왼쪽의 표시를 눌러 권한을 허용한 뒤 다시 눌러 주세요.');refresh();return}
   await startCam();if(cam)liveSay((r==='fail'?"AR을 켜지 못해 일반 카메라를 켰습니다. 플레이스토어에서 'AR용 Google Play 서비스'를 설치하거나 업데이트하면 크기도 잴 수 있습니다.":'이 기기나 브라우저는 AR을 지원하지 않아 크기를 잴 수 없습니다.')+' 한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요.')}
 async function openAr(){
   if(hosted||(window.TattooApp&&!inApp))return'none';
@@ -1143,7 +1143,7 @@ addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];if(f)take(f)}
 const ro=new ResizeObserver(()=>{const w=PW,h=PH;room();if(w!==PW||h!==PH)paint()});ro.observe(P);
 rose();sizesUi();
 // Letter shapes come after the page, so a slow network never leaves a blank screen; letters already drawn are redone then
-{const l=$('webfonts'),go=()=>{l.media='all';for(const t of texts)loadFont(t);if(document.fonts)Promise.all(['400 15px "Black Han Sans"','600 14px "IBM Plex Sans KR"'].map(f=>document.fonts.load(f,'타투 도안 만들기 가로 세로 0123456789.cm'))).then(()=>{fontNo++;paint()},()=>{})};if(l.sheet)go();else l.onload=go}
+{const l=$('webfonts'),go=()=>{l.media='all';for(const t of texts)loadFont(t);if(document.fonts)Promise.all(['400 15px "Black Han Sans"','600 14px "IBM Plex Sans KR"'].map(f=>document.fonts.load(f,'새겨봄 타투 도안 만들기 가로 세로 0123456789.cm'))).then(()=>{fontNo++;paint()},()=>{})};if(l.sheet)go();else l.onload=go}
 // Letters typed before a page update come back; photos are never kept without the switch above
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({texts,text:$('text').value}));
