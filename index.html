@@ -1,14 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="made" content="2026122802"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
+<meta name="made" content="2026123001"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[)/.test(location.hostname))location.protocol='https:'</script><!-- 보안 연결이 아니면 카메라가 안 켜진다 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새겨봄 - 사진으로 타투 도안 만들기</title>
+<!-- 카카오톡 같은 곳에 링크를 보냈을 때 나오는 미리보기. 글은 스토어의 짧은 설명, 그림(link.png)은 스토어 대표그림과 같다 -->
+<meta name="description" content="내가 찍은 사진이 타투로. 사진을 도안으로 바꾸고, 카메라로 몸에 대 보고, 실제 크기로 인쇄하세요.">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="새겨봄">
+<meta property="og:title" content="새겨봄 - 사진으로 타투 도안 만들기">
+<meta property="og:description" content="내가 찍은 사진이 타투로. 사진을 도안으로 바꾸고, 카메라로 몸에 대 보고, 실제 크기로 인쇄하세요.">
+<meta property="og:url" content="https://tattoo.muproduction.com/">
+<meta property="og:image" content="https://tattoo.muproduction.com/link.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="500"><meta property="og:image:alt" content="새겨봄 로고. 내가 찍은 사진이 타투로">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="새겨봄. 사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
 <link id="webfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
 <style>
 /* White drawing table on top, ink-black tool tray below it. Vermilion marks the one main action and the picked style */
-:root{color-scheme:dark;--bg:#161616;--tile:#2a2a2a;--on:#474747;--line:#3a3a3a;--ink:#fff;--soft:#b9b9b9;--red:#ff5b4a;--paper:#fff;--ph:42vh;--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+:root{color-scheme:dark;--bg:#161616;--tile:#2a2a2a;--on:#474747;--line:#3a3a3a;--ink:#fff;--soft:#b9b9b9;--red:#ff5b4a;--paper:#fff;--ph:42vh;--ease:cubic-bezier(.23,1,.32,1);--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 @supports(height:1svh){:root{--ph:42svh}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
@@ -16,13 +24,18 @@ header{background:var(--paper);color:#161616;padding:12px 16px 3px;margin-bottom
 h1{font:400 21px/1.1 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}h1 small{font:400 13px/1 var(--f);color:#5c5c5c;margin-left:4px}
 h2{font-size:16px;margin:0 0 10px}
 p{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-button,.pick{font:600 15px/1.2 var(--f);min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button,.pick{font:600 15px/1.2 var(--f);min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--ease)}
 .pick{position:relative}
 .main{background:var(--red);color:#1d0a08}
-.pick:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pick:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pick:focus-within:not(:has(:focus-visible)){outline:0} /* the ring is for the keyboard, not for a finger or mouse */
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 button[aria-pressed=true]{background:#fff;color:#161616}
 button:disabled{opacity:.4;cursor:default}
+/* A pressed button gives way a little. ::after keeps the edge it shrinks away from pressable, so a press there still counts */
+@media(prefers-reduced-motion:no-preference){button:active:not(:disabled),.pick:active{transform:scale(.97)}button:active:not(:disabled)::after,.pick:active::after{content:"";position:absolute;inset:-2%}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled),.pick:active{opacity:.7}.sw::before{transition:none!important}}
+@media(hover:hover) and (pointer:fine){button:hover:not(:disabled),.pick:hover{filter:brightness(1.15)}}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #stage{position:sticky;top:0;z-index:2;background:var(--paper)}
 #paper{background:var(--paper);display:grid;place-items:center;height:var(--ph);position:relative;overflow:hidden}
@@ -55,13 +68,13 @@ button:disabled{opacity:.4;cursor:default}
 #tabs .ic{width:54px;height:30px;padding:4px 16px;border-radius:15px}
 #tabs button[aria-selected=true]{color:#fff}
 #tabs button[aria-selected=true] .ic{background:#fff;color:#161616}
-#info{margin:6px 0 10px;font-size:14px}#info b{display:block;color:#fff;font-size:19px;line-height:1.3}
+#info,#hint,#jobempty{text-wrap:balance}#info{margin:6px 0 10px;font-size:14px}#info b{display:block;color:#fff;font-size:19px;line-height:1.3}
 section{border-top:1px solid var(--line);padding:18px 0}
 .panel>section:first-child{border-top:0;padding-top:4px}
 label.s{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4em;align-items:center;gap:10px;min-height:46px}
 label.s input.num{width:100%;height:38px;padding:0 2px;border-radius:10px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 label.s input.num:focus{background:#fff;color:#161616}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;touch-action:pan-y;cursor:pointer;border-radius:18px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;background:none;touch-action:pan-y;cursor:pointer;border-radius:18px}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--on) var(--p,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:0}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--on)}
@@ -84,9 +97,9 @@ summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-rig
 .fine{position:relative;margin-top:6px}.fine>#reset{position:absolute;right:0;top:0}
 #keep{width:100%;justify-content:space-between;min-height:56px;padding:10px 16px;font-size:16px}
 #keep[aria-pressed=true]{background:var(--tile);color:#fff}
-.sw{width:50px;height:30px;border-radius:15px;background:var(--on);padding:3px;flex:none}
-.sw::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff}
-#keep[aria-pressed=true] .sw{background:var(--red);padding-left:23px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--on);padding:3px;flex:none;transition:background-color .16s ease}
+.sw::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .16s var(--ease)}
+#keep[aria-pressed=true] .sw{background:var(--red)}#keep[aria-pressed=true] .sw::before{transform:translateX(20px)}
 #jobnew{margin-top:10px}
 .notes{list-style:none;margin:14px 0 0;padding:0;color:var(--soft);font-size:14px;line-height:1.4;word-break:keep-all}
 .notes li{padding:3px 0 3px 16px;position:relative}
@@ -94,6 +107,7 @@ summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-rig
 /* Once saving is on, the two notes that matter before switching it on step aside */
 #keep[aria-pressed=true]~.notes .pre{display:none}
 #jobempty{text-align:center;padding:36px 0}
+#privacy{display:inline-block;padding:11px 0;margin:-11px 0} /* a taller place to press, same look */
 .job p{font-size:13px;margin:0 0 8px}.job button{min-height:44px;padding:8px;font-size:14px}
 .job{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:var(--tile)}
 .job+.job{margin-top:8px}
@@ -124,6 +138,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 #arsize{margin:0 0 4px;color:#fff;text-align:center;font-weight:600}
 /* Phone held upright: one screen like an app. Picture on top, controls as pages you swipe sideways, menu at the bottom */
 @media(max-width:559px),(max-width:859px) and (min-height:521px){
+  html,body{overscroll-behavior-y:contain} /* pulling down must not reload the page: an unsaved photo would be gone */
   body{overflow:hidden}
   main{height:100vh;height:100svh;display:flex;flex-direction:column}
   header{flex:none}
@@ -798,7 +813,8 @@ const set=(k,v,u='')=>{const e=$(k),p=(v-e.min)/(e.max-e.min)*100+'%';if(e.value
 const mark=(id,k,v,at='aria-pressed')=>{for(const b of $(id).children)attr(b,at,b.dataset[k]===String(v))};
 function info(){
   const[a,b]=fit(),[c,d]=real(box);
-  const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:!box?running?'도안을 만드는 중입니다.':'그려진 선이 없습니다. 다듬기에서 세부 묘사를 올리거나 다른 사진을 넣어 보세요.':`그림 크기 가로 ${c.toFixed(1)}cm, 세로 ${d.toFixed(1)}cm${box&&(box.w<.97||box.h<.97)?` (여백까지 ${a.toFixed(1)} × ${b.toFixed(1)}cm)`:''}`,jobs:''}[tab];
+  const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:!box?running?'도안을 만드는 중입니다.':'그려진 선이 없습니다. 다듬기에서 세부 묘사를 올리거나 다른 사진을 넣어 보세요.':`그림 크기 가로\u00a0${c.toFixed(1)}cm, 세로\u00a0${d.toFixed(1)}cm${box&&(box.w<.97||box.h<.97)?` (여백까지\u00a0${a.toFixed(1)}\u00a0×\u00a0${b.toFixed(1)}cm)`:''}`,jobs:''}[tab];
+  // \u00a0 is a space that never breaks a line, so a number stays with its word
   const t=[note,say].filter(Boolean).join(' '),i=$('info');let m='';if(W&&tab==='body'&&scaled()){const[w,h]=real(inkBox(bodyArt()));m=`가로 ${w.toFixed(1)}cm × 세로 ${h.toFixed(1)}cm`}
   if(i.textContent!==t+m||!m!==!i.children.length){i.textContent=t;if(m){const e=document.createElement('b');e.textContent=m;i.append(e)}}
 }
@@ -1169,6 +1185,7 @@ const go=k=>{const p=open();if(p)p.scrollTo({left:k*p.clientWidth,behavior:match
 let due=0;const soon=()=>{if(document.hidden)update();else if(!due)due=requestAnimationFrame(()=>{due=0;update()})};
 for(const p of panels){p.addEventListener('scroll',soon,{passive:true});new MutationObserver(soon).observe(p,{attributes:true,attributeFilter:['hidden'],subtree:true})}
 // A page that grows or hides (saved jobs, text options) keeps the names right
+document.addEventListener('touchstart',()=>{},{passive:true}); // iPhones show the pressed look only when a page listens for touches
 addEventListener('resize',update);mq.addEventListener?mq.addEventListener('change',update):mq.addListener(update);
 update();
 if(location.hash==='#ar'){document.querySelector('[data-tab=body]').click();document.querySelector('[data-label="카메라"]').scrollIntoView();update()}
