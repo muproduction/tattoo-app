@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="made" content="2026123002"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
+<meta name="made" content="2026123105"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[)/.test(location.hostname))location.protocol='https:'</script><!-- 보안 연결이 아니면 카메라가 안 켜진다 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새겨봄 - 사진으로 타투 도안 만들기</title>
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://tattoo.muproduction.com/">
 <meta property="og:image" content="https://tattoo.muproduction.com/link.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="500"><meta property="og:image:alt" content="새겨봄 로고. 내가 찍은 사진이 타투로">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="새겨봄. 사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
+<meta name="claude:search" content="새겨봄. 사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영, 흑백 사진, 색을 채운 컬러, 사진 그대로를 미리보기로 비교해 고르고, 펜과 색 채우기와 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, color tattoo flash generator, tattoo try-on.">
 <link id="webfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
 <style>
 /* White drawing table on top, ink-black tool tray below it. Vermilion marks the one main action and the picked style */
@@ -48,10 +48,21 @@ button:disabled{opacity:.4;cursor:default}
 #camshot{display:flex;width:76px;height:76px;margin:16px auto 14px;padding:0;border-radius:50%;background:#fff;color:#161616;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #161616}
 #camshot .ic{width:32px;height:32px}#camshot:active{background:var(--red)}
 .row~#livehelp{margin-top:12px}
-#grip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#grip>button{flex-direction:column;gap:4px;min-height:56px;padding:5px 2px;font-size:13px}
+#grip,#cropways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#grip>button,#cropways>button{flex-direction:column;gap:4px;min-height:56px;padding:5px 2px;font-size:13px}
+/* The four ways to crop share one place, so the tray keeps its height and the buttons stay where they are */
+#cropbox{display:grid;margin:10px 0}#cropbox>div{grid-area:1/1}#cropbox>div:not(.on),#cropring.off{visibility:hidden}#cropbox p{margin:0;text-wrap:balance}#shapes+p{margin-top:8px!important}#turnrow{flex-wrap:nowrap}#turnrow>button{padding-inline:12px;font-size:15px;white-space:nowrap}#turnrow+.row{margin-top:10px}#turnrow+.row>button{padding-inline:8px}
+#shapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#shapes button{flex-direction:column;gap:4px;min-height:56px;padding:5px 0;font-size:12px;white-space:nowrap}#shapes .ic{overflow:visible}
+#wandrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}#wandrest{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wandrow button{padding-inline:4px;white-space:nowrap}#wandsay{min-height:2.9em}
 .row:has(>#bodysave:not([hidden])){justify-content:center;gap:28px}
 #bodypick:not(.main),#bodysave{flex:0 0 52px;height:52px;padding:0;border-radius:50%}#bodypick:not(.main) .ic,#bodysave .ic{width:26px;height:26px}
 .row+#fit,#fit #bodysl{margin-top:8px}
+/* Asked before the app is left, and the sheet of ink colours */
+#quit,#inks{width:min(320px,calc(100vw - 48px));padding:24px 20px 20px;border:0;border-radius:22px;background:var(--tile);color:var(--ink);text-align:center;outline:0;opacity:0;transform:scale(.96);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+#quit[open],#inks[open]{opacity:1;transform:none}#quit::backdrop,#inks::backdrop{background:rgba(0,0,0,.6)}
+@starting-style{#quit[open],#inks[open]{opacity:0;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){#quit,#inks{transform:none!important}}
+#inks{width:min(360px,calc(100vw - 32px));padding:20px 16px 16px}#inks h2{font-size:18px;margin:0 0 14px}#inks h2 .dot{display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:-5px}#inkgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#inkgrid button{padding:0;background:none}#inkgrid button[aria-pressed=true]{background:#fff}#inkgrid .dot{width:34px;height:34px}#inks .row{margin-top:14px}#inks .row>button{flex:1 1 0;padding-inline:6px;background:var(--on)}
+#quit h2{font-size:19px;margin:0}#quit p{margin:8px 0 0}#quit .row{margin-top:20px}#quit .row>button{flex:1 1 0;min-height:52px;font-size:17px}#quit .row>button:not(.main){background:var(--on)}
 #moving{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,calc(50vw - 220px))}#moving *{margin:0}
 #hint{color:#444;text-align:center;max-width:19em;margin:0;font-size:16px}
 #busy{position:absolute;right:12px;top:8px;background:#161616;color:#fff;padding:4px 12px;border-radius:14px;font-size:14px}
@@ -59,9 +70,8 @@ button:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row>button,.row>.pick{flex:1 1 auto}
 .row+.row,.row~p,.row+div,div+.row,textarea+.row,input+.row,details+.row{margin-top:10px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles:has(>#crop){grid-template-columns:repeat(2,minmax(0,1fr))}#tools{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .tiles>button{flex-direction:column;min-height:78px;padding:10px 4px;font-size:14px;word-break:keep-all}
-.tiles:has(>#inv[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles .ic{width:24px;height:24px}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 #tabs button{background:none;color:var(--soft);flex-direction:column;gap:3px;padding:4px 0;font-size:13px;white-space:nowrap}
@@ -82,25 +92,29 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:v
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
 textarea,input[type=text]{width:100%;font:16px/1.4 var(--f);padding:12px 14px;border:0;border-radius:14px;background:var(--tile);color:#fff;display:block;resize:none}
 ::placeholder{color:#a5a5a5}
-#photonote{margin:6px 0 0;font-size:14px;line-height:1.35;text-align:center}
-#modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+#photonote{margin:6px 0 0;font-size:14px;line-height:1.35;text-align:center}#photonote+.row{margin-top:14px}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:4px}
 #modes button{flex-direction:column;gap:5px;padding:0;background:none;color:var(--soft);font-size:13px;white-space:nowrap;border-radius:12px}
-#modes canvas{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;display:block}
+#modes canvas{width:100%;aspect-ratio:5/4;max-height:78px;object-fit:contain;background:#fff;border-radius:12px;display:block}
 #modes button[aria-pressed=true]{color:#fff}
 #modes button[aria-pressed=true] canvas{outline:3px solid var(--red);outline-offset:2px}
-#colors{margin-top:14px}
-#colors button{padding:8px 6px;font-size:14px}
-.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}
-#colors button[aria-pressed=true] .dot{border-color:#b9b9b9}
+/* Under the styles: the one ink, the colours of a coloured design, or a word about the photo, all in the same place */
+#inkrow{display:grid;align-items:center;min-height:46px;margin-top:14px}#asis{margin:0;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance}
+#colors{flex-wrap:nowrap;gap:6px}#colors button{padding:8px 4px;gap:6px;font-size:14px;white-space:nowrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none;background:var(--c)}
+[aria-pressed=true]>.dot{border-color:#b9b9b9}.dot.wheel{background:conic-gradient(#d92b2b,#f7d038,#3c8f3f,#2b78d0,#a98bdb,#d92b2b)}
+#chips{display:flex;gap:5px}#chips button{flex:1 1 0;padding:0;border-radius:12px;font-size:14px;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+#chips .out{color:#fff;background:var(--tile);text-decoration:line-through 2px}#chips .out:empty{background:linear-gradient(135deg,transparent 47%,#fff 47% 53%,transparent 53%) var(--tile)}
+.inks{flex-wrap:nowrap;gap:5px}.inks>button{flex:1 1 0;padding:0}.inks>button:first-child{flex:0 0 auto;padding:0 10px;gap:6px;font-size:14px;white-space:nowrap}.inks .dot{width:26px;height:26px}.inks>:first-child .dot{width:18px;height:18px}.dot.out{background:linear-gradient(135deg,#fff 45%,#d92b2b 45% 55%,#fff 55%)}
 #fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #fonts button{padding:6px 2px;white-space:nowrap}
 summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-right:110px}
-.fine{position:relative;margin-top:6px}.fine>#reset{position:absolute;right:0;top:0}
-#keep{width:100%;justify-content:space-between;min-height:56px;padding:10px 16px;font-size:16px}
-#keep[aria-pressed=true]{background:var(--tile);color:#fff}
+.fine{position:relative;margin-top:6px}.fine>.row{position:absolute;right:0;top:0;margin:0;gap:6px;flex-wrap:nowrap}.fine>.row>button{flex:none;padding-inline:12px}.fine>details[hidden]+.row{position:static;justify-content:flex-end}@media(max-width:350px){.fine .row .ic{display:none}.fine>.row>button{padding-inline:10px}}
+#keep,#cropring{width:100%;justify-content:space-between;min-height:56px;padding:10px 16px;font-size:16px}#cropinv,#cropring{min-height:50px}#cropinv{flex:2 1 auto}#cropring{width:auto;flex:3 1 auto}@media(max-width:350px){#turnrow>button{padding-inline:9px}#cropinv{gap:5px}}
+#keep[aria-pressed=true],#cropring[aria-pressed=true]{background:var(--tile);color:#fff}
 .sw{width:50px;height:30px;border-radius:15px;background:var(--on);padding:3px;flex:none;transition:background-color .16s ease}
 .sw::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .16s var(--ease)}
-#keep[aria-pressed=true] .sw{background:var(--red)}#keep[aria-pressed=true] .sw::before{transform:translateX(20px)}
+[aria-pressed=true]>.sw{background:var(--red)}[aria-pressed=true]>.sw::before{transform:translateX(20px)}
 #jobnew{margin-top:10px}
 .notes{list-style:none;margin:14px 0 0;padding:0;color:var(--soft);font-size:14px;line-height:1.4;word-break:keep-all}
 .notes li{padding:3px 0 3px 16px;position:relative}
@@ -131,7 +145,11 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 #arx.on{border-color:var(--red);opacity:1}#arx.on::after{background:var(--red)}
 .arlen{position:absolute;left:0;top:0;padding:5px 12px;border-radius:16px;background:#161616;font-size:18px;white-space:nowrap;pointer-events:none}
 #artray{position:absolute;left:0;right:0;bottom:0;padding:12px 16px max(14px,env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:rgba(22,22,22,.86);border-radius:22px 22px 0 0}
-#artools{margin-top:8px}#artools>button{min-height:58px;gap:4px;padding:6px 4px}
+/* However many tools there are, they fill one row. Once the design is laid down the shutter gets the row under them to itself */
+#artools{display:flex;margin-top:8px}#artools>button{flex:1 1 0;min-width:max-content;min-height:58px;gap:4px;padding:6px 4px}#artools>#arshot{flex-grow:1.6}
+#artools>#arshot.main{flex:1 0 100%;flex-direction:row;gap:10px;min-height:64px;font-size:20px}#arshot.main .ic{width:28px;height:28px}
+@media(max-width:400px){#artools{gap:8px 6px}#artools>button{padding-inline:2px;font-size:13px}}@media(max-width:345px){#artools{gap:8px 4px}#artools>button{padding-inline:1px;font-size:12px}}
+@media(min-width:560px) and (max-height:520px){#artray{max-width:760px}#artools>#arshot.main{flex:2.4 1 0;min-height:58px}}
 .cms{padding:10px 14px 12px;border-radius:14px;background:var(--tile)}.cms+.cms{margin-top:8px}.cms h3{margin:0 0 4px;font-size:15px;color:#fff}.cms div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cms p{margin:0;color:#fff;font-size:16px;white-space:nowrap}.cms b{margin:0 2px 0 8px;font-size:30px;line-height:1.1}
 #arcard{margin-top:12px}.size .cms{padding:0;background:none}
 .size{padding:12px 14px;border-radius:14px;background:var(--tile)}.size+.size{margin-top:8px}.size .when{font-size:13px;margin:4px 0 8px}.size button{min-height:44px;padding:8px;font-size:14px;background:var(--on)}.size button.main{background:var(--red)}
@@ -146,7 +164,8 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
   #stage{position:static;flex:1 1 0;min-height:120px;padding-bottom:22px}
   #paper{height:100%}
   #side{position:relative;z-index:3;display:flex;flex-direction:column;flex:none;height:54vh;height:min(54svh,460px);margin-top:-22px;padding:12px 16px max(6px,env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:22px 22px 0 0}
-  #cropbar{overflow-y:auto;padding-top:8px}
+  #cropbar{overflow-y:auto;padding:4px 0 8px}#cropbar>h2{display:none}
+  #side.cropping{height:auto;max-height:62vh;max-height:62svh} /* no taller than it needs to be: the photo gets the room */
   #info{order:1;flex:none;margin:0 0 8px;line-height:1.35;text-align:center}
   #info:empty{display:none}
   #pager{order:1;display:flex;gap:2px;flex:none;margin:0 0 12px;padding:3px;border-radius:14px;background:var(--tile)}
@@ -162,12 +181,12 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 @media(max-width:559px) and (max-height:811px),(max-width:859px) and (min-height:521px) and (max-height:811px){
   #side{height:min(62vh,440px);height:min(62svh,440px);padding-top:8px}#info{margin-bottom:5px}#pager{margin-bottom:6px}#pager button{min-height:40px}
   .panel>section,.panel>section:first-child{padding-top:4px;padding-bottom:2px}
-  #bodypick:not(.main),#bodysave{flex-basis:46px;height:46px;min-height:0}#grip>button{min-height:50px;gap:2px;padding:3px 2px}
+  #bodypick:not(.main),#bodysave{flex-basis:46px;height:46px;min-height:0}#grip>button,#cropways>button,#shapes button{min-height:50px;gap:2px;padding:3px 2px}#cropinv,#cropring{min-height:46px}#cropbox{margin:8px 0}
   .tiles>button{min-height:66px;padding:6px 4px;gap:5px}label.s{min-height:42px}#fonts{gap:6px}#fonts button{min-height:40px}
-  #modes,#colors{margin-top:10px}.row+.row,.row~p,.row+div,div+.row,details+.row{margin-top:8px}.fine{margin-top:0}.notes{margin-top:8px}.notes li{padding-top:1px;padding-bottom:1px}.notes li::before{top:8px}#keep{min-height:50px}#tabs{padding-top:2px}
+  #inkrow,#photonote+.row{margin-top:10px}#modes{gap:6px 8px}#modes button{gap:3px}.row+.row,.row~p,.row+div,div+.row,details+.row{margin-top:8px}.fine{margin-top:0}.notes{margin-top:8px}.notes li{padding-top:1px;padding-bottom:1px}.notes li::before{top:8px}#keep{min-height:50px}#tabs{padding-top:2px}
 }
 /* Very short phones: a little more tray, so the line under the photo button does not push the colours off the page */
-@media(max-width:559px) and (min-height:521px) and (max-height:599px){#side{height:calc(62vh + 24px);height:calc(62svh + 24px)}}
+@media(max-width:559px) and (min-height:521px) and (max-height:599px){#side{height:calc(62vh + 24px);height:calc(62svh + 24px)}#tools>button{min-height:54px}.inks>button{min-height:40px}#pencolors{margin-top:6px}#brushbox label.s{min-height:38px}#brushbox input[type=range]{height:38px}}
 /* Keyboard open: keep the picture and the field being typed in, put the menu away */
 @media(max-width:559px) and (max-height:520px){header,#tabs,#info{display:none}#stage{min-height:90px}}
 /* Computer, or a phone on its side: drawing table on the left, tool tray on the right */
@@ -181,30 +200,39 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
   #tabs{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px}
   #cropbar{padding-top:24px}
 }
+/* Phone on its side: the crop buttons must not end up below the screen */
+@media(min-width:560px) and (max-height:520px){#cropbar{padding-top:8px}#cropbar>h2{display:none}#cropways>button,#shapes button{min-height:50px;gap:2px;padding:3px 2px}#shapes{gap:4px}#cropinv,#cropring{min-height:46px}#cropbox{margin:8px 0}#turnrow>button{padding-inline:9px;font-size:14px}#cropinv{gap:5px}#wandback{gap:4px;font-size:14px}}
 </style></head><body>
 <main>
 <header><h1>새겨봄 <small>사진으로 타투 도안 만들기</small></h1></header>
 <div id="stage"><div id="paper"><canvas id="view" role="img" aria-label="타투 도안 그림"></canvas><p id="hint" hidden></p><span id="busy" hidden>만드는 중</span></div></div>
 <div id="side">
-<div id="cropbar" hidden><h2>사진 자르기</h2><p>밝은 네모의 모서리나 변을 끌어 남길 부분을 맞추세요. 네모 안쪽을 끌면 통째로 움직입니다.</p>
+<div id="cropbar" hidden><h2>사진 자르기</h2>
+<div class="row" id="cropways" role="group" aria-label="자르는 방법"><button data-way="box">네모</button><button data-way="shape">모양</button><button data-way="free">직접 선택</button><button data-way="wand">자동 선택</button></div>
+<div id="cropbox"><div data-way="box"><p id="boxsay" role="status"></p></div>
+<div data-way="shape"><div id="shapes" role="group" aria-label="모양 고르기"></div><p id="shapesay" role="status"></p></div>
+<div data-way="free"><p id="freesay" role="status"></p></div>
+<div data-way="wand"><div id="wandrow"><div id="wandrest" role="group" aria-label="누르거나 문지르는 곳을 지울지 남길지"><button data-rest="1">지우기</button><button data-rest="0">남기기</button></div><button id="wandback">되돌리기</button></div><div id="wandsl"></div><p id="wandsay" role="status"></p></div></div>
+<div class="row" id="turnrow"><button id="cropinv">선택 반전</button><button id="cropring" aria-pressed="false"><span>테두리 선 넣기</span><i class="sw"></i></button></div>
 <div class="row"><button id="cropok" class="main">이대로 자르기</button><button id="cropall">전체 사진으로</button><button id="cropno">취소</button></div></div>
 <div id="tabs" role="tablist" aria-label="작업 단계"></div>
 <p id="info" role="status"></p>
 <div class="panel" id="p-design">
-<section data-label="스타일"><div class="row"><label class="pick main">도안 만들 사진 고르기<input id="file" type="file" accept="image/*" aria-describedby="photonote"></label></div>
+<section data-label="사진"><div class="row"><label class="pick main">도안 만들 사진 고르기<input id="file" type="file" accept="image/*" aria-describedby="photonote"></label></div>
 <p id="photonote">사진은 밖으로 보내지 않습니다</p>
-<div id="modes" role="group" aria-label="스타일 고르기"></div><div class="row" id="colors" role="group" aria-label="도안 색"></div></section>
-<section data-label="자르기"><div class="row tiles"><button id="crop">사진 자르기</button><button id="orig" aria-pressed="false">원본 보기</button><button id="mirror" aria-pressed="false">그림 좌우 반전</button><button id="bg" aria-pressed="false">단색 배경 지우기</button><button id="inv" aria-pressed="false">명암 뒤집기</button></div></section>
+<div class="row tiles"><button id="crop">사진 자르기</button><button id="bg" aria-pressed="false">단색 배경 지우기</button><button id="mirror" aria-pressed="false">그림 좌우 반전</button><button id="orig" aria-pressed="false">원본 보기</button></div></section>
+<section data-label="스타일"><h2>스타일</h2><div id="modes" role="group" aria-label="스타일 고르기"></div>
+<div id="inkrow"><div class="row" id="colors" role="group" aria-label="도안 색"></div><div id="chips" role="group" aria-label="쓰인 색" hidden></div><p id="asis" hidden>사진 색 그대로 들어갑니다. 밝기와 대비, 가장자리 흐림은 다듬기에서 바꿉니다.</p></div></section>
 <section data-label="다듬기"><h2>다듬기</h2><div id="sliders"></div>
 <div class="fine"><details><summary>더 세밀하게</summary><div id="sliders2"></div></details>
-<button id="reset" aria-label="다듬기 값을 처음으로 되돌리기">리셋</button></div></section>
+<div class="row"><button id="inv" aria-pressed="false">명암 뒤집기</button><button id="reset" aria-label="다듬기 값을 처음으로 되돌리기">리셋</button></div></div></section>
 </div>
 <div class="panel" id="p-draw" hidden>
-<section data-label="펜"><h2>펜과 지우개</h2><div class="row tiles" id="tools"></div><div id="brushbox"></div>
+<section data-label="펜과 색"><h2>펜과 색</h2><div class="row tiles" id="tools" role="group" aria-label="도구"></div><div class="row inks" id="pencolors" role="group" aria-label="그리고 채울 색"></div><div id="brushbox"></div>
 <div class="row"><button id="undo" disabled>되돌리기</button><button id="redoop" disabled>다시 하기</button></div></section>
 <section data-label="글자"><h2>글자</h2><textarea id="text" rows="2" maxlength="120" placeholder="이름, 날짜, 문구" aria-label="도안에 넣을 글자"></textarea>
 <div class="row"><button id="addtext" class="main">새 글자 넣기</button><button id="deltext">고른 글자 빼기</button></div>
-</section>
+<div class="row inks" id="textcolors" role="group" aria-label="고른 글자 색" hidden></div></section>
 <section data-label="글꼴" id="textopts"><h2>글꼴</h2><div class="row" id="fonts"></div><div id="textsl"></div></section>
 </div>
 <div class="panel" id="p-body" hidden>
@@ -224,7 +252,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 </div>
 <div class="panel" id="p-save" hidden>
 <section data-label="저장"><h2>실제 크기와 저장</h2><div id="size"></div>
-<div class="row"><button id="flip" aria-pressed="false">글자까지 뒤집어 저장</button></div>
+<div class="row"><button id="flip" aria-pressed="false">글자까지 뒤집어 저장</button><button id="bare" aria-pressed="false">선만 저장</button></div>
 <div class="row"><button id="save" class="main">도안 저장 (투명 배경)</button><button id="a4">A4 한 장으로 저장</button></div></section>
 <section data-label="A4 나누기"><h2>A4 여러 장으로 나누기</h2><p id="tileinfo"></p><div class="row"><button id="pdf">전체를 PDF 한 파일로</button></div><div class="row" id="pages"></div></section>
 <section data-label="가는 선"><h2>가는 선과 붙은 선 찾기</h2><p>아래 숫자는 참고용 시작값입니다. 쓰는 바늘과 부위에 맞게 직접 정하세요.</p>
@@ -337,6 +365,11 @@ function bridge(m,w,h,gap,u){
 }
 // The work on every single pixel sits in functions of its own: inside a generator the browser runs such loops many times slower at first
 function grey(d,g,H,out){const n=g.length;let N=0;for(let i=0,p=0;i<n;i++,p+=4){const v=.299*d[p]+.587*d[p+1]+.114*d[p+2];g[i]=v;if(!out||!out[i]){H[v|0]++;N++}}return N}
+// Points that do not count when the light is measured: the wiped background, and what lies outside a cut-out shape (m: 0 outside, 255 inside)
+function apart(m,out){const n=m.length,s=new Uint8Array(n);for(let i=0;i<n;i++)s[i]=m[i]<128||out&&out[i]?1:0;return s}
+// The shape and a little around it: what lies further out goes before the specks do, so no crumbs of cut lines stay along the edge
+function around(m,w,h,u){const a=gauss(Float32Array.from(m),w,h,2.5*u),n=a.length,r=new Uint8Array(n);for(let i=0;i<n;i++)r[i]=a[i]>5?1:0;return r}
+function only(m,r){const n=m.length;for(let i=0;i<n;i++)if(!r[i])m[i]=0}
 function lift(g,out,lo,k,ga){const n=g.length;for(let i=0;i<n;i++){if(out&&out[i]){g[i]=255;continue}const v=Math.min(1,Math.max(0,(g[i]-lo)*k/255));g[i]=255*(ga===1?v:v**ga)}}
 function spread(g,M){const n=g.length,V=new Float32Array(n);for(let i=0;i<n;i++){const q=g[i]-M[i];V[i]=q*q}return V}
 function level(G,g,M,S,out,ev){const n=g.length;for(let i=0;i<n;i++){if(out&&out[i]){G[i]=g[i];continue}const q=1+ev*(Math.min(3.2,Math.max(1,52/(Math.sqrt(S[i])+9)))-1),B=M[i]+(M[i]<165?(165-M[i])*ev*.8:0);G[i]=Math.min(255,Math.max(0,B+(g[i]-M[i])*q))}}
@@ -366,15 +399,155 @@ function dots(ink,dk,w,h,u,amt){
     if(on){const X=(i+.5+(rnd()-.5)*.5)*P,Y=(j+.5+(rnd()-.5)*.5)*P;
       for(let y=Math.max(0,Y-R-1|0);y<=Math.min(h-1,Y+R+1);y++)for(let x=Math.max(0,X-R-1|0);x<=Math.min(w-1,X+R+1);x++){const v=Math.min(1,Math.max(0,R+.5-Math.hypot(x+.5-X,y+.5-Y))),c=y*w+x;if(v>ink[c])ink[c]=v}}}}
 }
+/* Colour: the photo laid out in a few flat areas, the way colour goes into a tattoo */
+const LIN=Float32Array.from({length:256},(_,i)=>(i/=255)<=.04045?i/12.92:((i+.055)/1.055)**2.4);
+// A colour as the eye sees it (OKLab: light, green to red, blue to yellow), as the screen shows it
+const shown=(L,A,B)=>{const l=(L+.3963377774*A+.2158037573*B)**3,m=(L-.1055613458*A-.0638541728*B)**3,s=(L-.0894841775*A-1.291485548*B)**3;
+  return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))))};
+// The photo at 1/f of its size in such colours. All that is nearly black counts as one black, all that is nearly white as white paper (light 1). off: 1 outside the cut-out shape (m), 2 wiped background
+function planes(d,w,h,f,m,out){
+  const W=Math.ceil(w/f),H=Math.ceil(h/f),n=W*H,L=new Float32Array(n),A=new Float32Array(n),B=new Float32Array(n),off=new Uint8Array(n);
+  for(let Y=0,o=0;Y<H;Y++)for(let X=0;X<W;X++,o++){
+    let r=0,g=0,b=0,c=0,t=0,k=0;for(let y=Y*f,y1=Math.min(h,y+f);y<y1;y++)for(let i=y*w+X*f,e=Math.min(y*w+w,i+f);i<e;i++)if(m&&m[i]<128)t++;else if(out&&out[i])k++;else{const p=i*4;r+=d[p];g+=d[p+1];b+=d[p+2];c++}
+    if(!c||c<k||c<t){off[o]=k>=t?2:1;continue}
+    const R=LIN[Math.round(r/c)],G=LIN[Math.round(g/c)],Q=LIN[Math.round(b/c)],u=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*Q),v=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*Q),z=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*Q);
+    let l=.2104542553*u+.793617785*v-.0040720468*z,q=1;const a=1.9779984951*u-2.428592205*v+.4505937099*z,e=.0259040371*u+.7827717662*v-.808675766*z;if(l<.27){q=l/.27;l=.27}else if(l>.93&&a*a+e*e<5e-4){q=0;l=1}
+    L[o]=l;A[o]=q*a;B[o]=q*e}
+  return{W,H,L,A,B,off}}
+// Every point takes the mean of the calmest of the four squares it is a corner of (Kuwahara): shades run together, edges stay where they are and get no rim of a colour in between
+function calm(P,r){
+  const{W,H,L,A,B,off}=P,w=W+1,n=W*H,S=new Float64Array(w*(H+1)*5),l=new Float32Array(n),a=new Float32Array(n),b=new Float32Array(n);
+  for(let y=0,i=0;y<H;y++){let s0=0,s1=0,s2=0,s3=0,s4=0;for(let x=0;x<W;x++,i++){if(!off[i]){const u=L[i],v=A[i],z=B[i];s0+=u;s1+=v;s2+=z;s3+=u*u+4*(v*v+z*z);s4++}const o=((y+1)*w+x+1)*5,p=o-w*5;S[o]=S[p]+s0;S[o+1]=S[p+1]+s1;S[o+2]=S[p+2]+s2;S[o+3]=S[p+3]+s3;S[o+4]=S[p+4]+s4}}
+  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){if(off[i])continue;let best=1e9;
+    for(let k=0;k<4;k++){const x0=k&1?x:x<r?0:x-r,x1=k&1?(x+r<W?x+r+1:W):x+1,y0=(k&2?y:y<r?0:y-r)*w,y1=(k&2?(y+r<H?y+r+1:H):y+1)*w,p=(y0+x0)*5,q=(y0+x1)*5,s=(y1+x0)*5,t=(y1+x1)*5,
+      c=S[t+4]-S[s+4]-S[q+4]+S[p+4],u=(S[t]-S[s]-S[q]+S[p])/c,v=(S[t+1]-S[s+1]-S[q+1]+S[p+1])/c,z=(S[t+2]-S[s+2]-S[q+2]+S[p+2])/c,e=(S[t+3]-S[s+3]-S[q+3]+S[p+3])/c-u*u-4*(v*v+z*z)+(c>r?0:.01);
+      if(e<best){best=e;l[i]=u;a[i]=v;b[i]=z}}}
+  return{W,H,L:l,A:a,B:b,off}}
+// The k colours a picture is made of besides white, dark to light: a small patch of a strong colour counts for more than its size, a wide plain one for less. Hue counts twice as much as light
+function palette(P,k){
+  const{W,H,L,A,B,off}=P,bin=new Map(),D=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;let all=0;
+  for(let i=0;i<W*H;i++){if(off[i]||L[i]>.985)continue;all++;const q=(L[i]*28|0)*4096+((A[i]+.5)*48|0)*64+((B[i]+.5)*48|0);let e=bin.get(q);if(!e)bin.set(q,e=[0,0,0,0]);e[0]++;e[1]+=L[i];e[2]+=A[i];e[3]+=B[i]}
+  const T=[];for(const[c,l,a,b]of bin.values())if(c>all*2e-5)T.push({w:c**.62,p:[l/c,a/c*2,b/c*2]});if(!T.length)return[];
+  const C=[T.reduce((a,b)=>b.w>a.w?b:a).p];
+  while(C.length<k){let m=0,q;for(const t of T){const d=Math.min(...C.map(c=>D(t.p,c)))*t.w;if(d>m){m=d;q=t}}if(!q)break;C.push(q.p)}
+  for(let z=0;z<14;z++){const S=C.map(()=>[0,0,0,0]);for(const t of T){let m=1e9,s;C.forEach((c,i)=>{const d=D(t.p,c);if(d<m){m=d;s=S[i]}});s[0]+=t.w;t.p.forEach((v,i)=>{s[i+1]+=v*t.w})}S.forEach((s,i)=>{if(s[0])C[i]=[s[1]/s[0],s[2]/s[0],s[3]/s[0]]})}
+  for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)if(D(C[i],C[j])<.0032){C[i]=C[i].map((v,q)=>(v+C[j][q])/2);C.splice(j--,1)} // two that look alike become one
+  return C.map(([l,a,b])=>[l,a/2,b/2]).sort((a,b)=>a[0]-b[0])}
+// Which colour each point gets: the nearest one, by light, by colour and by how colourful it is for its light, so that a dark red goes to red and not to a dark green. C.length: none, for white stays bare skin and what was wiped too. 255: not known yet
+function nearest(P,C){const{W,H,L,A,B,off}=P,n=W*H,r=new Uint8Array(n),K=C.length,Q=C.map(([l,a,b])=>[a/l,b/l]);
+  for(let i=0;i<n;i++){r[i]=off[i]===1?255:K;if(off[i])continue;const l=L[i],a=A[i],b=B[i],u=a/l,v=b/l;let m=(l-1)**2+4*(a*a+b*b)+u*u+v*v;for(let k=0;k<K;k++){const c=C[k],q=Q[k],d=(l-c[0])**2+4*((a-c[1])**2+(b-c[2])**2)+(u-q[0])**2+(v-q[1])**2;if(d<m){m=d;r[i]=k}}}return r}
+// What is not known yet is taken over from next door
+function grow(r,w,h,none){
+  const n=w*h,q=new Int32Array(n);let e=0;for(let i=0;i<n;i++){if(r[i]===255)continue;const x=i%w;if(x&&r[i-1]===255||x<w-1&&r[i+1]===255||i>=w&&r[i-w]===255||i<n-w&&r[i+w]===255)q[e++]=i}
+  const go=(i,k)=>{if(r[i]===255){r[i]=k;q[e++]=i}};for(let a=0;a<e;a++){const p=q[a],x=p%w,k=r[p];if(x)go(p-1,k);if(x<w-1)go(p+1,k);if(p>=w)go(p-w,k);if(p<n-w)go(p+w,k)}
+  if(r[0]===255)r.fill(none)}
+// Every point goes along with most of its neighbourhood, which rounds the borders. Gives back how much of each colour there is around every point
+function vote(r,w,h,k,s){
+  const n=w*h,top=new Float32Array(n),M=[];for(let c=0;c<k;c++){const m=new Float32Array(n);let any=false;for(let i=0;i<n;i++)if(r[i]===c){m[i]=1;any=true}M.push(any?gauss(m,w,h,s):null)}
+  M.forEach((m,c)=>{if(m)for(let i=0;i<n;i++)if(m[i]>top[i]){top[i]=m[i];r[i]=c}});return M}
+// Patches too small to tattoo go to their neighbours
+function scraps(r,w,h,least,none){
+  const n=w*h,seen=new Uint8Array(n),q=new Int32Array(n);let lost=0;
+  for(let s=0;s<n;s++){if(seen[s])continue;const c=r[s];let a=0,b=1;q[0]=s;seen[s]=1;const go=i=>{if(!seen[i]&&r[i]===c){seen[i]=1;q[b++]=i}};
+    while(a<b){const p=q[a++],x=p%w;if(x)go(p-1);if(x<w-1)go(p+1);if(p>=w)go(p-w);if(p<n-w)go(p+w)}if(b<least){lost+=b;for(let i=0;i<b;i++)r[q[i]]=255}}
+  if(lost)grow(r,w,h,none)}
+// The flat areas at full size with smooth borders. T: red, green, blue and strength for every colour
+function lay(M,r,W,H,f,w,h,T,s){
+  const px=new Uint8ClampedArray(w*h*4),X0=new Int32Array(w),Z=new Float32Array(w),sharp=s*f/.8,dy=H>1?W:0,dx=W>1?1:0;
+  for(let x=0;x<w;x++){const X=Math.min(W-1,Math.max(0,(x+.5)/f-.5));X0[x]=Math.min(Math.max(0,W-2),X|0);Z[x]=X-X0[x]}
+  for(let y=0,o=0;y<h;y++){const Y=Math.min(H-1,Math.max(0,(y+.5)/f-.5)),y0=Math.min(Math.max(0,H-2),Y|0),v=Y-y0;
+    for(let x=0;x<w;x++,o+=4){const p=y0*W+X0[x],a=r[p],b=r[p+dx],c=r[p+dy],d=r[p+dy+dx];
+      if(a===b&&a===c&&a===d){const I=T[a];px[o]=I[0];px[o+1]=I[1];px[o+2]=I[2];px[o+3]=I[3];continue}
+      const u=Z[x],q=(1-u)*(1-v),g=u*(1-v),e=(1-u)*v,z=u*v;let i1=a,i2=a,m1=-1,m2=-1;
+      for(let t=0;t<4;t++){const k=t?t>1?t>2?d:c:b:a;if(k===i1&&m1>=0||k===i2&&m2>=0)continue;const m=M[k],l=m?m[p]*q+m[p+dx]*g+m[p+dy]*e+m[p+dy+dx]*z:0;if(l>m1){m2=m1;i2=i1;m1=l;i1=k}else if(l>m2){m2=l;i2=k}}
+      const A=T[i1],B=T[i2],t=Math.min(1,.5+(m1-m2)*sharp),x1=A[3]*t,x2=B[3]*(1-t),l=x1+x2;if(l){px[o]=(A[0]*x1+B[0]*x2)/l;px[o+1]=(A[1]*x1+B[1]*x2)/l;px[o+2]=(A[2]*x1+B[2]*x2)/l;px[o+3]=l}}}
+  return px}
+// What each colour is painted with (now): a little stronger than in the photo, as ink is. swap: lists of a colour of the photo and the one chosen for it, or only the first when it is to be left out. at: what a choice for it goes by
+function inks(C,o){
+  const v=o.vivid/50*1.15,T=C.map(([l,a,b])=>{const raw=shown(l,a,b);return{raw,at:raw,now:l<.36&&Math.hypot(a,b)<.04?[17,17,17]:shown(l,a*v,b*v),own:true}});
+  for(const s of o.swap||[]){let q=null,m=2400;for(const c of T){const d=(c.raw[0]-s[0])**2+(c.raw[1]-s[1])**2+(c.raw[2]-s[2])**2;if(c.own&&d<m){m=d;q=c}}if(q){q.own=false;q.at=s.slice(0,3);q.now=s.length>3?s.slice(3):null}}
+  return T}
+// The colours are picked on one small copy of the whole photo (K.all), so its small version, its full one and its sample all come out in the same ones
+function* colours(d,w,h,o,K,u,out,line){
+  const f=Math.max(w,h)>700?2:1,A=K.all||{d,w,h,m:K.m,K},Q=A.K||(A.K={m:A.m,all:A}),bg=!!o.bg,kp=[bg,o.simple].join(),kl=[kp,o.ncol,o.clean].join(),s=(1.1+o.simple*.025)*u/f+.4;
+  if(!Q.q||Q.q.key!==bg){Q.pal=null;Q.q={key:bg,P:calm(planes(A.d,A.w,A.h,Math.ceil(Math.max(A.w,A.h)/400),A.m,bg?Q.bg||(Q.bg=background(A.d,A.w,A.h)):null),2)};yield}
+  if(!Q.pal||Q.pal.key!==o.ncol){Q.pal={key:o.ncol,C:palette(Q.q.P,o.ncol)};yield}
+  const C=Q.pal.C,k=C.length,T=inks(C,o);
+  if(!K.l||K.l.key!==kl){
+    if(!K.p||K.p.key!==kp){K.p=K.l=null;const P=planes(d,w,h,f,K.m,out);yield;K.p={key:kp,P:calm(P,Math.max(1,Math.round((2.5+o.simple*.09)*u/f)))};yield}
+    const P=K.p.P,{W,H}=P,r=nearest(P,C);grow(r,W,H,k);yield;vote(r,W,H,k+1,s);yield;scraps(r,W,H,(20+o.clean*1.6+o.simple*2)*u*u/f/f,k);yield;K.l={key:kl,r,W,H,M:vote(r,W,H,k+1,s)};K.l.has=new Uint32Array(k+1);for(const c of r)K.l.has[c]++;yield}
+  return{line,base:lay(K.l.M,K.l.r,K.l.W,K.l.H,f,w,h,[...T.map(c=>c.now?[...c.now,255]:[0,0,0,0]),[0,0,0,0]],s),pal:T.map((c,i)=>({...c,has:K.l.has[i]/K.l.r.length}))}}
+/* The photo itself, in its own colours or as the tones of one ink */
+// Lighter or darker, more or less contrast: a new value for each of 256. lo and hi become black and white
+function curves(o,lo=0,hi=255){const g=2**((50-o.light)/42),c=(o.contrast-50)/50,p=1+2*Math.max(0,c);return Float32Array.from({length:256},(_,i)=>{let v=Math.min(1,Math.max(0,(i-lo)/(hi-lo)))**g;v=c<0?.5+(v-.5)*(1+c*.65):v<.5?.5*(2*v)**p:1-.5*(2-2*v)**p;return v*255})}
+// How much of every point stays: nothing of the wiped background, and less and less towards the edge when the photo is to run out softly
+function fade(w,h,m,out,soft){
+  if(!out&&!soft)return null;const n=w*h,a=new Float32Array(n),R=Math.max(1,soft*.0042*Math.min(w,h));for(let i=0;i<n;i++)a[i]=out&&out[i]||m&&m[i]<128?0:1;
+  const b=soft?m||out?wide(a,w,h,Math.max(1.2,R*.42)):a:gauss(a,w,h,1.1);
+  for(let y=0,i=0;y<h;y++){const Y=soft?step(0,R,Math.min(y+.5,h-y-.5)):1;for(let x=0;x<w;x++,i++)b[i]=soft?step(.5,1,b[i])*Y*step(0,R,Math.min(x+.5,w-x-.5)):step(.4,.95,b[i])}
+  return b}
+function asIs(d,e,o){
+  const n=d.length,px=new Uint8ClampedArray(d);if(o.light!==50||o.contrast!==50||o.vivid!==50){const T=curves(o),s=o.vivid/50,at=v=>T[v<0?0:v>255?255:v+.5|0];for(let p=0;p<n;p+=4){const r=d[p],g=d[p+1],b=d[p+2],l=.299*r+.587*g+.114*b;px[p]=at(l+(r-l)*s);px[p+1]=at(l+(g-l)*s);px[p+2]=at(l+(b-l)*s)}}
+  if(e)for(let i=0;i<e.length;i++)px[i*4+3]=255*e[i];return px}
+function asInk(d,e,o,skip){
+  const n=d.length/4,g=new Float32Array(n),H=new Uint32Array(256),N=grey(d,g,H,skip),at=t=>{let c=0,i=0;while(i<255&&(c+=H[i])<N*t)i++;return i},lo=at(.005),T=curves(o,lo,Math.max(lo+24,at(.985)));
+  for(let i=0;i<n;i++){const v=T[g[i]+.5|0]/255;g[i]=(o.inv?v:1-v)*(e?e[i]:1)}return g}
+function* picture(d,w,h,o,K,out){
+  const key=[!!out,o.soft].join();if(!K.f||K.f.key!==key){K.f={key,e:fade(w,h,K.m,out,o.soft)};yield}
+  return o.mode==='photo'?{base:asIs(d,K.f.e,o)}:asInk(d,K.f.e,o,K.m?apart(K.m,out):out)}
+/* Pouring colour in */
+// What holds it in, at half size: the lines, in a coloured design also the borders between its colours, and the edge of a cut-out shape. 0 nothing .. 255 a line
+function walls(p,o){
+  const{w,h,m,K}=p,W=Math.ceil(w/2),H=Math.ceil(h/2),a=new Uint8Array(W*H);let r;for(const g=steps(p.d,w,h,{...o,mode:/color|black/.test(o.mode)?o.mode:'line'},K);;){const q=g.next();if(q.done){r=q.value;break}}
+  const e=r.base?o.edge?r.line:null:r;for(let y=0,i=0;y<h;y++)for(let x=0,q=(y>>1)*W;x<w;x++,i++){const v=m&&m[i]<128?255:e?e[i]*255:0,c=q+(x>>1);if(v>a[c])a[c]=v}
+  if(r.base){const{r:L,W:V}=K.l,f=V===W?1:2;for(let y=0,c=0;y<H;y++)for(let x=0;x<W;x++,c++){const i=y*f*V+x*f;if(x<W-1&&L[i]!==L[i+f]||y<H-1&&L[i]!==L[i+f*V])a[c]=255}}
+  return{w:W,h:H,a}}
+// Which closed area every free point belongs to. D: squared distance to the nearest line. Taken from the middle of the areas outwards, so that two of them meet where the way between them is narrowest.
+// There they stay two if it is a gap in a line, which opens at once on both sides, and become one if a single area only narrows a little. What is too small for a finger goes with the area it opens to most
+function areas(D,w,h,U){
+  const n=w*h,id=new Int32Array(n),up=[0],top=[0],size=[0],met=new Map,wide=144*U*U,slit=19*U*U,key=i=>Math.min(4095,Math.sqrt(D[i])*8)|0;
+  const find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},join=(A,B)=>{if(top[B]>top[A])[A,B]=[B,A];up[B]=A;size[A]+=size[B];return A};
+  const one=(p,d,A,B)=>{
+    if(d>=wide||d>=.52*Math.min(top[A],top[B]))return true;if(d<slit)return false;
+    const L=Math.ceil(2*Math.sqrt(d)+8*U),X=p%w,Y=p/w|0;let a=0,b=0;
+    for(let y=Math.max(0,Y-L);y<=Math.min(h-1,Y+L);y++)for(let x=Math.max(0,X-L);x<=Math.min(w-1,X+L);x++){const q=y*w+x,v=D[q];if(!id[q]||v<=a&&v<=b||(x-X)**2+(y-Y)**2>L*L)continue;const f=find(id[q]);if(f===A){if(v>a)a=v}else if(f===B&&v>b)b=v}
+    return d>=.52*Math.min(a,b)};
+  const at=new Int32Array(4097),order=new Int32Array(n);for(let i=0;i<n;i++)if(D[i]>0)at[4095-key(i)+1]++;for(let k=0;k<4096;k++)at[k+1]+=at[k];const m=at[4096];for(let i=0;i<n;i++)if(D[i]>0)order[at[4095-key(i)]++]=i;
+  for(let k=0;k<m;k++){const p=order[k],X=p%w;let A=0,hi=0;
+    for(let j=0;j<4;j++){const q=j===0?X?p-1:-1:j===1?X<w-1?p+1:-1:j===2?p-w:p+w;if(q<0||q>=n||!id[q])continue;const B=find(id[q]);
+      if(!A){A=B;hi=D[q]}else if(B!==A){if(one(p,D[p],A,B))A=join(A,B);else{const c=A<B?A*1e6+B:B*1e6+A;if(!met.has(c))met.set(c,[A,B]);if(D[q]>hi){hi=D[q];A=B}}}}
+    if(!A){A=up.length;up.push(A);top.push(D[p]);size.push(0)}
+    id[p]=A;size[A]++}
+  for(let[A,B]of met.values()){A=find(A);B=find(B);if(A!==B&&Math.min(size[A],size[B])<150*U*U)join(A,B)}
+  for(let i=0;i<n;i++)if(id[i])id[i]=find(id[i]);return id}
+// Where a colour poured in at (x,y) runs to: over the whole of its area. Pressed in the middle of a wide black area, that area itself is meant (on). Gives the outlines in points of the whole picture, or nothing
+function pool(a,w,h,x,y){
+  const n=w*h,free=new Uint8Array(n),U=Math.max(w,h)/600;for(let i=0;i<n;i++)free[i]=a[i]<110?1:0;
+  let s=Math.min(h-1,Math.max(0,y|0))*w+Math.min(w-1,Math.max(0,x|0)),on=false;const m=new Float32Array(n);let sum=0;
+  if(!free[s]){on=dist2(Uint8Array.from(free,v=>v^1),w,h)[s]>(4.5*U)**2;
+    if(!on){let d=1e9,q=-1;const X=s%w,Y=s/w|0,R=Math.ceil(6*U)+1;for(let j=Math.max(0,Y-R);j<=Math.min(h-1,Y+R);j++)for(let i=Math.max(0,X-R);i<=Math.min(w-1,X+R);i++){const e=(i-X)**2+(j-Y)**2;if(free[j*w+i]&&e<d){d=e;q=j*w+i}}if(q<0)return null;s=q}}
+  if(on){const q=new Int32Array(n);let b=0;const go=i=>{if(!free[i]&&!m[i]){m[i]=5;q[sum++]=i}};go(s);for(;b<sum;b++){const p=q[b],X=p%w;if(X)go(p-1);if(X<w-1)go(p+1);if(p>=w)go(p-w);if(p<n-w)go(p+w)}}
+  else{const id=areas(dist2(free,w,h),w,h,U),k=id[s];for(let i=0;i<n;i++)if(id[i]===k){m[i]=5;sum++}}
+  return sum<4?null:{on,q:rings(gauss(m,w,h,.9),w,h,.01,2,.2,4).map(p=>p.map(v=>v.map(z=>Math.round(z*20)/10)))}} // wide enough to reach under the lines
+/* Pictures made of ink amounts and colours */
+function tint(a,[R,G,B],M){const n=a.length,px=new Uint8ClampedArray(n*4);for(let i=0,j=0;i<n;i++,j+=4){px[j]=R;px[j+1]=G;px[j+2]=B;px[j+3]=a[i]*(M?M[i]:255)}return px}
+function within(px,M){if(M)for(let i=0,j=3;i<M.length;i++,j+=4)px[j]=px[j]*M[i]/255;return px}
+function onto(b,t){const n=b.length;for(let j=0;j<n;j+=4){const a=t[j+3]/255;if(!a)continue;const c=b[j+3]/255*(1-a),s=a+c;for(let k=j;k<j+3;k++)b[k]=(t[k]*a+b[k]*c)/s;b[j+3]=s*255}return b}
+// How strong a coloured picture is at every point, as the last of four numbers: white paper is nothing
+function strong(px){const n=px.length,r=new Uint8ClampedArray(n);for(let j=0;j<n;j+=4)r[j+3]=px[j+3]*(255-Math.min(px[j],px[j+1],px[j+2]))/255;return r}
+// White turns into nothing and what is pale lets the skin through, as ink does
+function clear(px){const n=px.length;for(let j=0;j<n;j+=4){const m=Math.min(px[j],px[j+1],px[j+2]),a=255-m;if(!m)continue;if(a)for(let k=j;k<j+3;k++)px[k]=(px[k]-m)*255/a;px[j+3]=px[j+3]*a/255}return px}
 // Photo pixels + settings -> ink amount 0..1 per pixel, one step at a time so that whoever runs it can stop in between.
-// K keeps what earlier runs on the same photo worked out: a changed setting only redoes the steps that depend on it
+// K keeps what earlier runs on the same photo worked out: a changed setting only redoes the steps that depend on it. K.m: the cut-out shape, if any.
+// Lines are still found on the whole photo, so that the edge of the shape does not become a line by itself; serve() takes away what lies outside
 function* steps(d,w,h,o,K={}){
+  const gone=()=>o.bg?K.bg||(K.bg=background(d,w,h)):null;if(o.mode==='photo'||o.mode==='grey')return yield* picture(d,w,h,o,K,gone());
   const u=o.u||Math.max(w,h)/1000,n=w*h,ev=o.even/100,cl=o.clean/100,ka=[o.bg,o.even,u].join(),kb=ka+'/'+o.simple,kc=kb+'/'+o.thick,kd=kc+'/'+[o.detail,o.join,o.clean];
   const pct=(H,T,f)=>{let c=0,i=0;while(i<H.length-1&&(c+=H[i])<T*f)i++;return i};
   // 1. Light: levels, dark photos lifted, then evened out area by area
   if(!K.a||K.a.key!==ka){
     K.a=K.b=K.c=K.d=K.t=null;
-    const g=new Float32Array(n),hist=new Uint32Array(256),out=o.bg?K.bg||(K.bg=background(d,w,h)):null,N=grey(d,g,hist,out);
+    const g=new Float32Array(n),hist=new Uint32Array(256),out=gone(),skip=K.m?apart(K.m,out):out,N=grey(d,g,hist,skip);
     const lo=pct(hist,N,.008),hi=pct(hist,N,.992);
     if(!N||hi-lo<8)K.a={key:ka,flat:true}; // nothing but one flat colour
     else{
@@ -383,10 +556,11 @@ function* steps(d,w,h,o,K={}){
       if(ev>0){
         const M=wide(g,w,h,70*u);yield;G=spread(g,M);const S=wide(G,w,h,70*u);yield;level(G,g,M,S,out,ev);
       }
-      K.a={key:ka,g:G,lit:g,out,N,k};yield;
+      K.a={key:ka,g:G,lit:g,out,skip,N,k};yield;
     }
   }
-  const{g,lit,out,N,k,flat}=K.a;if(flat)return new Float32Array(n);
+  const{g,lit,out,skip,N,k,flat}=K.a;if(flat){const e=new Float32Array(n);return o.mode==='color'?yield* colours(d,w,h,o,K,u,gone(),e):e}
+  const near=K.m&&(K.near||(K.near=around(K.m,w,h,u)));
   // 2. Small detail smoothed away
   const bl=(.5+o.simple/100*5)*u;if(!K.b||K.b.key!==kb){K.b=K.c=K.d=K.t=null;K.b={key:kb,base:gauss(g,w,h,bl)};yield}
   const base=K.b.base;
@@ -403,20 +577,21 @@ function* steps(d,w,h,o,K={}){
     K.d=null;const join=o.join/100,m=trace(K.c.E,w,h,.9+12*((1-o.detail/100)**2),join);
     groups(m,w,h,(c,l)=>l>(3+cl*9)*u);yield;
     if(join>0){bridge(m,w,h,(5+join*26)*u,u);yield}
+    if(near)only(m,near);
     groups(m,w,h,(c,l)=>l>(6+cl*70)*u&&c>(20+cl*120+o.simple)*u*u);yield;
     const e=gauss(new Float32Array(m),w,h,(.8+o.thick/100*1.8)*u),cut=.46-o.thick/100*.28;firm(e,cut-.14,cut+.14);
     K.d={key:kd,line:e};yield;
   }
-  const ink=K.d.line.slice();if(o.mode==='line')return ink;
+  const ink=K.d.line.slice();if(o.mode==='line')return ink;if(o.mode==='color')return yield* colours(d,w,h,o,K,u,out,ink);
   // 5. Shading from the smoothed light; turned-over tones keep the photo's own light
   const kt=kb+'/'+o.inv;if(!K.t||K.t.key!==kt){K.t={key:kt,tone:gauss(o.inv?lit:base,w,h,o.inv?Math.hypot(bl,2*u):2*u)};yield}
-  const amt=o.tone/100,H=new Uint32Array(256),dk=dark(K.t.tone,out,o.inv,H);
+  const amt=o.tone/100,H=new Uint32Array(256),dk=dark(K.t.tone,skip,o.inv,H);
   if(o.mode==='black'){
     // Otsu split of this photo's own tones, never more than about two fifths black by itself
     let sum=0,sb=0,wb=0,mx=-1,T=128;for(let i=0;i<256;i++)sum+=i*H[i];
     for(let i=0;i<255;i++){wb+=H[i];sb+=i*H[i];if(!wb||wb===N)continue;const v=wb*(N-wb)*(sb/wb-(sum-sb)/(N-wb))**2;if(v>mx){mx=v;T=i+1}}
     let c=0;for(let i=T;i<256;i++)c+=H[i];const auto=Math.min(.4,Math.max(.01,c/N)),want=amt<.5?.004+(auto-.004)*amt*2:auto+(.82-auto)*(amt*2-1);
-    const bm=above(dk,out,(pct(H,N,1-want)+.5)/255);
+    const bm=above(dk,out,(pct(H,N,1-want)+.5)/255);if(near)only(bm,near);
     const sz=(60+cl*700)*u*u;groups(bm,w,h,c=>c>sz);yield;flip(bm);groups(bm,w,h,c=>c>sz*.6);yield;
     flip(bm);add(ink,gauss(new Float32Array(bm),w,h,1.3*u));return ink;
   }
@@ -452,48 +627,166 @@ function area(d,w,h,least){
   for(let y=t;y<=b;y++){const o=y*w*4+3;for(let x=0;x<l;x++)if(d[o+x*4]>least){l=x;break}for(let x=w-1;x>r;x--)if(d[o+x*4]>least){r=x;break}}
   return{x:l/w,y:t/h,w:(r-l+1)/w,h:(b-t+1)/h};
 }
+// From how much strength on a point counts as part of the design: tones and colours may be pale
+const least=mode=>/shade|grey|color|photo/.test(mode)?20:110;
 // Does the work, inside the worker or (without one) on the page: a small version first so that something shows at once, then the full one, then a sample of every style.
 // Newer settings stop whatever is left between two steps; the small version is always finished, so a slider being dragged keeps showing something
 function serve(post){
   let P=null,want=null,busy=false,wake=null;const ch=new MessageChannel(),turn=()=>new Promise(r=>{wake=r;ch.port2.postMessage(0)});ch.port1.onmessage=()=>wake();
-  const run=async(p,o,whole)=>{const g=steps(p.d,p.w,p.h,o,p.K||(p.K={}));for(;;){const r=g.next();if(r.done)return r.value;if(!whole){await turn();if(want)return null}}};
+  const own=p=>p.K||(p.K={m:p.m,all:P.full}),run=async(p,o,whole)=>{const g=steps(p.d,p.w,p.h,o,own(p));for(;;){const r=g.next();if(r.done)return r.value;if(!whole){await turn();if(want)return null}}};
   async function go(){
     for(busy=true;want;){
       const m=want,Q=P;want=null;
-      const give=(kind,p,a,mode)=>{const px=new Uint8ClampedArray(a.length*4),[R,G,B]=m.rgb;for(let i=0,j=0;i<a.length;i++,j+=4){px[j]=R;px[j+1]=G;px[j+2]=B;px[j+3]=a[i]*255}
-        post({no:m.no,pic:m.pic,color:m.color,kind,mode,w:p.w,h:p.h,px,box:mode?null:area(px,p.w,p.h,m.o.mode==='shade'?20:110)},[px.buffer])};
+      // The ink in one colour, and under it the colours of a coloured design (base). A sample, and what the size is measured on, has both in one
+      const give=(kind,p,a,th)=>{const mode=th||m.o.mode,e=a.base?a.line:a,edge=mode==='color'?m.edge:m.rgb,base=a.base&&within(a.base,p.m),px=e&&tint(e,edge||[17,17,17],p.m),
+          all=!base?px:!px||!edge?base:onto(th?base:base.slice(),px),r={no:m.no,pic:m.pic,color:m.color,kind,mode,w:p.w,h:p.h,px:th?all:px,base:th?null:base,pal:a.pal,box:th?null:area(base?strong(all):px,p.w,p.h,least(mode))};
+        post(r,[r.px,r.base].filter(Boolean).map(b=>b.buffer))};
       try{
         if(Q.small){give('small',Q.small,await run(Q.small,m.o,true));await turn();if(want)continue}
         let a=await run(Q.full,m.o);if(!a)continue;give('full',Q.full,a);
-        for(const mode of['line','black','dot','hatch','shade']){a=await run(Q.th,{...m.o,mode,u:.5});if(!a)break;give('th',Q.th,a,mode)}
+        for(const mode of['line','black','dot','hatch','shade','grey','color','photo']){a=await run(Q.th,{...m.o,mode,u:.5});if(!a)break;give('th',Q.th,a,mode)}
       }catch{post({no:m.no,pic:m.pic,bad:true})}}
     busy=false}
   return m=>{
     if(m.check){let r=null;try{r=check(...m.a)}catch{}post({check:m.check,r},r?[r.buffer]:[]);return}
+    if(m.walls){let r=null;try{own(P.full);r=walls(P.full,m.a[0])}catch{}post({check:m.walls,r},r?[r.a.buffer]:[]);return}
+    if(m.pool){let r=null;try{r=pool(...m.a)}catch{}post({check:m.pool,r});return}
     if(m.pics)P=m.pics;want=m;if(!busy)go()};
 }
+/* The colour picker, like a magic wand: what one look at the photo gives, how far a colour reaches from the pressed place, what is left after all steps, and the outline of it */
+// Brightness and two colour measures of every point, and how sharply they change there. Smoothed a little: a packed photo (JPG) is full of small marks around its edges
+function sight(d,w,h){
+  const n=w*h,E=new Float32Array(n);let L=new Float32Array(n),U=new Float32Array(n),V=new Float32Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){const l=.299*d[p]+.587*d[p+1]+.114*d[p+2];L[i]=l;U[i]=(d[p+2]-l)*.96;V[i]=(d[p]-l)*1.21}
+  L=gauss(L,w,h,1.2);U=gauss(U,w,h,1.2);V=gauss(V,w,h,1.2);
+  for(let y=0,i=0;y<h;y++){const t=y?w:0,b=y<h-1?w:0;for(let x=0;x<w;x++,i++){const l=x?i-1:i,r=x<w-1?i+1:i,o=i-t,u=i+b,A=L[r]-L[l],B=U[r]-U[l],C=V[r]-V[l],D=L[u]-L[o],F=U[u]-U[o],G=V[u]-V[o];E[i]=Math.sqrt(A*A+B*B+C*C+D*D+F*F+G*G)}}
+  return{w,h,L,U,V,E,B:{},had:new Map(),far:new Map()}}
+// The smallest colour range that takes each point in, going out from (x,y) from neighbour to neighbour. Colour that changes slowly counts less, so a soft background is followed to its end;
+// an edge counts more, so it stops there; and how rough the pressed place is by itself does not count. 1..most, 255: out of reach
+function reach(s,x,y,most=100){
+  const{w,h,L,U,V,E}=s,n=w*h,R=Math.max(3,Math.round(Math.max(w,h)/100)),mid=(a,q)=>a.sort((p,q)=>p-q)[a.length*q|0]*1.5;let l=0,u=0,v=0,c=0;
+  const near=(r,f)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(x+i>=0&&x+i<w&&y+j>=0&&y+j<h&&i*i+j*j<=r*r+1)f((y+j)*w+x+i)};
+  near(1,i=>{l+=L[i];u+=U[i];v+=V[i];c++});l/=c;u/=c;v/=c;const off=i=>{const a=L[i]-l,b=U[i]-u,c=V[i]-v;return Math.sqrt(a*a+b*b+c*c)};
+  const A=[],B=[];near(R,i=>{A.push(off(i));B.push(E[i])});const own=Math.min(30,mid(A,.45)),rough=Math.min(60,mid(B,.5));
+  const cost=new Uint8Array(n).fill(255),next=new Int32Array(n),head=new Int32Array(most+1).fill(-1),S=y*w+x;
+  const go=(i,k)=>{if(cost[i]!==255)return;const g=Math.max(0,E[i]-rough),z=Math.max(0,off(i)-own)*(.4+.6*Math.min(1,Math.max(0,(g-2)/10)))+4*g;if(z>most){cost[i]=254;return}if(z>k)k=Math.ceil(z);cost[i]=k;next[i]=head[k];head[k]=i};
+  cost[S]=1;next[S]=-1;head[1]=S;
+  for(let k=1;k<=most;k++)for(let i;(i=head[k])>=0;){head[k]=next[i];const X=i%w;if(X)go(i-1,k);if(X<w-1)go(i+1,k);if(i>=w)go(i-w,k);if(i<n-w)go(i+w,k)}
+  return cost}
+// The colour stops a little short of an edge, and in a packed photo not everywhere by as much. From there on, neighbour by neighbour, every point is taken in (m: 1) that looks more like what is picked around it than like the rest there, or hardly different from what is picked
+function settle(s,m){
+  const{w,h,L,U,V}=s,n=w*h,W=w+1>>1,N=W*(h+1>>1),C=[0,L,U,V],
+    near=(a,f)=>{const o=new Float32Array(N);for(let y=0,i=0;y<h;y++)for(let x=0,p=(y>>1)*W;x<w;x++,i++)if(!f||f[i])o[p+(x>>1)]+=a?a[i]:1;return gauss(o,W,h+1>>1,2)},
+    all=s.all||(s.all=C.map(a=>near(a))),own=C.map(a=>near(a,m)),q=new Int32Array(n);let e=0;
+  const go=i=>{if(m[i])return;const c=(i/w>>1)*W+(i%w>>1),t=all[0][c]*.02,a=own[0][c],b=all[0][c]-a;if(a<t)return;
+    if(b>t){let p=0,o=0;for(let k=1;k<4;k++){const u=own[k][c],x=C[k][i]-u/a,y=C[k][i]-(all[k][c]-u)/b;p+=x*x;o+=y*y}if(p>=64&&p>=o)return}m[i]=1;q[e++]=i};
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(m[i]&&(x&&!m[i-1]||x<w-1&&!m[i+1]||y&&!m[i-w]||y<h-1&&!m[i+w]))q[e++]=i;
+  for(let b=0;b<e;b++){const i=q[b],x=i%w;if(x)go(i-1);if(x<w-1)go(i+1);if(i>=w)go(i-w);if(i<n-w)go(i+w)}}
+// What is kept after the steps t (all: 1 where kept), in their order; done: what follow() gave for the last one, if it is at hand. Each step is [x, y, colour range, kind, line], places in parts of the photo: kind 0 takes away the pressed place and what is like it, 1 keeps it, 2 turns everything round;
+// line: where the finger went from there, [x, y, x, y ...], -1, -1 where it left the photo for a while. A first step that takes away starts from the whole photo, one that keeps from nothing. Steps of one kind in a row (u, begun on m) are looked at together. at: every place that was pressed, own: the one that picked a point, counted from 1 (0: none), and c: with what range
+function chosen(s,t,done){
+  const B=s.had,key=JSON.stringify(t),old=B.get(key);if(old)return keepFew(B,key,old,8);if(!t.length)return{all:null,own:null,c:null,at:[],k:-1};
+  const{w,h}=s,n=w*h,q=t[t.length-1],P=chosen(s,t.slice(0,-1)),k=q[3];let S;
+  if(k===2){S={...P,all:P.all.slice(),u:null,k};flip(S.all)}
+  else{const g=done||follow(s,P,q),l=done?[]:q[4]||[],{u,own}=g,m=P.k===k?P.m:P.all;for(let i=0;i<l.length;i+=2)g.to(l[i],l[i+1]);
+    // Both kinds end without gaps too small to mean anything, and neither runs on into what the other one was given
+    const a=u.slice();settle(s,a);settle(s,a);if(m||g.at.length>1){const L=new Uint16Array(n);for(let i=0;i<n;i++)L[i]=u[i]?own[i]:m&&m[i]===k?65535:0;join(L,a,w,h,k?3:2)}for(let i=0;i<n;i++)a[i]=m&&m[i]===k||a[i]&&(u[i]||!own[i])?0:1;
+    groups(a,w,h,(b,l)=>b>n/(k?1500:4000)&&b>l*2);if(k)flip(a);S={m,u,own,c:g.c,at:g.at,all:a,k}}
+  return keepFew(B,key,S,8)}
+// Where two picked places touch, a thin line often belongs to neither. Takes every such gap in a (1: picked) that is at most 2*d points wide in; L: which place each point was picked from, 0: from none
+function join(L,a,w,h,d){
+  const n=w*h,far=new Uint8Array(n),from=new Int32Array(n),q=new Int32Array(n),e=[];let z=0;
+  const rim=()=>{z=0;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(L[i]&&(x&&!L[i-1]||x<w-1&&!L[i+1]||y&&!L[i-w]||y<h-1&&!L[i+w])){q[z++]=i;from[i]=i}},near=(i,c)=>c===0?i%w?i-1:-1:c===1?i%w<w-1?i+1:-1:c===2?i-w:i<n-w?i+w:-1,
+    // The two come from opposite sides, and not from next to each other on the same side
+    across=(i,j)=>{const x=from[i]%w-from[j]%w,y=(from[i]/w|0)-(from[j]/w|0);return 2*(x*x+y*y)>=(far[i]+far[j]+1)**2},hit=i=>{if(!a[i]){a[i]=1;e.push(i)}};
+  rim();for(let b=0;b<z;b++){const i=q[b];for(let c=0;c<4;c++){const j=near(i,c);if(j>=0&&a[j]&&!L[j]){L[j]=L[i];q[z++]=j}}}
+  rim();for(let b=0;b<z;b++){const i=q[b];for(let c=0;c<4;c++){const j=near(i,c);if(j<0)continue;if(L[j]){if(L[j]!==L[i]&&(far[i]||far[j])&&across(i,j)){hit(i);hit(j)}}else if(far[i]<d){L[j]=L[i];far[j]=far[i]+1;from[j]=from[i];q[z++]=j}}}
+  for(let b=0;b<e.length;b++){const i=e[b];for(let c=0;c<4;c++){const j=near(i,c);if(j>=0&&far[j]&&far[j]<far[i]&&L[j]===L[i])hit(j)}}}
+function keepFew(B,key,v,most){B.delete(key);B.set(key,v);if(B.size>most)B.delete(B.keys().next().value);return v}
+// The step q after the state P, while the finger is on it. The first place is pressed. From then on nothing happens as long as the finger stays on or near what is picked (T: 1), so brushing over an edge does no harm;
+// once it is well away from that, every place on its way there is pressed that is not picked by then. Where it never gets away: a small spot left over goes as a whole, and a narrow strip when the finger runs along it
+function follow(s,P,q){
+  const{w,h}=s,n=w*h,[,,r,k]=q,u=P.k===k?P.u.slice():new Uint8Array(n),T=new Uint8Array(n),own=P.own?P.own.slice():new Uint16Array(n),c=P.c?P.c.slice():new Uint8Array(n),at=[...P.at],M=Math.max(w,h),near=M*.008,deep=Math.round(M*.03);if(P.all)for(let i=0;i<n;i++)T[i]=P.all[i]===k?1:0;
+  let way=[],strip=0,spot=true;
+  const px=(v,z)=>Math.min(z-1,Math.max(0,v*z|0)),got=(i,id,v)=>{if(!T[i]||!own[i]){own[i]=id;c[i]=v}else if(v<c[i])c[i]=v;T[i]=u[i]=1},
+    // What a step of the other kind picked is taken back where its place is much like this one. Otherwise only what is nearer to this one: the part where the colour had run over a weak edge, and not all that it had come from
+    take=(x,y,a)=>{const C=a||reach(s,x,y,r),e=!a&&k?rein(C):r,R=[e,...at.map(p=>C[p]>10&&C[p]<=e?C[p]-1:e)],id=at.push(y*w+x);for(let i=0;i<n;i++){const v=C[i];if(v<=e&&(T[i]||v<=R[own[i]]||v<=c[i]))got(i,id,v)}g.no++},
+    // Something to keep seldom reaches the sides of the photo all around: where a wider range lets the colour run out into the background, the one before that will do
+    rein=C=>{const H=new Uint32Array(256);for(let x=0;x<w;x++){H[C[x]]++;H[C[n-w+x]]++}for(let y=0;y<n;y+=w){H[C[y]]++;H[C[y+w-1]]++}for(let v=0,a=0;v<=r;v++)if((a+=H[v])>(w+h)/2)return v>5?v-1:r;return r},
+    // The way to the nearest picked point, none within d: null
+    side=(x,y,d)=>{let e=d*d+1,v=null;d|=0;for(let b=Math.max(0,y-d);b<=y+d&&b<h;b++)for(let a=Math.max(0,x-d);a<=x+d&&a<w;a++){const g=(a-x)**2+(b-y)**2;if(g<e&&T[b*w+a]){e=g;v=[a-x,b-y,Math.sqrt(g)]}}return v},
+    // All that is left around a place, if it is not much
+    rest=i=>{const Q=[i],was=new Uint8Array(n),go=j=>{if(!T[j]&&!was[j]){was[j]=1;Q.push(j)}};was[i]=1;for(let b=0;b<Q.length;b++){if(Q.length>n/300)return null;const j=Q[b],x=j%w;if(x)go(j-1);if(x<w-1)go(j+1);if(j>=w)go(j-w);if(j<n-w)go(j+w)}return Q},
+    pass=(x,y)=>{const i=y*w+x,v=T[i]?0:side(x,y,deep);if(v===0){way=[];strip=0;spot=true;return}way.push([x,y]);
+      if(!v){for(const[a,b]of way)if(!T[b*w+a]&&!side(a,b,near))take(a,b);way=[];strip=0;spot=true;return}if(v[2]<near)return;
+      if(spot){const Q=rest(i);if(Q){const id=at.push(i);for(const j of Q)got(j,id,r);g.no++;return}spot=false}
+      for(let j=1;j<2*deep-v[2];j++){const a=Math.round(x-v[0]/v[2]*j),b=Math.round(y-v[1]/v[2]*j);if(a<0||b<0||a>=w||b>=h||T[b*w+a]){if(++strip>M*.06){take(x,y);way=[];strip=0;spot=true}break}}};
+  let X=px(q[0],w),Y=px(q[1],h);const name=X+' '+Y,g={T,u,own,c,at,k,no:0,to(a,b){if(a<0){X=-1;way=[];strip=0;spot=true;return}const x=px(a,w),y=px(b,h);if(X<0){X=x;Y=y}const l=Math.max(Math.abs(x-X),Math.abs(y-Y));for(let i=1;i<=l;i++)pass(Math.round(X+(x-X)*i/l),Math.round(Y+(y-Y)*i/l));X=x;Y=y}};
+  take(X,Y,keepFew(s.far,name,s.far.get(name)||reach(s,X,Y),4));return g}
+// The outline of what is kept (m) as a path, and how much of the photo it holds
+function gather(s,m){
+  const{w,h}=s,n=w*h;let x0=w,x1=-1,y0=h,y1=-1,sum=0;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(m[i]){sum++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}if(!sum)return null;
+  // Smoothed, and wide enough for the design's lines, which lie along the edge on its dark side: where the kept side is the lighter one, the lines are just outside it
+  const far=Math.max(.5,Math.max(x1-x0,y1-y0)*.005),sg=Math.round(2.4+far*.7)/2,z=far/sg,wider=.717*z+.416*z*z,M=Float32Array.from(m),f=gauss(M,w,h,sg);
+  for(let i=0;i<n;i++)M[i]*=s.L[i];const kept=gauss(M,w,h,sg),both=s.B[sg]||(s.B[sg]=gauss(s.L,w,h,sg));
+  for(let i=0;i<n;i++){const v=f[i];f[i]=v<.001?0:v>.999?9:2*v*Math.exp(wider*step(-8,8,kept[i]/v-(both[i]-kept[i])/(1-v)))}
+  const g=framed(rings(f,w,h,.05,5,.3,16),w,h);return g&&{...g,part:sum/n}}
+// Rings as one path in a box of 100 x 100 laid over x, y, w, h (parts of the photo), the smallest that holds them: rounded, or with straight sides and corners
+function framed(all,w,h,straight){
+  if(!all.length)return null;const P=all.flat(),span=(i,S)=>{let a=S,b=0;for(const p of P){if(p[i]<a)a=p[i];if(p[i]>b)b=p[i]}a=Math.max(0,a/S);b=Math.min(1,b/S);const l=Math.max(.05,b-a);return[Math.min(1-l,Math.max(0,(a+b-l)/2)),l]},[x,A]=span(0,w),[y,B]=span(1,h),t=(a,b)=>+(((a[0]+b[0])/2/w-x)/A*100).toFixed(2)+' '+ +(((a[1]+b[1])/2/h-y)/B*100).toFixed(2);
+  return{x,y,w:A,h:B,d:all.map(p=>straight?'M'+p.map(a=>t(a,a)).join('L')+'Z':curve(p,t)).join('')}}
+// Closed outlines around everything above 1 in f, what is kept always on the right hand. out: how far past the side of the picture they run where they meet it, in parts of its size. soft: how often their steps are evened out. off: how far they may be from a point that is left out. least: twice the smallest area
+function rings(f,w,h,out,soft,off,least){
+  // They go from cell to cell of the net of points, with a row of nothing around it: 'to' leads from the side a line comes in by to the side it leaves by
+  const W=w+2,N=W*(h+2),to=new Int32Array(2*N).fill(-1),F=new Float32Array(N);for(let y=0;y<h;y++)F.set(f.subarray(y*w,y*w+w),y*W+W+1);
+  for(let y=0;y<=h;y++)for(let x=0,q=y*W;x<=w;x++,q++){const k=(F[q]>1?8:0)|(F[q+1]>1?4:0)|(F[q+W+1]>1?2:0)|(F[q+W]>1?1:0);if(!k||k===15)continue;
+    const T=q,B=q+W,L=N+q,R=L+1;if(k===8||k===10)to[T]=L;if(k===4||k===5)to[R]=T;if(k===2||k===10)to[B]=R;if(k===1||k===5)to[L]=B;
+    if(k===12)to[R]=L;if(k===6)to[B]=T;if(k===3)to[L]=R;if(k===9)to[T]=B;if(k===7)to[L]=T;if(k===11)to[T]=R;if(k===13)to[R]=B;if(k===14)to[B]=L}
+  const away=(v,S)=>v<=0?-S*out:v>=S?S*(1+out):v,at=e=>{const v=e>=N,q=v?e-N:e,y=q/W|0,x=q-y*W,a=F[q],r=(1-a)/(F[q+(v?W:1)]-a);return[away(x-.5+(v?0:r),w),away(y-.5+(v?r:0),h)]},all=[];
+  for(let e=0;e<to.length;e++){if(to[e]<0)continue;let p=[],a=0;for(let c=e;to[c]>=0;){p.push(at(c));const d=to[c];to[c]=-1;c=d}
+    for(let j=0;j<soft;j++)p=p.map((q,i)=>{const l=p[(i||p.length)-1],r=p[i+1]||p[0];return[(l[0]+2*q[0]+r[0])/4,(l[1]+2*q[1]+r[1])/4]});
+    for(let i=0;i<p.length;i++){const u=p[i],v=p[i+1]||p[0];a+=u[0]*v[1]-u[1]*v[0]}if(Math.abs(a)>least)all.push(plain(p,off))}
+  return all}
+// A closed line without corners through the middles between the points; t(a,b) writes down the middle of two of them
+function curve(q,t){return'M'+t(q[q.length-1],q[0])+q.map((p,i)=>'Q'+t(p,p)+' '+t(p,q[(i+1)%q.length])).join('')+'Z'}
+// A closed line with the points left out that are within e of the line without them
+function plain(p,e){
+  const n=p.length;let far=0,b=-1;for(let i=1;i<n;i++){const d=Math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1]);if(d>b){b=d;far=i}}
+  const keep=new Uint8Array(n+1),S=[[0,far],[far,n]];keep[0]=keep[far]=1;
+  while(S.length){const[a,z]=S.pop(),A=p[a],Z=p[z%n],x=Z[0]-A[0],y=Z[1]-A[1],l=Math.hypot(x,y);let m=e,k=-1;
+    for(let i=a+1;i<z;i++){const u=p[i][0]-A[0],v=p[i][1]-A[1],d=l?Math.abs(u*y-v*x)/l:Math.hypot(u,v);if(d>m){m=d;k=i}}if(k>=0){keep[k]=1;S.push([a,k],[k,z])}}
+  return p.filter((_,i)=>keep[i])}
 /*END*/
 </script>
 <script>
 {
 const $=id=>document.getElementById(id), KEY='tattoo-stencil-v1';
 const TABS=[['design','도안'],['draw','손질'],['body','미리보기'],['save','저장'],['jobs','작업함']];
-const MODES=[['line','라인'],['black','블랙워크'],['dot','도트'],['hatch','빗금'],['shade','음영']];
+const MODES=[['line','라인'],['black','블랙워크'],['dot','도트'],['hatch','빗금'],['shade','음영'],['grey','흑백 사진'],['color','컬러'],['photo','사진 그대로']];
 const COLORS=[['#111111','검정'],['#4327a8','보라'],['#b3191f','빨강']];
-const TOOLS=[['pen','펜'],['erase','지우개'],['text','글자 옮기기']];
+// Ink colours to choose from, six in a row, and those of them that are at hand while drawing
+const INKS=[['#111111','검정'],['#4d4d4d','진회색'],['#8a8a8a','회색'],['#c2c2c2','연회색'],['#5a3825','밤색'],['#a8734a','갈색'],['#7d1526','와인색'],['#b3191f','진빨강'],['#d92b2b','빨강'],['#f07ba0','분홍'],['#f8b9c8','연분홍'],['#f5a37f','살구색'],['#ee6c1f','주황'],['#f59e1b','귤색'],['#f7d038','노랑'],['#a3c53a','연두'],['#3c8f3f','초록'],['#1f5a35','진초록'],['#1f9d96','청록'],['#69c3ea','하늘색'],['#2b78d0','파랑'],['#1c2f6f','남색'],['#4327a8','보라'],['#a98bdb','연보라']],QUICK=['#d92b2b','#f7d038','#3c8f3f','#2b78d0','#4327a8'];
+const TOOLS=[['pen','펜'],['fill','색 채우기'],['erase','지우개'],['text','글자 옮기기']];
 const FONTS=[['Black Han Sans','굵은 고딕'],['Song Myung','명조'],['Nanum Pen Script','손글씨'],['East Sea Dokdo','붓글씨'],['Great Vibes','영문 필기체'],['UnifrakturCook','영문 옛글씨'],['Cinzel','영문 로마체']];
-const SL=[['detail','세부 묘사',0,100],['simple','단순하게',0,100],['thick','선 굵기',0,100],['tone','명암 양',0,100]];
-const SL2=[['even','밝기 고르게',0,100],['join','끊긴 선 잇기',0,100],['clean','잔점 정리',0,100]];
-const DEF={mode:'line',color:'#111111',detail:60,simple:25,thick:35,tone:50,even:50,join:50,clean:40,cm:12,bg:false,inv:false,mirror:false,brush:10,minLine:.3,minGap:.5};
-let st={...DEF};
+// Shapes to cut out: name, width to height, outline in a box of 100 x 100
+const SHAPES=[['circle','원',1,'M50 0A50 50 0 0 1 50 100A50 50 0 0 1 50 0Z'],['heart','하트',1.1,'M50 100C20 76 0 54 0 29C0 12 12 0 27 0C37 0 46 6 50 17C54 6 63 0 73 0C88 0 100 12 100 29C100 54 80 76 50 100Z'],['star','별',1.05,'M50 0L65.5 32.9L100 38.2L75 63.8L80.9 100L50 82.9L19.1 100L25 63.8L0 38.2L34.5 32.9Z'],['diamond','마름모',.72,'M50 0L100 50L50 100L0 50Z'],['hex','육각형',.87,'M50 0L100 25V75L50 100L0 75V25Z'],['drop','물방울',.72,'M50 0C60 24 100 42 100 67C100 86 78 100 50 100C22 100 0 86 0 67C0 42 40 24 50 0Z']];
+// Sliders of 다듬기, and which styles each belongs to
+const LINED='line black dot hatch shade color',TONED='black dot hatch shade',PHOTO='grey photo';
+const SL=[['ncol','색 수',2,8,1,'color'],['light','밝기',0,100,1,PHOTO],['contrast','대비',0,100,1,PHOTO],['detail','세부 묘사',0,100,1,LINED],['simple','단순하게',0,100,1,LINED],['thick','선 굵기',0,100,1,LINED],['tone','명암 양',0,100,1,TONED],['vivid','색 진하기',0,100,1,'color photo'],['soft','가장자리 흐림',0,100,1,PHOTO]];
+const SL2=[['even','밝기 고르게',0,100,1,LINED],['join','끊긴 선 잇기',0,100,1,LINED],['clean','잔점 정리',0,100,1,LINED]];
+const DEF={mode:'line',color:'#111111',detail:60,simple:25,thick:35,tone:50,even:50,join:50,clean:40,ncol:6,vivid:50,light:50,contrast:50,soft:0,edge:'#111111',pen:'',cm:12,bg:false,inv:false,mirror:false,brush:10,minLine:.3,minGap:.5};
+let st={...DEF};const has=(l,m=st.mode)=>l.split(' ').includes(m);
 const known=o=>{const r={};for(const k in DEF)if(o&&typeof o[k]===typeof DEF[k])r[k]=o[k];return r};
 try{Object.assign(st,known(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch{}
 let full=null,crop={x:0,y:0,w:1,h:1},src=null,W=0,H=0,ink=null,ops=[],undone=[],texts=[],sel=-1;
 // Where the design sits on the body: place, size, turn, strength, tilt (degrees) and bend (-100..100)
 const POSE={x:.5,y:.5,s:45,r:0,o:85,tx:0,ty:0,bx:0,by:0};
 let box=null,body=null,grip='move',pose={...POSE},tab='design',tool='pen',sample=true,showOrig=false,cropping=null,flip=false,checking=false,marks=null,note='',curId=null;
+// bare: only the lines are saved. pal: the colours of a coloured design as they came with it, swap: which of them were changed or left out (see inks), dam: what holds poured colour in
+let bare=false,pal=null,swap=[],dam=null;const bareNow=()=>bare&&tab==='save',mode=()=>bareNow()?'line':st.mode;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
-const design=mk(1,1), layer=mk(1,1), view=$('view');
+// design: the ink as made from the photo, flats: the colours under it. layer and under: the same two with everything drawn since
+const design=mk(1,1), flats=mk(1,1), layer=mk(1,1), under=mk(1,1), view=$('view');
 const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
 const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input class="num" id="o-${k}" type="text" inputmode="${a<0?'text':'decimal'}" autocomplete="off" aria-label="${n} 숫자로 입력"></label>`;
 // Line icons drawn with the text colour, so they follow pressed and normal states
@@ -507,11 +800,14 @@ const IC={ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<pa
   jobs:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
   photo:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   crop:'<path d="M6.1 1L6 16a2 2 0 0 0 2 2h15M1 6.1L16 6a2 2 0 0 1 2 2v15"/>',
+  box:'<rect x="3" y="5" width="18" height="14" rx="1"/>',shape:'<path d="M12 20.5C5 15 2.5 11.8 2.5 8.2A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.5 1.6c0 3.6-2.5 6.8-9.5 12.3z"/>',free:'<path d="M6.3 16.2C3.7 14.9 2 12.8 2 10.3 2 6.3 6.5 3 12 3s10 3.3 10 7.3-4.5 7.3-10 7.3c-1.2 0-2.3-.1-3.3-.4"/><circle cx="7" cy="17.5" r="2"/><path d="M7.5 19.5c.2 1-.3 2-1.7 2.5"/>',
+  wand:'<path d="M3 21L13.5 10.5M17 2l1.3 3.7L22 7l-3.7 1.3L17 12l-1.3-3.7L12 7l3.7-1.3zM6 3.5v4M4 5.5h4M19.5 15v4M17.5 17h4"/>',
+  turn:'<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" fill="currentColor" fill-rule="evenodd"/>',
   orig:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   mirror:'<path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z"/>',
   bg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M2 2l20 20"/>',
   inv:'<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/>',
-  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',fill:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/><path d="M8.2 14.5a4 4 0 0 0 3.3 3.4"/>',
   erase:'<path d="M20 20H7l-4-4a1.4 1.4 0 0 1 0-2L13 4a1.4 1.4 0 0 1 2 0l5 5a1.4 1.4 0 0 1 0 2l-9 9M9 9l6 6"/>',
   text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
   undo:'<path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/>',
@@ -519,14 +815,16 @@ const IC={ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<pa
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
 for(const[k]of TABS)$('p-'+k).setAttribute('role','tabpanel');
-for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo'],['arend','close'],['armeasure','ruler'],['arfill','crop'],['arsave','save'],['arturn','camflip'],['arplace','move'],['arshot','body'],['arplain','camflip'],['arskip','redo'],['arcancel','close']])$(id).insertAdjacentHTML('afterbegin',ic(k));
-for(const b of document.querySelectorAll('#grip [data-grip]'))b.insertAdjacentHTML('afterbegin',ic(b.dataset.grip));
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo'],['arend','close'],['armeasure','ruler'],['arfill','crop'],['arsave','save'],['arturn','camflip'],['arplace','move'],['arshot','body'],['arplain','camflip'],['arskip','redo'],['arcancel','close'],['wandback','undo'],['cropinv','turn']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const b of document.querySelectorAll('#grip [data-grip]'))b.insertAdjacentHTML('afterbegin',ic(b.dataset.grip));for(const b of $('cropways').children)b.insertAdjacentHTML('afterbegin',ic(b.dataset.way));
+$('shapes').innerHTML=SHAPES.map(([k,n,r,d])=>{const a=Math.min(1,r),b=Math.min(1,1/r);return`<button data-shape="${k}"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke" transform="translate(${50-50*a} ${50-50*b}) scale(${a} ${b})"/></svg>${n}</button>`}).join('');
 for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
 $('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
-$('colors').innerHTML=COLORS.map(([v,n])=>`<button data-color="${v}"><span class="dot" style="background:${v}"></span>${n}</button>`).join('');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
+$('colors').innerHTML=[...COLORS,['more','다른 색']].map(([v,n])=>`<button data-color="${v}"><i class="dot${v==='more'?' wheel':''}" style="--c:${v}"></i>${n}</button>`).join('');
+for(const id of['pencolors','textcolors'])$(id).innerHTML='<button data-ink=""><i class="dot"></i>도안 색</button>'+QUICK.map(v=>`<button data-ink="${v}" aria-label="${INKS.find(q=>q[0]===v)[1]}"><i class="dot" style="--c:${v}"></i></button>`).join('')+'<button data-ink="more" aria-label="다른 색"><i class="dot wheel"></i></button>';$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
 $('fonts').innerHTML=FONTS.map(([f,n],i)=>`<button data-font="${i}" style="font-family:'${f}','Song Myung',serif;font-weight:400;font-size:19px">${n}</button>`).join('');
 $('sliders').innerHTML=SL.map(slider).join('');$('sliders2').innerHTML=SL2.map(slider).join('');
-$('brushbox').innerHTML=slider(['brush','굵기',1,60]);
+$('brushbox').innerHTML=slider(['brush','굵기',1,60]);$('wandsl').innerHTML=slider(['range','색 범위',1,100]);
 $('size').innerHTML=slider(['cm','여백 포함 가로',2,60,.1]);
 $('arsl').innerHTML=slider(['arcm','도안 가로',1,40,.1]);$('textsl').innerHTML=slider(['tsize','크기',2,40])+slider(['trot','각도',-180,180]);
 $('bodysl').innerHTML=`<div data-grip="move">${slider(['bsize','도안 크기',3,150])+slider(['bcm','도안 가로',1,60,.1])+slider(['brot','각도',-180,180])+slider(['bop','진하기',20,100])}</div><div data-grip="tilt">${slider(['btx','좌우 기울기',-75,75])+slider(['bty','상하 기울기',-75,75])}</div><div data-grip="bend">${slider(['bbx','좌우 휘기',-100,100])+slider(['bby','상하 휘기',-100,100])}</div>`;
@@ -540,24 +838,45 @@ try{
 }catch{worker=null}
 const send=(m,t)=>{if(worker)worker.postMessage(m,t);else(local=local||serve(made))(m)};
 function alone(){if(worker)worker.terminate();worker=null;sent=null;for(const q of checks.values())q[1](new Error('worker'));checks.clear();if(running)redo()}
-const inspect=(...a)=>new Promise((ok,no)=>{checks.set(++checkId,[ok,no]);send({check:checkId,a},[a[0].buffer])});
+const ask=(k,a,give)=>new Promise((ok,no)=>{checks.set(++checkId,[ok,no]);send({[k]:checkId,a},give)}),inspect=(...a)=>ask('check',a,[a[0].buffer]);
 
-const rgb=()=>[1,3,5].map(i=>parseInt(st.color.slice(i,i+2),16));
-const dye=c=>{const x=c.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle=st.color;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over'}; // new colour, same strength
+const rgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+// The ink the design is drawn with, and that of a stroke or letter: its own colour, unless only the lines are wanted
+const lineInk=()=>mode()==='color'?st.edge||'#111111':st.color,inkOf=s=>!bareNow()&&s.c||lineInk();
+const dye=(c,v)=>{const x=c.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle=v;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over'}; // new colour, same strength
 const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
 
 /* strokes are kept in picture coordinates, letters in the coordinates you see */
-function stroke(x,s,from=0){x.save();x.globalCompositeOperation=s.t==='pen'?'source-over':'destination-out';x.strokeStyle=st.color;x.lineCap=x.lineJoin='round';x.lineWidth=s.r*2;x.beginPath();
+function stroke(x,s,from=0){x.save();x.globalCompositeOperation=s.t==='pen'?'source-over':'destination-out';x.strokeStyle=inkOf(s);x.lineCap=x.lineJoin='round';x.lineWidth=s.r*2;x.beginPath();
   const p=s.p.slice(Math.max(0,from-1));p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(p.length<2)x.lineTo(p[0][0]+.1,p[0][1]);x.stroke();x.restore()}
-function rebuild(){layerNo++;const x=sized(layer,W,H);if(ink&&design.width===W&&design.height===H)x.drawImage(design,0,0);for(const s of ops)stroke(x,s)}
+// One step of the work on both layers (x: ink, y: the colours under it). Poured colour lies under the lines; in a black area (on) it takes the place of the black, and c null takes colour away. The photo style has no use for it
+const pours=()=>!bareNow()&&st.mode!=='photo';
+function put(x,y,s){
+  if(s.t!=='fill'){stroke(x,s);if(y&&s.t==='erase')stroke(y,s);return}
+  const q=s.on?x:y;if(!q||!pours())return;const p=outline(crop,0,0,W,H);q.save();if(p)q.clip(p);q.globalCompositeOperation=s.c===null?'destination-out':'source-over';q.fillStyle=inkOf(s);q.beginPath();for(const r of s.q){r.forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));q.closePath()}q.fill('evenodd');q.restore()}
+/* A crop may have an outline: c.d is its path in a box of 100 x 100 laid over the crop, c.k says where it came from ('free': drawn by hand, 'out': what is left around the shape in c.of),
+   c.rim asks for a line around it, c.n is how many strokes were there when it was cut. Those are cut along with the photo; later ones may go past the edge */
+const outline=(c,x,y,w,h)=>{if(!c.d)return null;const p=new Path2D();p.addPath(new Path2D(c.d),new DOMMatrix([w/100,0,0,h/100,x,y]));return p};
+function inside(w,h){const p=outline(crop,0,0,w,h);if(!p)return null;const c=mk(w,h);c.getContext('2d',{willReadFrequently:true}).fill(p);const d=pixels(c),m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=d[i*4+3];return m}
+// As thick as the design's own lines, and wholly inside the shape so that none of it is lost at the edge
+// A line nobody asked for ('auto') is left out where the shape shows by itself: around a photo, and in a coloured design without lines
+const rimOn=(c,m=mode())=>c.rim==='auto'?!has(PHOTO,m)&&(m!=='color'||!!st.edge):!!c.rim;
+function rim(x,w,h,u,m=mode()){const p=rimOn(crop,m)&&outline(crop,0,0,w,h);if(!p)return;x.save();x.clip(p);x.strokeStyle=m==='color'?st.edge||'#111111':st.color;x.lineJoin='round';x.lineWidth=2*u*(3.4+st.thick*.06+st.thick**2*.00037);x.stroke(p);x.restore()}
+let hued=false; // whether there is anything on the layer of colours
+function rebuild(){layerNo++;const here=ink&&design.width===W&&design.height===H,base=here&&ink.base;hued=!!base||pours()&&ops.some(s=>s.t==='fill'&&!s.on);
+  const x=sized(layer,W,H),y=sized(under,hued?W:1,hued?H:1),both=hued?[x,y]:[x],p=outline(crop,0,0,W,H),n=p?Math.min(crop.n||0,ops.length):0;if(here&&(ink.mode!=='color'||st.edge))x.drawImage(design,0,0);if(base)y.drawImage(flats,0,0);
+  for(const s of ops.slice(0,n))put(x,hued&&y,s);if(n)for(const q of both){q.globalCompositeOperation='destination-in';q.fill(p);q.globalCompositeOperation='source-over'}rim(x,W,H,Math.max(W,H)/1000);for(const s of ops.slice(n))put(x,hued&&y,s)}
 const fontOf=(t,z)=>`${z}px "${FONTS[t.f][0]}","Song Myung","Malgun Gothic",serif`;
 const lines=t=>t.t.split('\n'), zOf=t=>t.z/100*Math.max(W,H);
 function textBox(x,t){const z=zOf(t);x.save();x.font=fontOf(t,z);const w=Math.max(z*.5,...lines(t).map(l=>x.measureText(l).width));x.restore();return[w,lines(t).length*z*1.15]}
-function drawText(x,t){const z=zOf(t);x.save();x.translate(t.x,t.y);x.rotate(t.r*Math.PI/180);x.font=fontOf(t,z);x.fillStyle=st.color;x.textAlign='center';x.textBaseline='middle';
+function drawText(x,t){const z=zOf(t);x.save();x.translate(t.x,t.y);x.rotate(t.r*Math.PI/180);x.font=fontOf(t,z);x.fillStyle=inkOf(t);x.textAlign='center';x.textBaseline='middle';
   lines(t).forEach((l,i,a)=>x.fillText(l,0,(i-(a.length-1)/2)*z*1.15));x.restore()}
 function loadFont(t){if(document.fonts)document.fonts.load(fontOf(t,40),t.t||'가').then(()=>{fontNo++;paint()},()=>{})}
-function compose(x){x.save();if(st.mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(layer,0,0);x.restore();for(const t of texts)drawText(x,t)}
-function finished(){const c=mk(W,H);compose(c.getContext('2d'));return c}
+// part: 0 only the colours, 1 only the ink over them
+function compose(x,part){x.save();if(st.mirror){x.translate(W,0);x.scale(-1,1)}if(hued&&part!==1)x.drawImage(under,0,0);if(part!==0)x.drawImage(layer,0,0);x.restore();if(part!==0)for(const t of texts)drawText(x,t)}
+function finished(part){const c=mk(W,H);compose(c.getContext('2d'),part);return c}
+// Whether it has colours besides the one ink
+const mixed=()=>hued||!bareNow()&&(ops.some(s=>s.c)||texts.some(t=>t.c));
 // Tilt and bend: the design is laid on a small net, the net is curled and turned in space, then each cell is drawn where it lands
 let shape={},stir=0;const settle=()=>{clearTimeout(stir);stir=setTimeout(()=>{stir=0;paint()},180)}; // while it is being moved a coarser net will do
 function shaped(art){
@@ -603,9 +922,9 @@ function sizeMarks(x,w,h,px,art,names=true){
 const boxes=new WeakMap();
 function inkBox(art,max=1200){
   if(boxes.has(art))return boxes.get(art);
-  if(art===artCache&&ink&&ink.box!==undefined&&!ops.length&&!texts.length){const q=ink.box,o=q&&st.mirror?{...q,x:1-q.x-q.w}:q;boxes.set(art,o);return o} // came with the design
+  if(art===artCache&&ink&&ink.box!==undefined&&!ops.length&&!texts.length&&!crop.rim){const q=ink.box,o=q&&st.mirror?{...q,x:1-q.x-q.w}:q;boxes.set(art,o);return o} // came with the design
   const f=Math.min(1,max/Math.max(art.width,art.height)),c=mk(art.width*f,art.height*f),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(art,0,0,c.width,c.height);
-  const o=area(pixels(c),c.width,c.height,st.mode==='shade'?20:110);boxes.set(art,o);return o}
+  const o=mixed()?area(strong(pixels(c)),c.width,c.height,20):area(pixels(c),c.width,c.height,least(mode()));boxes.set(art,o);return o}
 const real=o=>{const[a,b]=fit();return o?[o.w*a,o.h*b]:[a,b]};
 function pill(x,t,X,Y,px,w,h){x.save();const F=()=>x.font=`600 ${14*px}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;F();px*=Math.min(1,(w-4*px)/(x.measureText(t).width+16*px));F();const a=x.measureText(t).width+16*px,b=24*px;X=clamp(X,a/2+2*px,Math.max(a/2,w-a/2-2*px));Y=clamp(Y,b/2+2*px,h-b/2-2*px);x.fillStyle='#161616';x.beginPath();x.roundRect?x.roundRect(X-a/2,Y-b/2,a,b,b/2):x.rect(X-a/2,Y-b/2,a,b);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y+px);x.restore()}
 /* The app's logo (the rose of its icon) and name, in the corner of body photos away from the design */
@@ -686,7 +1005,7 @@ function arGl(a){
   g.bindAttribLocation(p,0,'p');g.bindAttribLocation(p,1,'q');g.linkProgram(p);g.useProgram(p);a.c=g.getUniformLocation(p,'c');a.k=g.getUniformLocation(p,'k');
   g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.enableVertexAttribArray(0);g.enableVertexAttribArray(1);g.vertexAttribPointer(0,4,g.FLOAT,false,24,0);g.vertexAttribPointer(1,2,g.FLOAT,false,24,16);
   // Only the inked part of the design, on a square picture so it stays clean when shown small
-  const art=bodyArt(),o=a.box=inkBox(art)||{x:0,y:0,w:1,h:1},t=mk(1024,1024),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(art,o.x*art.width,o.y*art.height,o.w*art.width,o.h*art.height,4,4,1016,1016);if(a.app)a.app.art(t);
+  const art=bodyArt(),o=a.box=inkBox(art)||{x:0,y:0,w:1,h:1},t=mk(1024,1024),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(art,o.x*art.width,o.y*art.height,o.w*art.width,o.h*art.height,4,4,1016,1016);if(mixed()){const m=x.getImageData(0,0,1024,1024);clear(m.data);x.putImageData(m,0,0)}if(a.app)a.app.art(t);
   g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,t);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)}
 // Corners arrive already projected: top left, top right, bottom left, bottom right
 function arQuad(a,v,kind,c){const g=a.gl,e=4/1024,m=kind?0:e,n=1-m,d=[];[[m,m],[n,m],[m,n],[n,n]].forEach((q,i)=>d.push(...v[i],...q));g.uniform4fv(a.c,c);g.uniform1f(a.k,kind);g.bufferData(g.ARRAY_BUFFER,new Float32Array(d),g.DYNAMIC_DRAW);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
@@ -738,7 +1057,7 @@ function arUi(){
   show('arx',!set1&&!(M==='aim'&&ok));show('ardot',!set1);show('arfit',set1);$('arx').classList.toggle('on',ok);$('ardot').disabled=!ok;
   t('ardot',{aim:'여기에 놓기',m1:'시작점 정하기',m2:`${side} 끝점 정하기`,m3:`${other} 끝점 정하기`,set:''}[M]);
   const rest=M==='aim'||set1;show('armeasure',rest);show('arfill',set1&&a.area);show('arsave',set1&&a.area);show('arturn',set1);show('arplace',set1);show('arshot',rest&&a.app&&canShot);show('arplain',M==='aim');show('arskip',M==='m3');show('arcancel',!rest);
-  $('arsay').classList.toggle('warn',!set1&&!ok);show('ardist',!set1&&ok);$('arshot').disabled=M==='aim'&&!a.lay;
+  $('arsay').classList.toggle('warn',!set1&&!ok);show('ardist',!set1&&ok);$('arshot').disabled=M==='aim'&&!a.lay;$('arshot').classList.toggle('main',set1);
   if(set1){const[w]=arReal(a);t('arsay',a.said||'크기를 바꾸거나 촬영하세요.');show('arsize',a.area);if(a.area)t('arsize','잰 크기 '+areaText(a.area));const r=$('arcm');r.max=Math.round(60*a.box.w*10)/10;set('arcm',+w.toFixed(1),'cm')}
   else{t('arsay',far?'너무 멉니다. 더 가까이 대 주세요.':!ok?'자리를 찾는 중입니다. 폰을 좌우로 천천히 움직이세요.':a.said||{aim:'도안을 자리에 맞추고 놓으세요.',m1:'동그라미를 한쪽 끝에 맞추세요.',m2:'동그라미를 반대쪽 끝에 맞추세요.',m3:`동그라미를 ${other}의 끝에 맞추세요.`}[M]);if(ok)t('ardist',`폰에서 ${Math.round(a.now.z*100)}cm 떨어짐`)}
   a.th=$('artray').offsetHeight;
@@ -786,21 +1105,31 @@ const what=()=>cropping?'crop':tab==='body'?(cam?'live':'body'):tab==='design'&&
 let PW=0,PH=0;const room=()=>{const p=$('paper');PW=p.clientWidth;PH=p.clientHeight};
 // While the finger rests, the finished design and its edges are worked out, so that the next screens open without waiting for them
 let warm=0;const ready=()=>{clearTimeout(warm);warm=setTimeout(()=>{if(W&&ink&&!running&&tab!=='body')inkBox(bodyArt())},250)};
-function paint(){
-  if(!W)return;const k=what(),x=view.getContext('2d');let w=W,h=H;
+function paint(k=what()){
+  if(!W)return;const x=view.getContext('2d');let w=W,h=H;
   const empty=k==='body'&&!body;view.hidden=empty;$('hint').hidden=!empty;
   if(empty){$('hint').textContent='카메라를 켜거나 몸 사진을 넣으면 여기에서 도안을 얹어 볼 수 있습니다.';return}
   if(k==='live'){w=video.videoWidth||640;h=video.videoHeight||480}
   if(k==='crop'){w=full.width;h=full.height}if(k==='body'){w=body.width;h=body.height}
   if(view.width!==w||view.height!==h){view.width=w;view.height=h}else x.clearRect(0,0,w,h);
   // Canvas is a replaced element: size it to fit the paper in both directions
-  if(!PW)room();const f=Math.max(.01,Math.min((PW-28)/w,(PH-28)/h)),px=1/f;
+  // While cropping it stays clear of the sides of the screen: a finger that starts there means 'back' to the phone
+  if(!PW)room();const f=Math.max(.01,Math.min((PW-(k==='crop'?72:28))/w,(PH-28)/h)),px=1/f;
   view.style.width=w*f+'px';view.style.height=h*f+'px';
-  if(k==='orig')x.drawImage(src,0,0);
+  if(k==='orig'){const p=outline(crop,0,0,w,h);x.save();if(p)x.clip(p);x.drawImage(src,0,0);x.restore()}
   if(k==='body'){const a=bodyArt();x.drawImage(body,0,0);placed(x,w,h,a);if(ppc)sizeMarks(x,w,h,px*.8,a,w/px>260);appMark(x,w,h,px*.8)}
   if(k==='live'){frame(x,w,h);placed(x,w,h,bodyArt())}
-  if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h;x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.rect(0,0,w,h);x.rect(X,Y,A,B);x.fill('evenodd');
-    x.strokeStyle='#ff5b4a';x.lineWidth=2.5*px;x.strokeRect(X,Y,A,B);x.fillStyle='#ff5b4a';for(const a of[0,.5,1])for(const b of[0,.5,1])if(a!==.5||b!==.5){x.beginPath();x.arc(X+A*a,Y+B*b,(a===.5||b===.5?5:8)*px,0,7);x.fill()}}
+  if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h,p=outline(c,X,Y,A,B),free=c.k==='free',bars=(q,k=1)=>{x.lineCap=x.lineJoin='round';for(const[v,n]of[['#fff',5.5],['#ff5b4a',3]]){x.strokeStyle=v;x.lineWidth=n*k*px;x.stroke(q)}};x.fillStyle='rgba(0,0,0,.62)';
+    if(free){ // drawn by hand: the line follows the finger; once closed, only what it holds stays bright, or all but that, also where it crosses itself
+      if(act&&act.k==='lasso'){const q=new Path2D();act.p.forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));bars(q)}else if(p){if(c.out)x.fill(p);else{x.fillRect(0,0,w,h);x.save();x.clip(p);x.drawImage(full,0,0);x.restore()}bars(p)}
+      return}
+    if(c.k==='wand'){ // picked by colour: while the finger is down, what it has picked and where it went; then a ring at the end of the last pick, the one the slider belongs to
+      if(act&&act.k==='wand'){x.drawImage(act.v,0,0,w,h);const q=new Path2D(),[a,b,,,l]=act.q;if(l.length)q.moveTo(a*w,b*h);else q.arc(a*w,b*h,8*px,0,7);for(let i=0;i<l.length;i+=2)if(l[i]>=0)q[i&&l[i-1]<0?'moveTo':'lineTo'](l[i]*w,l[i+1]*h);bars(q,.6)}
+      else if(c.t.length){x.fillRect(0,0,w,h);if(p){x.save();x.clip(p);x.drawImage(full,0,0);x.restore();bars(p,.5)}const q=new Path2D(),[a,b]=endOf(c.t[lastOf(c.t)]);q.arc(a*w,b*h,8*px,0,7);bars(q,.7)}
+      return}
+    const q=new Path2D();if(!c.out)q.rect(0,0,w,h);if(p)q.addPath(p);else q.rect(X,Y,A,B);x.fill(q,'evenodd');
+    if(p){x.save();x.strokeStyle='#fff';x.lineWidth=1.5*px;x.setLineDash([5*px,5*px]);x.strokeRect(X,Y,A,B);x.restore();bars(p)}else{x.strokeStyle='#ff5b4a';x.lineWidth=2.5*px;x.strokeRect(X,Y,A,B)}
+    x.fillStyle='#ff5b4a';for(const a of[0,.5,1])for(const b of[0,.5,1])if(a!==.5||b!==.5){x.beginPath();x.arc(X+A*a,Y+B*b,(a===.5||b===.5?5:8)*px,0,7);x.fill()}}
   if(k==='design'){
     // Strokes and letters change at any moment, so they are drawn straight on the paper; the save page keeps one finished copy
     const show=tab==='save'&&checking&&marks;x.globalAlpha=show?.4:1;if(tab==='save')x.drawImage(bodyArt(),0,0);else{compose(x);ready()}x.globalAlpha=1;
@@ -817,29 +1146,49 @@ const set=(k,v,u='')=>{const e=$(k),p=(v-e.min)/(e.max-e.min)*100+'%';if(e.value
 const mark=(id,k,v,at='aria-pressed')=>{for(const b of $(id).children)attr(b,at,b.dataset[k]===String(v))};
 function info(){
   const[a,b]=fit(),[c,d]=real(box);
-  const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:!box?running?'도안을 만드는 중입니다.':'그려진 선이 없습니다. 다듬기에서 세부 묘사를 올리거나 다른 사진을 넣어 보세요.':`그림 크기 가로\u00a0${c.toFixed(1)}cm, 세로\u00a0${d.toFixed(1)}cm${box&&(box.w<.97||box.h<.97)?` (여백까지\u00a0${a.toFixed(1)}\u00a0×\u00a0${b.toFixed(1)}cm)`:''}`,jobs:''}[tab];
+  const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':st.mode==='color'?'스타일에서 색마다 바꾸거나 뺄 수 있습니다.':has(PHOTO)&&!crop.d&&!st.bg?'배경은 사진에서 자르거나 지울 수 있습니다.':'',draw:tool==='fill'?note?'':'칠할 곳을 누르세요. 선으로 막힌 데까지 칠해집니다.':tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:!box?running?'도안을 만드는 중입니다.':'그려진 선이 없습니다. 다듬기에서 세부 묘사를 올리거나 다른 사진을 넣어 보세요.':`${bareNow()?'전사용 선만 저장합니다. 색과 명암은 빠집니다. ':''}그림 크기 가로\u00a0${c.toFixed(1)}cm, 세로\u00a0${d.toFixed(1)}cm${box&&(box.w<.97||box.h<.97)?` (여백까지\u00a0${a.toFixed(1)}\u00a0×\u00a0${b.toFixed(1)}cm)`:''}`,jobs:''}[tab];
   // \u00a0 is a space that never breaks a line, so a number stays with its word
   const t=[note,say].filter(Boolean).join(' '),i=$('info');let m='';if(W&&tab==='body'&&scaled()){const[w,h]=real(inkBox(bodyArt()));m=`가로 ${w.toFixed(1)}cm × 세로 ${h.toFixed(1)}cm`}
   if(i.textContent!==t+m||!m!==!i.children.length){i.textContent=t;if(m){const e=document.createElement('b');e.textContent=m;i.append(e)}}
 }
+const swatch=(b,v,wheel)=>{const e=b.querySelector('.dot');e.classList.toggle('wheel',wheel);e.classList.toggle('out',v==='none');e.style.setProperty('--c',v)};
+// A row of colours at hand: the design's own, a few others, and any other one, which then shows on the last button
+function inksUi(id,v){const own=!v||QUICK.includes(v),b=$(id).children;mark(id,'ink',own?v:'more');swatch(b[0],lineInk(),false);swatch(b[b.length-1],own?'':v,own)}
+const near=c=>INKS.map(([v,n])=>[rgb(v).reduce((s,q,i)=>s+(q-c[i])**2,0),n]).sort((a,b)=>a[0]-b[0])[0][1];
+let chipsNow='';
+function chipsUi(){const gone=c=>c.has<4e-4,k=JSON.stringify([st.edge,(pal||[]).map(c=>[c.now,c.raw,gone(c)])]);if(k===chipsNow)return;chipsNow=k; // a colour that ended up nowhere is not offered
+  const chip=(i,c,t,n)=>`<button data-chip="${i}"${c?` style="--c:${hex(c)};color:${c[0]*.3+c[1]*.59+c[2]*.11>140?'#161616':'#fff'}"`:' class="out"'} aria-label="${n} 바꾸기">${t}</button>`;
+  $('chips').innerHTML=chip(-1,st.edge?rgb(st.edge):null,'선',st.edge?'선 색':'선(빠짐)')+(pal||[]).map((c,i)=>gone(c)?'':chip(i,c.now,'',c.now?near(c.now):near(c.raw)+'(빠짐)')).join('')}
 function ui(){
+  if(st.mode==='photo'&&tool==='fill')tool='pen';
   if(W&&scaled())pose.s=fit()[0]*ppc/body.width*100;
   {const on=scaled();$('l-bsize').hidden=on;$('l-bcm').hidden=!on;const c=$('arcard');c.hidden=!lastAr||!!cam;
     if(W&&tab==='body'&&(on||lastAr)){const o=inkBox(bodyArt()),[w,h]=real(o);$('bcm').max=Math.round(60*(o?o.w:1)*10)/10;set('bcm',+w.toFixed(1),'cm');if(lastAr){const t=cmsHtml('도안 크기',{w,h})+(lastAr.area?cmsHtml('잰 크기',lastAr.area):'');if(c.shown!==t){c.shown=t;c.innerHTML=t}}}}
-  mark('tabs','tab',tab,'aria-selected');mark('modes','mode',st.mode);mark('colors','color',st.color);mark('tools','tool',tool);
+  mark('tabs','tab',tab,'aria-selected');mark('modes','mode',st.mode);mark('tools','tool',tool);$('tools').children[1].hidden=st.mode==='photo';
+  {const own=COLORS.some(q=>q[0]===st.color),c=$('colors');mark('colors','color',own?st.color:'more');swatch(c.lastElementChild,own?'':st.color,own);c.hidden=has('color photo');$('chips').hidden=st.mode!=='color';$('asis').hidden=st.mode!=='photo';if(st.mode==='color')chipsUi()}
+  inksUi('pencolors',penNow());$('textcolors').hidden=!texts[sel];if(texts[sel])inksUi('textcolors',texts[sel].c||'');
   for(const[k]of TABS)$('p-'+k).hidden=!!cropping||k!==tab;
-  $('tabs').hidden=$('info').hidden=!!cropping;$('cropbar').hidden=!cropping;
-  for(const[k]of[...SL,...SL2])set(k,st[k]);
+  $('tabs').hidden=$('info').hidden=!!cropping;$('cropbar').hidden=!cropping;$('side').classList.toggle('cropping',!!cropping);
+  if(cropping){const v=way(cropping);mark('cropways','way',v);mark('shapes','shape',cropping.k);for(const d of $('cropbox').children)d.classList.toggle('on',d.dataset.way===v);
+    const out=cropping.out,none=out&&remains(cropping)<.0025?'남는 곳이 거의 없습니다. 선택 반전을 다시 누르세요.':'';$('cropinv').disabled=v==='free'?!cropping.d:v==='wand'&&!cropping.t.length;
+    $('cropring').classList.toggle('off',v==='box'&&!out);press('cropring',rimOn(cropping));$('cropok').disabled=(v==='free'||v==='wand')&&!cropping.d||!!cropping.few||!!none;
+    text($('boxsay'),none||(out?'어두운 네모의 모서리나 변을 끌어 뺄 부분을 맞추세요. 네모 안쪽을 끌면 통째로 움직입니다.':'밝은 네모의 모서리나 변을 끌어 남길 부분을 맞추세요. 네모 안쪽을 끌면 통째로 움직입니다.'));
+    text($('shapesay'),out?'어두운 모양이 빠지고 나머지가 남습니다. 모서리를 끌면 크기가, 안쪽을 끌면 자리가 바뀝니다.':'모서리를 끌면 크기가, 변을 끌면 폭이나 높이만 바뀝니다. 안쪽을 끌면 옮겨집니다.');
+    text($('freesay'),freeSay||none||(cropping.d?out?'어두운 부분이 빠지고 나머지가 남습니다. 마음에 안 들면 다시 그리세요.':'밝은 부분만 남습니다. 마음에 안 들면 다시 그리세요.':'남길 부분을 따라 한 바퀴 그리세요. 손을 떼면 저절로 이어집니다.'));
+    const t=v==='wand'?cropping.t:[],turned=t.length&&t[t.length-1][3]===2,took=t.length&&t[lastOf(t)][3]===0;mark('wandrest','rest',+rest);set('range',range);$('wandback').disabled=!t.length;
+    text($('wandsay'),!t.length?rest?'지울 배경을 누르거나 문지르세요. 비슷한 색으로 이어진 곳이 함께 지워집니다.':'남길 곳을 누르거나 문지르세요. 비슷한 색으로 이어진 곳이 함께 남습니다.':cropping.few?turned?'남는 곳이 거의 없습니다. 선택 반전을 다시 누르거나 되돌리세요.':took?'남는 곳이 거의 없습니다. 색 범위를 줄이거나 되돌리세요.':'남는 곳이 너무 작습니다. 더 누르거나 색 범위를 늘리세요.'
+      :turned?'선택을 뒤집었습니다. 밝은 부분만 남습니다. 한 번 더 누르면 되돌아갑니다.':took!==rest?`이제 누르거나 문지르는 곳은 ${rest?'지워집니다':'남습니다'}. 통째로 바꾸려면 선택 반전을 누르세요.`:t.length>1?'밝은 부분만 남습니다. 색 범위는 동그라미가 있는 마지막 자리에만 적용됩니다.':rest?'밝은 부분만 남습니다. 또 누르면 더 지워지고, 색 범위를 줄이면 덜 지워집니다.':'밝은 부분만 남습니다. 또 누르면 더 남고, 색 범위를 줄이면 덜 남습니다.')}
+  for(const[k,,,,,m]of[...SL,...SL2]){set(k,st[k]);$('l-'+k).hidden=!has(m)}$('sliders2').parentElement.hidden=!has(LINED);$('inv').hidden=!has(TONED+' grey');
+  {const v=$('l-vivid'),more=st.mode==='color';if((v.parentElement===$('sliders2'))!==more){if(more)$('sliders2').prepend(v);else $('l-soft').before(v)}}
   set('brush',st.brush);set('cm',+st.cm.toFixed(1),'cm');set('minLine',st.minLine,'mm');set('minGap',st.minGap,'mm');
   set('bsize',Math.round(pose.s),'%');set('brot',Math.round(pose.r),'°');set('bop',pose.o,'%');set('btx',Math.round(pose.tx),'°');set('bty',Math.round(pose.ty),'°');set('bbx',Math.round(pose.bx));set('bby',Math.round(pose.by));
   for(const b of $('grip').children)if(b.dataset.grip)b.setAttribute('aria-pressed',b.dataset.grip===grip);for(const g of $('bodysl').children)g.hidden=g.dataset.grip!==grip;
-  $('l-tone').hidden=$('inv').hidden=st.mode==='line';
-  press('bg',st.bg);press('inv',st.inv);press('mirror',st.mirror);press('orig',showOrig);press('flip',flip);press('check',checking);
+  press('bg',st.bg);press('inv',st.inv);press('mirror',st.mirror);press('orig',showOrig);press('flip',flip);press('bare',bare);$('bare').hidden=st.mode==='line'&&!ops.some(s=>s.c||s.t==='fill')&&!texts.some(t=>t.c);press('check',checking);
   $('undo').disabled=!ops.length;$('redoop').disabled=!undone.length;
   const t=texts[sel];$('deltext').disabled=!t;$('textopts').hidden=!t;if(t){set('tsize',t.z);set('trot',t.r,'°');mark('fonts','font',t.f)}
   $('bodysave').hidden=!body;$('bodypick').classList.toggle('main',!body);$('bodypick').querySelector('span').hidden=!!body;$('bodyfile').setAttribute('aria-label',body?'다른 몸 사진 넣기':'몸 사진 넣기');$('fit').hidden=!body&&!cam;
   {const b=$('live'),on=!!cam;if(b.dataset.on!==String(on)){b.dataset.on=on;b.className=on?'':'main';b.innerHTML=on?ic('camoff'):ic('body')+'카메라 켜기';if(on)b.setAttribute('aria-label','카메라 끄기');else b.removeAttribute('aria-label')}}$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam||!!lastAr;
-  view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',!!cropping||tab==='body'||(tab==='draw'&&tool==='text'));
+  view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',cropping?!['free','wand'].includes(cropping.k):tab==='body'||(tab==='draw'&&tool==='text'));
   if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
     info();
     $('a4').disabled=n>1;
@@ -853,15 +1202,15 @@ const refresh=()=>{ui();room();paint()};
 // Sliders and fingers can send several moves for one picture on the screen: it is drawn once for all of them
 let due=0,dueUi=false;const later=u=>{dueUi=dueUi||u;if(due)return;const go=()=>{due=0;if(dueUi){dueUi=false;ui()}if(what()==='live')camNew=true;else paint()};if(document.hidden)go();else due=requestAnimationFrame(go)};
 
-/* conversion: the newest settings always win. A small version comes first, then the full one, then the five samples */
-let running=false,askNo=0,picNo=0,sent=null;const tiny=mk(1,1);
-const opts=()=>({mode:st.mode,detail:st.detail,simple:st.simple,thick:st.thick,tone:st.tone,even:st.even,join:st.join,clean:st.clean,bg:st.bg,inv:st.inv});
+/* conversion: the newest settings always win. A small version comes first, then the full one, then a sample of every style */
+let running=false,askNo=0,picNo=0,sent=null,asked='';const tiny=[mk(1,1),mk(1,1)];
+const opts=()=>({mode:mode(),detail:st.detail,simple:st.simple,thick:st.thick,tone:st.tone,even:st.even,join:st.join,clean:st.clean,bg:st.bg,inv:st.inv,ncol:st.ncol,vivid:st.vivid,light:st.light,contrast:st.contrast,soft:st.soft,swap});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function redo(){
-  running=true;ui();$('busy').hidden=false;const m={no:++askNo,o:opts(),color:st.color,rgb:rgb()},give=[];
+  running=true;asked=mode();dam=null;ui();$('busy').hidden=false;const m={no:++askNo,o:opts(),color:st.color,rgb:rgb(st.color),ink:lineInk(),edge:st.edge?rgb(st.edge):null},give=[];
   if(sent!==src){ // the photo itself goes over once
-    sent=src;picNo++;const at=max=>{const f=Math.min(1,max/Math.max(W,H)),c=mk(W*f,H*f),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return{d:pixels(c),w:c.width,h:c.height}};
-    m.pics={full:{d:pixels(src),w:W,h:H},th:at(260)};if(Math.max(W,H)>800)m.pics.small=at(600);for(const k in m.pics)give.push(m.pics[k].d.buffer)}
+    sent=src;picNo++;const at=max=>{const f=Math.min(1,max/Math.max(W,H)),c=mk(W*f,H*f),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return{d:pixels(c),w:c.width,h:c.height,m:inside(c.width,c.height)}};
+    m.pics={full:{d:pixels(src),w:W,h:H,m:inside(W,H)},th:at(260)};if(Math.max(W,H)>800)m.pics.small=at(600);for(const k in m.pics){const p=m.pics[k];give.push(p.d.buffer);if(p.m)give.push(p.m.buffer)}}
   m.pic=picNo;send(m,give);
 }
 const sized=(c,w,h)=>{if(c.width!==w||c.height!==h){c.width=w;c.height=h}else c.getContext('2d').clearRect(0,0,w,h);return c.getContext('2d')};
@@ -870,24 +1219,26 @@ function made(m){
   if(m.pic!==picNo)return; // another photo or crop since
   const over=()=>{running=false;$('busy').hidden=true};
   if(m.bad){if(m.no!==askNo)return;if(worker)alone();else{over();note='도안을 만들지 못했습니다. 다른 사진으로 해 보세요.';ui()}return}
-  const c=m.kind==='th'?$('th-'+m.mode):m.kind==='full'?design:tiny;sized(c,m.w,m.h).putImageData(new ImageData(m.px,m.w,m.h),0,0);if(m.color!==st.color)dye(c);
-  if(m.kind==='th')return;
-  if(m.kind==='small'){const x=sized(design,W,H);x.imageSmoothingQuality='high';x.drawImage(tiny,0,0,W,H)}
-  const last=m.kind==='full'&&m.no===askNo;if(last)over();ink={box:m.box};rebuild();marks=null;paint();if(last&&checking)runCheck();
+  const show=(c,px)=>sized(c,m.w,m.h).putImageData(new ImageData(px,m.w,m.h),0,0);
+  if(m.kind==='th'){const c=$('th-'+m.mode);show(c,m.px);if(m.color!==st.color&&!has('color photo',m.mode))dye(c,st.color);rim(c.getContext('2d'),m.w,m.h,.5,m.mode);return}
+  [[design,m.px],[flats,m.base]].forEach(([c,px],i)=>{if(!px)sized(c,i?1:W,i?1:H);else if(m.kind==='full')show(c,px);else{show(tiny[i],px);const x=sized(c,W,H);x.imageSmoothingQuality='high';x.drawImage(tiny[i],0,0,W,H)}});
+  if(m.px&&m.ink!==lineInk())dye(design,lineInk());pal=m.pal||pal;
+  const last=m.kind==='full'&&m.no===askNo;if(last)over();ink={box:m.box,base:!!m.base,mode:m.mode};rebuild();if(m.pal)ui();marks=null;paint();if(last&&checking)runCheck();
 }
-function recolor(){if(ink)dye(design);for(const[k]of MODES)dye($('th-'+k));rebuild();paint()}
+function recolor(){if(ink)dye(design,lineInk());for(const[k]of MODES)if(!has('color photo',k))dye($('th-'+k),st.color);rebuild();paint()}
 
 /* photo and crop */
-function shrink(im,w,h,max){const f=Math.min(1,max/Math.max(w,h)),c=mk(w*f,h*f),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c}
+// A size that does not come out whole gets a paler rim, which on a dark photo turned into a frame of lines: drawn a point larger all round, the rim falls outside
+function shrink(im,w,h,max){const f=Math.min(1,max/Math.max(w,h)),c=mk(w*f,h*f),x=c.getContext('2d'),e=w*f%1||h*f%1?1:0;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,-e,-e,c.width+2*e,c.height+2*e);return c}
 function cut(next){ // apply a crop, carrying strokes and letters along
   const o=crop,oW=W,oH=H,sx=next.x*full.width,sy=next.y*full.height,sw=next.w*full.width,sh=next.h*full.height,f=Math.min(1,1200/Math.max(sw,sh));
   crop=next;W=Math.max(1,Math.round(sw*f));H=Math.max(1,Math.round(sh*f));src=mk(W,H);const x=src.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(full,sx,sy,sw,sh,0,0,W,H);
   if(oW){const k=o.w/next.w*W/oW,X=a=>((a/oW*o.w+o.x)-next.x)/next.w*W,Y=b=>((b/oH*o.h+o.y)-next.y)/next.h*H,big=Math.max(oW,oH)/Math.max(W,H);
-    for(const s of[...ops,...undone]){s.r*=k;s.p=s.p.map(([a,b])=>[X(a),Y(b)])}
+    for(const s of[...ops,...undone])if(s.t==='fill')s.q=s.q.map(r=>r.map(([a,b])=>[X(a),Y(b)]));else{s.r*=k;s.p=s.p.map(([a,b])=>[X(a),Y(b)])}
     for(const t of texts){const a=st.mirror?W-X(oW-t.x):X(t.x);t.x=Math.min(W*.95,Math.max(W*.05,a));t.y=Math.min(H*.95,Math.max(H*.05,Y(t.y)));t.z=Math.min(40,Math.max(2,Math.round(t.z*k*big)))}}
-  ink=null;marks=null;artCache=null;layerNo++;layer.width=W;layer.height=H;
+  ink=null;marks=null;artCache=null;layerNo++;layer.width=W;layer.height=H;hued=false;pal=null;
 }
-function setImage(c,isSample){full=c;W=H=0;ops=[];undone=[];texts=[];sel=-1;curId=null;lastAr=null;$('jobname').value='';$('text').value='';cropping=null;sample=isSample;showOrig=false;note='';cut({x:0,y:0,w:1,h:1});redo();jobsUi()}
+function setImage(c,isSample){full=c;W=H=0;ops=[];undone=[];texts=[];sel=-1;curId=null;lastAr=null;$('jobname').value='';$('text').value='';cropping=lasso=wand=null;range=20;rest=true;sample=isSample;showOrig=false;note='';swap=[];cut({x:0,y:0,w:1,h:1});redo();jobsUi()}
 const dataUrl=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
 // Photos the page cannot open itself (HEIC from an iPhone): the Android app (1.7 and later) turns them into JPEG with the phone's own decoder
 async function phoneJpeg(f){
@@ -901,7 +1252,7 @@ function load(f,then,again){
   im.onload=()=>{if(!im.naturalWidth){bad();return}then(im);end()};
   im.onerror=bad;im.src=url;
 }
-const loadPhoto=f=>load(f,im=>{tab='design';st.mirror=false;setImage(shrink(im,im.naturalWidth,im.naturalHeight,2400),false)});
+const loadPhoto=f=>load(f,im=>{tab='design';st.mirror=false;setImage(shrink(im,im.naturalWidth,im.naturalHeight,2400),false);note=st.mode==='line'?'스타일에서 도안 모양을 고르세요.':'';ui()});
 const loadBody=f=>load(f,im=>{body=shrink(im,im.naturalWidth,im.naturalHeight,2000);ppc=null;tab='body';note='';refresh()});
 function rose(){
   const c=mk(900,1100),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1100);
@@ -951,10 +1302,13 @@ async function save(make,name){
 }
 const D=300/2.54;
 // Part of the design (in cm) drawn at print size, with edges kept crisp when enlarged
+const tones=()=>has('shade grey photo',mode()),parts=()=>hued&&!tones()?[finished(0),finished(1)]:[finished()]; // the ink over colours has edges of its own
 function piece(art,X,Y,w,h,dpcm=D){
-  const[a]=fit(),k=W/a,c=mk(w*dpcm,h*dpcm),x=c.getContext('2d');x.imageSmoothingQuality='high';if(flip){x.translate(c.width,0);x.scale(-1,1);X=a-X-w}
-  x.drawImage(art,X*k,Y*k,w*k,h*k,0,0,c.width,c.height);
-  const up=dpcm/k;if(up>1.2&&st.mode!=='shade'){const im=x.getImageData(0,0,c.width,c.height),d=im.data,L=new Uint8ClampedArray(256);for(let i=0;i<256;i++)L[i]=(i-128)*up*.8+128;L[0]=0;for(let i=3;i<d.length;i+=4)if(d[i])d[i]=L[d[i]];x.putImageData(im,0,0)}
+  const[a]=fit(),k=W/a,c=mk(w*dpcm,h*dpcm),up=dpcm/k,L=new Uint8ClampedArray(256);for(let i=0;i<256;i++)L[i]=(i-128)*up*.8+128;L[0]=0;if(flip)X=a-X-w;
+  const draw=(t,p,top)=>{const x=t.getContext('2d');x.save();x.imageSmoothingQuality='high';if(flip){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(p,X*k,Y*k,w*k,h*k,0,-top,c.width,c.height);x.restore();
+    if(up>1.2&&!tones()){const im=x.getImageData(0,0,t.width,t.height),d=im.data;for(let i=3;i<d.length;i+=4)if(d[i])d[i]=L[d[i]];x.putImageData(im,0,0)}};
+  draw(c,art[0],0);
+  if(art[1]){const t=mk(c.width,Math.min(c.height,1024)),x=t.getContext('2d');for(let y=0;y<c.height;y+=t.height){x.clearRect(0,0,t.width,t.height);draw(t,art[1],y);c.getContext('2d').drawImage(t,0,y)}t.width=t.height=1} // a strip at a time, which takes little memory
   return c;
 }
 // A4 sheets: 1cm margins, 1cm overlap, room for a footer; lays the paper whichever way needs fewer sheets
@@ -980,25 +1334,25 @@ function sheet(i,art){
   return o;
 }
 // One A4 with the design in the middle, the paper laid whichever way it fits
-function onePage(){const[a,b]=fit(),s=piece(finished(),0,0,a,b),c=plan(a,b).land?mk(3508,2480):mk(2480,3508),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(s,(c.width-s.width)/2,(c.height-s.height)/2-50);ruler(x,120,c.height-78);return c}
+function onePage(){const[a,b]=fit(),s=piece(parts(),0,0,a,b),c=plan(a,b).land?mk(3508,2480):mk(2480,3508),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(s,(c.width-s.width)/2,(c.height-s.height)/2-50);ruler(x,120,c.height-78);return c}
 // The time goes in every name: Android refuses a file once about thirty share one name
 const stamp=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19).replace(/\D/g,'');
-$('save').onclick=()=>{const[a,b]=fit(),dp=Math.min(D,Math.sqrt(16e6/(a*b)));save(()=>png(piece(finished(),0,0,a,b,dp),dp),`tattoo-design-${stamp()}.png`)};
+$('save').onclick=()=>{const[a,b]=fit(),dp=Math.min(D,Math.sqrt(16e6/(a*b)));save(()=>png(piece(parts(),0,0,a,b,dp),dp),`tattoo-design-${stamp()}.png`)};
 $('a4').onclick=()=>save(()=>png(onePage(),D),`tattoo-design-a4-${stamp()}.png`);
-$('pdf').onclick=()=>{const p=plan(...fit()),n=p.cols*p.rows;let art;save(()=>pdf(n,n>1?i=>sheet(i,art=art||finished()):onePage),`tattoo-design-a4-${stamp()}.pdf`)};
-$('pages').onclick=e=>{const b=e.target.closest('button');if(b)save(()=>png(sheet(+b.dataset.page,finished()),D),`tattoo-design-page-${+b.dataset.page+1}-${stamp()}.png`)};
+$('pdf').onclick=()=>{const p=plan(...fit()),n=p.cols*p.rows;let art;save(()=>pdf(n,n>1?i=>sheet(i,art=art||parts()):onePage),`tattoo-design-a4-${stamp()}.pdf`)};
+$('pages').onclick=e=>{const b=e.target.closest('button');if(b)save(()=>png(sheet(+b.dataset.page,parts()),D),`tattoo-design-page-${+b.dataset.page+1}-${stamp()}.png`)};
 
 /* thin and touching lines */
 let checkNo=0;
 async function runCheck(){
-  const no=++checkNo;if(!W||!checking)return;const info=$('checkinfo');info.hidden=false;info.textContent='찾는 중입니다.';await wait(150);if(no!==checkNo)return;
-  const[a]=fit(),p=W/a/10,k=Math.min(Math.max(1,3/(Math.min(st.minLine,st.minGap)*p)),Math.max(1,Math.sqrt(3.5e6/(W*H))),4),c=mk(W*k,H*k),x=c.getContext('2d');x.drawImage(finished(),0,0,c.width,c.height);
+  const no=++checkNo;if(!W||!checking)return;const info=$('checkinfo');info.hidden=false;if(has(PHOTO,mode())){info.textContent="사진 스타일은 선이 아니라서 찾을 수 없습니다. 저장에서 '선만 저장'을 켜면 그 선을 확인합니다.";return}info.textContent='찾는 중입니다.';await wait(150);if(no!==checkNo)return;
+  const[a]=fit(),p=W/a/10,k=Math.min(Math.max(1,3/(Math.min(st.minLine,st.minGap)*p)),Math.max(1,Math.sqrt(3.5e6/(W*H))),4),c=mk(W*k,H*k),x=c.getContext('2d');x.drawImage(finished(1),0,0,c.width,c.height);
   const d=pixels(c),on=new Uint8Array(c.width*c.height);for(let i=0;i<on.length;i++)on[i]=d[i*4+3]>127?1:0;
   const r=await inspect(on,c.width,c.height,st.minLine*p*k,st.minGap*p*k).catch(()=>null);if(no!==checkNo)return;if(!r){info.textContent='확인하는 중에 문제가 생겼습니다. 화면에 표시를 다시 눌러 주세요.';return}
   const im=x.createImageData(c.width,c.height);let A=0,B=0;
   for(let i=0;i<r.length;i++)if(r[i]){const t=r[i]===1;t?A++:B++;const o=i*4;im.data[o]=t?255:0;im.data[o+1]=t?60:130;im.data[o+2]=t?40:255;im.data[o+3]=255}
   x.clearRect(0,0,c.width,c.height);x.putImageData(im,0,0);marks=c;
-  info.innerHTML=`<span class="key" style="background:#ff3c28"></span>${A?`${st.minLine}mm보다 가는 곳이 있습니다.`:`${st.minLine}mm보다 가는 곳을 찾지 못했습니다.`}<br><span class="key" style="background:#0082ff"></span>${B?`사이가 ${st.minGap}mm보다 좁은 곳이 있습니다.`:`사이가 ${st.minGap}mm보다 좁은 곳을 찾지 못했습니다.`}${Math.min(st.minLine,st.minGap)*p*k<2?'<br>고른 크기에 비해 그림이 성겨서 아주 가는 곳은 정확하지 않을 수 있습니다.':''}${/dot|shade|hatch/.test(st.mode)?'<br>이 스타일은 점, 빗금, 옅은 명암도 함께 잡힙니다. 선만 보려면 라인 스타일로 확인하세요.':''}`;
+  info.innerHTML=`<span class="key" style="background:#ff3c28"></span>${A?`${st.minLine}mm보다 가는 곳이 있습니다.`:`${st.minLine}mm보다 가는 곳을 찾지 못했습니다.`}<br><span class="key" style="background:#0082ff"></span>${B?`사이가 ${st.minGap}mm보다 좁은 곳이 있습니다.`:`사이가 ${st.minGap}mm보다 좁은 곳을 찾지 못했습니다.`}${Math.min(st.minLine,st.minGap)*p*k<2?'<br>고른 크기에 비해 그림이 성겨서 아주 가는 곳은 정확하지 않을 수 있습니다.':''}${has('dot shade hatch',mode())?"<br>이 스타일은 점, 빗금, 옅은 명암도 함께 잡힙니다. 선만 보려면 라인 스타일로 확인하거나 저장에서 '선만 저장'을 켜세요.":''}`;
   paint();
 }
 
@@ -1023,17 +1377,19 @@ async function saveJob(fresh){
   while(running)await wait(80);
   try{
     const id=!fresh&&curId||Date.now()+'-'+Math.random().toString(36).slice(2,7),c=mk(160,160),x=c.getContext('2d'),a=finished(),f=160/Math.max(W,H);x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(a,(160-W*f)/2,(160-H*f)/2,W*f,H*f);
-    const job={id,name:$('jobname').value.trim()||'이름 없는 작업',time:Date.now(),sample,photo:full.jpg||(full.jpg=await blobOf(full,'image/jpeg',.93)),body:body?body.jpg||(body.jpg=await blobOf(body,'image/jpeg',.9)):null,crop,st:{...st},ops,texts,pose,ppc,thumb:c.toDataURL('image/png')};
-    await store('readwrite',s=>{s.put(job)});curId=id;note='이 기기에 저장했습니다.';
+    const job={id,name:$('jobname').value.trim()||'이름 없는 작업',time:Date.now(),sample,photo:full.jpg||(full.jpg=await blobOf(full,'image/jpeg',.93)),body:body?body.jpg||(body.jpg=await blobOf(body,'image/jpeg',.9)):null,crop,st:{...st},swap,ops,texts,pose,ppc,thumb:c.toDataURL('image/png')},now=state();
+    await store('readwrite',s=>{s.put(job)});curId=id;kept=now;note='이 기기에 저장했습니다.';
   }catch{note='저장하지 못했습니다. 기기의 남은 공간을 확인해 주세요.'}
   ui();jobsUi();
 }
+// The work as it was last kept, to tell whether leaving now would lose anything
+let kept=null;const state=()=>[JSON.stringify([crop,st,ops,texts,pose,swap]),body],unsaved=()=>(!sample||ops.length||texts.length||!!body)&&!(curId&&kept&&state().every((v,i)=>v===kept[i]));
 const image=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{ok(shrink(im,im.naturalWidth,im.naturalHeight,2400));URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u});
 async function openJob(id){
   try{
     const j=await store('readonly',s=>s.get(id)),p=await image(j.photo),b=j.body?await image(j.body):null;p.jpg=j.photo;if(b)b.jpg=j.body; // kept as they are, so saving again does not wear them down
-    Object.assign(st,known(j.st));setImage(p,!!j.sample);cut(j.crop);ops=j.ops;texts=j.texts;body=b;ppc=b&&j.ppc>0?j.ppc:null;pose={...POSE,...j.pose};
-    curId=j.id;$('jobname').value=j.name;for(const t of texts)loadFont(t);tab='design';note=`'${j.name}' 작업을 열었습니다.`;redo();jobsUi();
+    Object.assign(st,DEF,known(j.st));setImage(p,!!j.sample);cut(j.crop);ops=j.ops;texts=j.texts;swap=Array.isArray(j.swap)?j.swap:[];body=b;ppc=b&&j.ppc>0?j.ppc:null;pose={...POSE,...j.pose};
+    curId=j.id;$('jobname').value=j.name;for(const t of texts)loadFont(t);tab='design';note=`'${j.name}' 작업을 열었습니다.`;redo();kept=state();jobsUi();
   }catch{note='이 작업을 열지 못했습니다.';ui()}
 }
 $('keep').onclick=()=>{keep=!keep;if(keep&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});try{localStorage.setItem(KEY+'-keep',keep?'1':'0')}catch{}note=keep?'켰습니다. 저장 버튼을 눌러야 작업이 남습니다.':'껐습니다. 이미 저장한 작업이 있으면 이어 하기에서 지울 수 있습니다.';ui();jobsUi()};
@@ -1044,18 +1400,36 @@ sure($('joball'),async()=>{await store('readwrite',s=>{s.clear()});curId=null;no
 const pickFile=(id,f)=>$(id).onchange=e=>{f(e.target.files[0]);e.target.value=''};pickFile('file',loadPhoto);pickFile('bodyfile',loadBody);
 const choose=(id,k,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset[k])};
 const pickText=i=>{sel=i;$('text').value=texts[i]?texts[i].t:''};
-choose('tabs','tab',v=>{tab=v;note='';if(v!=='body'&&(cam||camWait)){stopCam();liveSay('')}if(v==='jobs')jobsUi();refresh();if(v==='save'&&checking&&!marks)runCheck()});
-choose('modes','mode',v=>{st.mode=v;showOrig=false;redo()});
-choose('colors','color',v=>{st.color=v;showOrig=false;ui();recolor()});
+choose('tabs','tab',v=>{tab=v;note='';if(v!=='body'&&(cam||camWait)){stopCam();liveSay('')}if(v==='jobs')jobsUi();lookAgain();refresh();if(v==='save'&&checking&&!marks)runCheck()});
+// Going in or out of 'only the lines' makes another design; where the style is lines anyway, only colours come or go
+function lookAgain(){if(!W||cropping)return;if(mode()!==asked)redo();else if(bare&&(hued||ops.some(s=>s.c||s.t==='fill')||texts.some(t=>t.c)))rebuild()}
+choose('modes','mode',v=>{st.mode=v;showOrig=false;note='';redo()});
+// The sheet of ink colours, one for everything that has a colour. more: buttons under it, [name, what it gives]
+let inkSheet=null;
+function askInk(title,now,more,then){
+  if(!inkSheet){const d=inkSheet=document.createElement('dialog');d.id='inks';d.tabIndex=-1;d.setAttribute('aria-labelledby','inkhead');
+    d.innerHTML=`<h2 id="inkhead"></h2><div id="inkgrid">${INKS.map(([v,n])=>`<button data-ink="${v}" aria-label="${n}"><i class="dot" style="--c:${v}"></i></button>`).join('')}</div><div class="row"></div>`;document.body.append(d)}
+  const d=inkSheet;d.querySelector('h2').innerHTML=(/^#/.test(now)?`<i class="dot" style="--c:${now}"></i>`:'')+title;mark('inkgrid','ink',now);d.querySelector('.row').innerHTML=more.map(([n,v])=>`<button data-ink="${v}">${n}</button>`).join('')+'<button>닫기</button>';
+  d.onclick=e=>{const b=e.target.closest('button'),r=d.getBoundingClientRect();if(b){d.close();if('ink'in b.dataset)then(b.dataset.ink)}else if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()};
+  d.showModal();d.focus()}
+{const pick=v=>{st.color=v;showOrig=false;ui();recolor()};choose('colors','color',v=>v==='more'?askInk('도안 색',st.color,[],pick):pick(v))}
+choose('chips','chip',i=>{
+  if(i<0){askInk('선 색',st.edge,st.edge?[['선 빼기','']]:[],v=>{st.edge=v;showOrig=false;redo()});return}
+  const c=pal[i],changed=swap.some(s=>c.at.every((v,j)=>v===s[j]));askInk('색 바꾸기',c.now?hex(c.now):'',[...(c.now?[['이 색 빼기','none']]:[]),...(changed?[['원래 색','own']]:[])],v=>{swap=swap.filter(s=>!c.at.every((q,j)=>q===s[j]));if(v!=='own')swap.push(v==='none'?[...c.at]:[...c.at,...rgb(v)]);showOrig=false;redo()})});
+// The colour at hand belongs to the pen and to poured colour, or to the letters that were picked. 'none' takes poured colour away
+const penNow=()=>tool==='text'&&texts[sel]?texts[sel].c||'':st.pen==='none'&&tool!=='fill'?'':st.pen;
+const letterInk=v=>{const t=texts[sel];if(t){t.c=v;marks=null;refresh()}},penInk=v=>{if(tool==='text'&&texts[sel]){letterInk(v);return}st.pen=v;if(tool!=='fill')tool='pen';refresh()};
+choose('pencolors','ink',v=>v==='more'?askInk(tool==='text'&&texts[sel]?'글자 색':tool==='fill'?'채울 색':'펜 색',penNow(),tool==='fill'?[['색 빼기','none']]:[],penInk):penInk(v));
+choose('textcolors','ink',v=>v==='more'?askInk('글자 색',texts[sel].c||'',[],letterInk):letterInk(v));
 choose('tools','tool',v=>{tool=v;if(v==='text'&&sel<0&&texts.length)pickText(0);refresh()});
 for(const[k]of[...SL,...SL2])$(k).oninput=e=>{st[k]=+e.target.value;showOrig=false;redo()};
 $('brush').oninput=e=>{st.brush=+e.target.value;ui()};
 for(const k of['cm','minLine','minGap'])$(k).oninput=e=>{st[k]=+e.target.value;marks=null;later(true);if(checking)runCheck()};
 $('bg').onclick=()=>{st.bg=!st.bg;showOrig=false;redo()};$('inv').onclick=()=>{st.inv=!st.inv;showOrig=false;redo()};
 $('mirror').onclick=()=>{st.mirror=!st.mirror;marks=null;refresh()};
-$('flip').onclick=()=>{flip=!flip;ui()};
+$('flip').onclick=()=>{flip=!flip;ui()};$('bare').onclick=()=>{bare=!bare;marks=null;note='';lookAgain();if(!bare&&!running)rebuild();refresh();if(checking)runCheck()};
 $('orig').onclick=()=>{showOrig=!showOrig;refresh()};
-$('reset').onclick=()=>{for(const[k]of[...SL,...SL2])st[k]=DEF[k];st.bg=st.inv=false;redo()};
+$('reset').onclick=()=>{for(const[k,,,,,m]of[...SL,...SL2])if(has(m))st[k]=DEF[k];if(!$('inv').hidden)st.inv=false;redo()};
 $('check').onclick=()=>{checking=!checking;if(checking)runCheck();else{checkNo++;marks=null;$('checkinfo').hidden=true}refresh()};
 const changed=()=>{marks=null;rebuild();refresh()};
 $('undo').onclick=()=>{if(ops.length)undone.push(ops.pop());changed()};$('redoop').onclick=()=>{if(undone.length)ops.push(undone.pop());changed()};
@@ -1081,7 +1455,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam){stopC
 for(const b of $('grip').children)if(b.dataset.grip)b.onclick=()=>{grip=b.dataset.grip;refresh()};
 $('posereset').onclick=()=>{pose={...POSE};refresh()};
 // The Android app (1.7 and later) asks here first when back is pressed: true means something was open and is closed now
-window.appBack=()=>{if(cropping){$('cropno').click();return true}if(cam||camWait){stopCam();liveSay('');refresh();return true}return false};
+window.appBack=()=>{if(inkSheet&&inkSheet.open){inkSheet.close();return true}if(quitAsk&&quitAsk.open){quitAsk.close();return true}if(cropping){$('cropno').click();return true}if(cam||camWait){stopCam();liveSay('');refresh();return true}if(window.TattooApp&&window.TattooApp.quit){askQuit();return true}return false};
+// Nothing open any more: the app (2.1 and later) can be left, but asks first. Older ones step into the background by themselves
+let quitAsk=null;
+function askQuit(){
+  if(!quitAsk){const d=quitAsk=document.createElement('dialog');d.id='quit';d.tabIndex=-1;d.setAttribute('aria-labelledby','quithead');
+    d.innerHTML='<h2 id="quithead">종료하시겠습니까?</h2><p>작업함에 저장하지 않은 작업은 사라집니다.</p><div class="row"><button class="main">예</button><button>아니오</button></div>';
+    const[yes,no]=d.querySelectorAll('button');yes.onclick=()=>window.TattooApp.quit();no.onclick=()=>d.close();document.body.append(d)}
+  quitAsk.querySelector('p').hidden=!unsaved();quitAsk.showModal();quitAsk.focus()}
 const bodySave=()=>save(()=>{clearTimeout(stir);stir=0;const c=mk(body.width,body.height),x=c.getContext('2d');const a=bodyArt();x.drawImage(body,0,0);placed(x,c.width,c.height,a);const u=Math.max(c.width,c.height)/430;if(scaled())sizeMarks(x,c.width,c.height,u,a);appMark(x,c.width,c.height,u);return blobOf(c,'image/jpeg',.93)},`tattoo-${stamp()}.jpg`);
 $('bodysave').onclick=()=>bodySave();
 
@@ -1119,9 +1500,54 @@ function arrive(){
 if(!window.TattooApp&&!hosted&&MOVED.includes(location.hostname))leave();else if(location.hash==='#move'&&opener)arrive();
 // A shot is kept at once, as it looked; changes made later need the save button
 async function keepShot(){await bodySave();if(!note.includes('못했습니다')){note=(window.TattooApp?'촬영해서 사진첩에 저장했습니다.':'촬영해서 저장했습니다.')+' 고친 뒤에는 다시 저장하세요.';ui()}}
-$('crop').onclick=()=>{cropping={...crop};showOrig=false;refresh();scrollTo(0,0)};
-$('cropno').onclick=()=>{cropping=null;refresh()};$('cropall').onclick=()=>{cropping={x:0,y:0,w:1,h:1};paint()};
-$('cropok').onclick=()=>{const c=cropping;cropping=null;cut(c);redo()};
+/* four ways to crop: a box, a ready-made shape, an outline drawn by hand, or places of one colour that are pressed. The last drawn and the last picked one are kept until another photo comes, so looking at the other ways does not lose them */
+const way=c=>!c.k?'box':c.k==='free'||c.k==='wand'?c.k:'shape',boxOf=c=>({x:c.x,y:c.y,w:c.w,h:c.h}),rims={box:false,shape:'auto',free:false,wand:'auto'};let lasso=null,lastShape='circle',freeSay='',wand=null,rest=true,range=20,seen=null;
+// A shape goes in the middle of the part picked so far: as large as fits there (a little less on a whole photo, so it can be moved at once), or as large as the shape it takes the place of
+function shapeIn(c,k){
+  const[,,r,d]=SHAPES.find(s=>s[0]===k),w=full.width,h=full.height;const z=c.w*c.h<1?1:.9;let P=c.w*w*z,Q=c.h*h*z;if(way(c)==='shape')P=Q=Math.max(P,Q);let B=Math.min(Q,P/r),A=B*r;const f=Math.min(1,w/A,h/B);A*=f/w;B*=f/h;
+  return{x:clamp(c.x+(c.w-A)/2,0,1-A),y:clamp(c.y+(c.h-B)/2,0,1-B),w:A,h:B,k,d,rim:rims.shape}}
+// The line just drawn becomes the outline: its shake smoothed, its ends joined, in a box of its own like a ready-made shape
+function closeLasso(P){
+  const w=view.width,h=view.height,least=24*perPx();for(let i=0;i<2;i++)P=P.map((p,j)=>j&&j<P.length-1?[0,1].map(v=>(P[j-1][v]+2*p[v]+P[j+1][v])/4):p);
+  const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x=Math.min(...X),y=Math.min(...Y),A=Math.max(...X)-x,B=Math.max(...Y)-y;
+  if(P.length<6||A<least||B<least){freeSay='너무 작습니다. 남길 부분을 크게 한 바퀴 그려 주세요.';return}
+  const q=P.map(p=>[(p[0]-x)/A*100,(p[1]-y)/B*100]),t=(a,b)=>[0,1].map(v=>((a[v]+b[v])/2).toFixed(2)).join(' ');
+  freeSay='';lasso=cropping={x:x/w,y:y/h,w:A/w,h:B/h,k:'free',rim:rims.free,d:curve(q,t),...cropping.out&&{out:true}}}
+// Turned round (c.out), a box, a shape or a drawn line is taken out of the photo and the rest is kept. m: 1 where something is left
+const takenOut=(c,most)=>{const f=Math.min(1,most/Math.max(full.width,full.height)),k=mk(full.width*f,full.height*f),w=k.width,h=k.height,x=k.getContext('2d',{willReadFrequently:true}),X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h,p=outline(c,X,Y,A,B);if(p)x.fill(p);else x.fillRect(X,Y,A,B);
+  const d=pixels(k),m=new Float32Array(w*h);for(let i=0;i<m.length;i++)m[i]=1-d[i*4+3]/255;return{w,h,m}},remains=c=>{const{m}=takenOut(c,200);return m.reduce((a,b)=>a+b)/m.length};
+// That rest as a crop with an outline of its own; along the sides of the photo it runs outside, so no line shows there
+const around=c=>{const{w,h,m}=takenOut(c,1200);return framed(rings(m.map(v=>v*2),w,h,.05,0,.3,16),w,h,true)};
+// Picking by colour. Every press, stroke and turn is kept as a step for chosen(), so the last one can still be changed or taken back; a copy of 900 points is fine enough to pick on
+const sightOf=()=>{if(!seen||seen.of!==full){const c=shrink(full,full.width,full.height,900);seen=sight(pixels(c),c.width,c.height);seen.of=full}return seen},lastOf=t=>{let i=t.length-1;while(i>=0&&t[i][3]===2)i--;return i},endOf=q=>q[4]?q[4].slice(-2):q;
+function picked(t,done){
+  const c={...t.length||cropping.t.length?{x:0,y:0,w:1,h:1}:boxOf(cropping),k:'wand',rim:rims.wand,t};
+  if(t.length){const s=sightOf(),g=gather(s,chosen(s,t,done).all);if(!g||g.part<.0025)c.few=true;if(g){delete g.part;Object.assign(c,g)}}
+  wand=cropping=c}
+// After a pause, step by step: what a kept job needs before its next pick can start
+const ahead=(i=1)=>{const c=cropping;if(!c||c.k!=='wand')return;const s=sightOf();if(i<=c.t.length){chosen(s,c.t.slice(0,i));setTimeout(()=>{if(cropping===c)ahead(i+1)},40)}};
+const partOf=p=>[+(p[0]/view.width).toFixed(4),+(p[1]/view.height).toFixed(4)];
+// What the finger has picked so far, dark where the photo goes, with a line at the edge for dark photos: rough, but there at once
+function veil(a){
+  const{w,h}=seen,{T,k,no}=a.g;if(a.no===no)return;a.no=no;const x=(a.v=a.v||mk(w,h)).getContext('2d'),m=x.createImageData(w,h),d=new Uint32Array(m.data.buffer),n=w*h,z=5*w;
+  for(let i=0;i<n;i++){const v=T[i];if(v?!k:k)d[i]=0x9e000000;if(i<n-z&&(T[i+3]!==v&&T[i+5]!==v&&T[i+1]===v||T[i+3*w]!==v&&T[i+z]!==v&&T[i+w]===v))d[i]=0xff4a5bff}x.putImageData(m,0,0)}
+choose('wandrest','rest',v=>{rest=v==='1';ui()});$('wandback').onclick=()=>{const t=cropping.t.slice(0,-1),i=lastOf(t);if(i>=0)range=t[i][2];picked(t);refresh()};
+$('range').oninput=e=>{range=+e.target.value;const t=[...cropping.t],i=lastOf(t);if(i>=0){t[i]=t[i].map((v,j)=>j===2?range:v);picked(t)}later(true)};
+// The whole photo turned round would be nothing, so the box goes to the middle first; and back again if it was left there
+$('cropinv').onclick=()=>{const c=cropping,v=way(c),b=boxOf(c);
+  if(v==='wand'){const t=c.t,n=t.length-1;if(n<0)return;picked(t[n][3]===2?t.slice(0,-1):[...t,[0,0,0,2]])}
+  else if(v==='box')cropping=c.out?b.x===.25&&b.y===.25&&b.w===.5&&b.h===.5?{x:0,y:0,w:1,h:1}:b:{...b.w*b.h>.98?{x:.25,y:.25,w:.5,h:.5}:b,out:true,rim:rims.box};
+  else{const{out,...o}=c;cropping=out?o:{...o,out:true};if(v==='free')lasso=cropping}
+  refresh()};
+$('crop').onclick=()=>{const c=crop.of||crop,v=way(c);cropping={...c};freeSay='';if(v!=='box'||c.out)rims[v]=c.rim||false;if(v==='free')lasso=cropping;if(v==='shape')lastShape=c.k;
+  // App 2.2 and 2.3 kept only presses, and one word (rest) for all of them
+  if(v==='wand'){const t=c.t.map(q=>q.length>3?q:[...q,c.rest?0:1]),i=lastOf(t);delete cropping.rest;cropping.t=t;wand=cropping;rest=t[i][3]===0;range=t[i][2];setTimeout(ahead,60)}showOrig=false;refresh();scrollTo(0,0)};
+choose('cropways','way',v=>{if(v===way(cropping))return;freeSay='';const o=(!cropping.k||way(cropping)==='shape')&&cropping.out&&{out:true};cropping=v==='box'?{...boxOf(cropping),...o&&{...o,rim:rims.box}}:v==='shape'?{...shapeIn(boxOf(cropping),lastShape),...o}:v==='wand'?wand||{...boxOf(cropping),k:'wand',rim:rims.wand,t:[]}:lasso||{...boxOf(cropping),k:'free',rim:rims.free};refresh();if(v==='wand')setTimeout(ahead,60)});
+choose('shapes','shape',v=>{lastShape=v;cropping={...shapeIn(cropping,v),...cropping.out&&{out:true}};refresh()});
+$('cropring').onclick=()=>{rims[way(cropping)]=cropping.rim=!rimOn(cropping);ui()};
+$('cropno').onclick=()=>{cropping=null;refresh()};$('cropall').onclick=()=>{freeSay='';cropping={x:0,y:0,w:1,h:1};refresh()};
+// The cut photo is shown at once, until its design is there
+$('cropok').onclick=()=>{let c={...cropping};if(c.out){const g=around(c);if(!g)return;c={...g,k:'out',rim:c.rim,of:c}}cropping=null;if(c.d)c.n=['x','y','w','h','d'].every(k=>c[k]===crop[k])?crop.n:ops.length+undone.length;cut(c);redo();room();paint('orig')};
 
 /* fingers and mouse on the paper */
 const ptr=new Map();let act=null;
@@ -1133,16 +1559,37 @@ const pinch=()=>{const[a,b]=[...ptr.values()];return{d:Math.hypot(a[0]-b[0],a[1]
 view.onpointerdown=e=>{
   if(!view.classList.contains('live')||e.button>0)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch{}const p=at(e);ptr.set(e.pointerId,p);
   if(tab==='body'&&!cropping){act=ptr.size===2?{k:'pinch',s:pinch(),pose:{...pose}}:{k:'pose',p,pose:{...pose}};return}
-  if(ptr.size>1)return;
+  if(ptr.size>1){if(act&&act.k==='wand'){act=null;refresh()}else if(act&&act.k==='pour')act=null;return} // two fingers are no press
+  if(cropping&&cropping.k==='free'){act={k:'lasso',id:e.pointerId,p:[p]};later();return}
+  if(cropping&&cropping.k==='wand'){const s=sightOf(),q=[...partOf(p),range,rest?0:1,[]];act={k:'wand',id:e.pointerId,p,q,t:cropping.t,g:follow(s,chosen(s,cropping.t),q)};veil(act);later();return}
   if(cropping){const c=cropping,w=view.width,h=view.height,s=26*perPx(),n=(v,a,b)=>Math.abs(v-a)<s&&Math.abs(v-a)<=Math.abs(v-b)?-1:Math.abs(v-b)<s?1:0;
     if(p[0]>c.x*w-s&&p[0]<(c.x+c.w)*w+s&&p[1]>c.y*h-s&&p[1]<(c.y+c.h)*h+s)act={k:'crop',id:e.pointerId,p,c:{...c},h:n(p[0],c.x*w,(c.x+c.w)*w),v:n(p[1],c.y*h,(c.y+c.h)*h)};return}
   if(tool==='text'){const i=hit(...p);pickText(i);if(i>=0)act={k:'text',id:e.pointerId,p,x:texts[i].x,y:texts[i].y};refresh();return}
-  const s={t:tool,r:st.brush/2*perPx()*(tool==='erase'?2:.6),p:[st.mirror?[W-p[0],p[1]]:p]};ops.push(s);undone=[];act={k:'draw',id:e.pointerId,s,n:1};stroke(layer.getContext('2d'),s);layerNo++;marks=null;refresh();
+  if(tool==='fill'){act={k:'pour',id:e.pointerId,p};return}
+  const s={t:tool,r:st.brush/2*perPx()*(tool==='erase'?2:.6),p:[st.mirror?[W-p[0],p[1]]:p]};if(tool==='pen'&&penNow())s.c=penNow();step1(s);act={k:'draw',id:e.pointerId,s,n:1};rub(s);refresh();
 };
+const step1=s=>{if(crop.n>ops.length)crop.n=ops.length;ops.push(s);undone=[];marks=null},rub=(s,n)=>{stroke(layer.getContext('2d'),s,n);if(hued&&s.t==='erase')stroke(under.getContext('2d'),s,n);layerNo++};
+// Colour runs to the lines around the pressed place. Those of the design come from the worker, once for every design; strokes made since hold it in too, and what was rubbed out no longer does
+let pourNo=0;
+async function pour(X,Y){
+  const no=++pourNo,p=outline(crop,0,0,W,H);while(running)await wait(60);if(no!==pourNo||!W)return;if(p&&!layer.getContext('2d').isPointInPath(p,X,Y)){note='자른 모양 안쪽을 누르세요.';ui();return}
+  $('busy').hidden=false;const mine=askNo;let s=null;try{
+    if(!dam){const r=await ask('walls',[{...opts(),edge:st.edge}]);if(mine!==askNo)return;dam=r}
+    const{w,h,a}=dam,c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true}),im=x.createImageData(w,h);for(let i=0;i<a.length;i++)im.data[i*4+3]=a[i];x.putImageData(im,0,0);x.scale(.5,.5);rim(x,W,H,Math.max(W,H)/1000);for(const q of ops)if(q.t!=='fill')stroke(x,q);
+    const d=pixels(c),b=new Uint8Array(w*h);for(let i=0;i<b.length;i++)b[i]=d[i*4+3];
+    const r=await ask('pool',[b,w,h,X/2,Y/2],[b.buffer]);if(mine!==askNo||no!==pourNo)return;s={t:'fill',c:st.pen==='none'?null:st.pen,on:r.on,q:r.q}
+  }catch{}finally{if(!running)$('busy').hidden=true}
+  if(!s){note='여기는 칠할 자리가 너무 좁습니다. 더 넓은 곳을 누르세요.';ui();return}
+  note='';step1(s);rebuild();refresh()}
 view.onpointermove=e=>{
   if(!ptr.has(e.pointerId)||!act)return;const p=at(e);ptr.set(e.pointerId,p);if(act.id!=null&&act.id!==e.pointerId)return;const w=view.width,h=view.height;
-  if(act.k==='draw'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],s=act.s;for(const q of ev.length?ev:[e]){const[a,b]=at(q);s.p.push(st.mirror?[W-a,b]:[a,b])}stroke(layer.getContext('2d'),s,act.n);act.n=s.p.length;layerNo++;later();return}
+  if(act.k==='draw'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],s=act.s;for(const q of ev.length?ev:[e]){const[a,b]=at(q);s.p.push(st.mirror?[W-a,b]:[a,b])}rub(s,act.n);act.n=s.p.length;later();return}
   if(act.k==='pinch'){if(ptr.size>1){const n=pinch(),o=act.s,q=act.pose;setSize(q.s*n.d/o.d);pose.r=turn(q.r+n.a-o.a);pose.x=clamp(q.x+(n.m[0]-o.m[0])/w,0,1);pose.y=clamp(q.y+(n.m[1]-o.m[1])/h,0,1);later(true)}return}
+  if(act.k==='lasso'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],s=act.p,gap=3*perPx();for(const q of ev.length?ev:[e]){const z=at(q),a=clamp(z[0],0,w),b=clamp(z[1],0,h),l=s[s.length-1];if(Math.hypot(a-l[0],b-l[1])>=gap)s.push([a,b])}later();return}
+  if(act.k==='wand'){ // a press as long as the finger stays where it is; what goes on outside the photo does not count
+    const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],l=act.q[4],u=perPx();for(const o of ev.length?ev:[e]){const z=at(o),off=z[0]<0||z[1]<0||z[0]>w||z[1]>h,far=Math.hypot(z[0]-act.p[0],z[1]-act.p[1]);
+      if(act.off?off:!off&&far<(l.length?3:8)*u)continue;const r=off?[-1,-1]:partOf(z);l.push(...r);act.g.to(...r);act.off=off;act.p=z}
+    veil(act);later();return}
   const dx=p[0]-act.p[0],dy=p[1]-act.p[1];
   if(act.k==='text'&&texts[sel]){const t=texts[sel];t.x=clamp(act.x+dx,0,W);t.y=clamp(act.y+dy,0,H);marks=null;later()}
   if(act.k==='pose'&&grip!=='move'){ // drag turns or curls the design, measured along its own sides
@@ -1150,11 +1597,18 @@ view.onpointermove=e=>{
     if(grip==='tilt'){pose.tx=clamp(q.tx+X*130,-75,75);pose.ty=clamp(q.ty+Y*130,-75,75)}else{pose.bx=clamp(q.bx+X*200,-100,100);pose.by=clamp(q.by+Y*200,-100,100)}settle();later(true)}
   else if(act.k==='pose'){pose.x=clamp(act.pose.x+dx/w,0,1);pose.y=clamp(act.pose.y+dy/h,0,1);later()}
   if(act.k==='crop'&&cropping){const c=act.c,n=cropping,m=.05,X=dx/w,Y=dy/h;
+    if(n.k&&act.h&&act.v){ // a shape pulled by its corner keeps its proportions
+      const k=clamp(1+(act.h*X/c.w+act.v*Y/c.h)/2,Math.min(1,m/Math.min(c.w,c.h)),Math.min((act.h<0?c.x+c.w:1-c.x)/c.w,(act.v<0?c.y+c.h:1-c.y)/c.h));
+      n.w=c.w*k;n.h=c.h*k;n.x=act.h<0?c.x+c.w-n.w:c.x;n.y=act.v<0?c.y+c.h-n.h:c.y;later();return}
     if(!act.h&&!act.v){n.x=clamp(c.x+X,0,1-c.w);n.y=clamp(c.y+Y,0,1-c.h)}
     if(act.h<0){n.x=clamp(c.x+X,0,c.x+c.w-m);n.w=c.x+c.w-n.x}if(act.h>0)n.w=clamp(c.w+X,m,1-c.x);
     if(act.v<0){n.y=clamp(c.y+Y,0,c.y+c.h-m);n.h=c.y+c.h-n.y}if(act.v>0)n.h=clamp(c.h+Y,m,1-c.y);later()}
 };
-view.onpointerup=view.onpointercancel=e=>{ptr.delete(e.pointerId);if(act&&act.k==='pinch'&&ptr.size===1)act={k:'pose',p:[...ptr.values()][0],pose:{...pose}};else if(!ptr.size)act=null};
+view.onpointerup=view.onpointercancel=e=>{ptr.delete(e.pointerId);if(act&&act.k==='lasso'&&act.id===e.pointerId){const p=act.p;act=null;if(cropping&&cropping.k==='free'&&e.type==='pointerup')closeLasso(p);refresh()}
+  if(act&&act.k==='wand'&&act.id===e.pointerId){const{q,g,t}=act,l=q[4];act=null;while(l.length&&l[l.length-1]<0)l.length-=2;if(!l.length)q.length=4;if(e.type==='pointerup'&&cropping&&cropping.k==='wand')picked([...cropping.t,q],t===cropping.t&&g);refresh()} // not when the phone took this touch for itself
+  if(act&&act.k==='crop'&&cropping&&cropping.out)ui();
+  if(act&&act.k==='pour'&&act.id===e.pointerId){const p=act.p;act=null;if(e.type==='pointerup')pour(st.mirror?W-p[0]:p[0],p[1])}
+  if(act&&act.k==='pinch'&&ptr.size===1)act={k:'pose',p:[...ptr.values()][0],pose:{...pose}};else if(!ptr.size)act=null};
 view.addEventListener('wheel',e=>{if(tab!=='body'||cropping||(!body&&!cam))return;e.preventDefault();setSize(pose.s*Math.exp(-e.deltaY*.0012));later(true)},{passive:false});
 const P=$('paper'),take=f=>tab==='body'?loadBody(f):loadPhoto(f);
 P.ondragover=e=>{e.preventDefault();P.classList.add('drop')};P.ondragleave=()=>P.classList.remove('drop');
