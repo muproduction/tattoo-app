@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="made" content="2026123105"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
+<meta name="made" content="2027010101"><!-- 날짜와 순번. 화면을 고칠 때마다 올린다 -->
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.|\[)/.test(location.hostname))location.protocol='https:'</script><!-- 보안 연결이 아니면 카메라가 안 켜진다 -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새겨봄 - 사진으로 타투 도안 만들기</title>
@@ -53,7 +53,7 @@ button:disabled{opacity:.4;cursor:default}
 #cropbox{display:grid;margin:10px 0}#cropbox>div{grid-area:1/1}#cropbox>div:not(.on),#cropring.off{visibility:hidden}#cropbox p{margin:0;text-wrap:balance}#shapes+p{margin-top:8px!important}#turnrow{flex-wrap:nowrap}#turnrow>button{padding-inline:12px;font-size:15px;white-space:nowrap}#turnrow+.row{margin-top:10px}#turnrow+.row>button{padding-inline:8px}
 #shapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#shapes button{flex-direction:column;gap:4px;min-height:56px;padding:5px 0;font-size:12px;white-space:nowrap}#shapes .ic{overflow:visible}
 #wandrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}#wandrest{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wandrow button{padding-inline:4px;white-space:nowrap}#wandsay{min-height:2.9em}
-.row:has(>#bodysave:not([hidden])){justify-content:center;gap:28px}
+.row:has(>#bodysave:not([hidden])){justify-content:center;gap:10px}#gaugego{min-height:52px;padding-inline:10px}#gaugebar p{text-wrap:balance}#gaugecm+.row{margin-top:10px}#gaugebar .row>button{padding-inline:10px}
 #bodypick:not(.main),#bodysave{flex:0 0 52px;height:52px;padding:0;border-radius:50%}#bodypick:not(.main) .ic,#bodysave .ic{width:26px;height:26px}
 .row+#fit,#fit #bodysl{margin-top:8px}
 /* Asked before the app is left, and the sheet of ink colours */
@@ -136,7 +136,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 #arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#argoogle{font-size:12px;line-height:1.35;margin:4px 0 0}#argoogle a{color:inherit}
 /* AR ruler: lies over the camera picture, so only the controls have a background */
 #ar{position:fixed;inset:0;z-index:9;background:none;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#arsay{margin:0 0 10px;color:#fff;font-size:19px;font-weight:600;line-height:1.35;text-align:center}
+#arsay{margin:0 0 10px;color:#fff;font-size:19px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance}
 #arsay.warn{padding:8px 10px;border-radius:12px;background:#fff;color:#161616}
 #ardist{margin:-6px 0 10px;color:#fff;font-size:15px;text-align:center}
 #arend{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top,0px));width:46px;padding:0;background:rgba(22,22,22,.86)}
@@ -150,11 +150,14 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 #artools>#arshot.main{flex:1 0 100%;flex-direction:row;gap:10px;min-height:64px;font-size:20px}#arshot.main .ic{width:28px;height:28px}
 @media(max-width:400px){#artools{gap:8px 6px}#artools>button{padding-inline:2px;font-size:13px}}@media(max-width:345px){#artools{gap:8px 4px}#artools>button{padding-inline:1px;font-size:12px}}
 @media(min-width:560px) and (max-height:520px){#artray{max-width:760px}#artools>#arshot.main{flex:2.4 1 0;min-height:58px}}
-.cms{padding:10px 14px 12px;border-radius:14px;background:var(--tile)}.cms+.cms{margin-top:8px}.cms h3{margin:0 0 4px;font-size:15px;color:#fff}.cms div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cms p{margin:0;color:#fff;font-size:16px;white-space:nowrap}.cms b{margin:0 2px 0 8px;font-size:30px;line-height:1.1}
+.cms{padding:10px 14px 12px;border-radius:14px;background:var(--tile)}.cms+.cms{margin-top:8px}.cms h3{margin:0 0 4px;font-size:15px;color:#fff}.cms div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cms p{margin:0;color:#fff;font-size:16px;white-space:nowrap}.cms b{margin:0 2px 0 8px;font-size:30px;line-height:1.1}.cms .say{margin-top:4px;color:var(--soft);font-size:13px;line-height:1.35;white-space:normal}
 #arcard{margin-top:12px}.size .cms{padding:0;background:none}
 .size{padding:12px 14px;border-radius:14px;background:var(--tile)}.size+.size{margin-top:8px}.size .when{font-size:13px;margin:4px 0 8px}.size button{min-height:44px;padding:8px;font-size:14px;background:var(--on)}.size button.main{background:var(--red)}
 #ardot{width:100%;min-height:56px;font-size:17px}
+/* On a short screen the big button shares its row with the tools, so that the ring in the middle of the picture stays in sight */
+#artray.slim{display:grid;grid-template-columns:1fr auto;column-gap:8px}.slim>*{grid-column:1/-1}.slim>#ardot{grid-column:1;min-height:58px;padding-inline:6px}.slim>#artools{grid-column:2;margin:0}.slim>#artools>button{padding-inline:6px}@media(max-height:440px){.slim>#arnote{display:none}.slim>#arsay{margin-bottom:8px}}
 #arsize{margin:0 0 4px;color:#fff;text-align:center;font-weight:600}
+#arnote{margin:10px 0 0;font-size:13px;line-height:1.35;text-align:center;text-wrap:balance}#arnote span{display:inline-block}
 /* Phone held upright: one screen like an app. Picture on top, controls as pages you swipe sideways, menu at the bottom */
 @media(max-width:559px),(max-width:859px) and (min-height:521px){
   html,body{overscroll-behavior-y:contain} /* pulling down must not reload the page: an unsaved photo would be gone */
@@ -164,7 +167,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
   #stage{position:static;flex:1 1 0;min-height:120px;padding-bottom:22px}
   #paper{height:100%}
   #side{position:relative;z-index:3;display:flex;flex-direction:column;flex:none;height:54vh;height:min(54svh,460px);margin-top:-22px;padding:12px 16px max(6px,env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:22px 22px 0 0}
-  #cropbar{overflow-y:auto;padding:4px 0 8px}#cropbar>h2{display:none}
+  #cropbar,#gaugebar{overflow-y:auto;padding:4px 0 8px}#cropbar>h2,#gaugebar>h2{display:none}
   #side.cropping{height:auto;max-height:62vh;max-height:62svh} /* no taller than it needs to be: the photo gets the room */
   #info{order:1;flex:none;margin:0 0 8px;line-height:1.35;text-align:center}
   #info:empty{display:none}
@@ -198,10 +201,10 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
   #paper{height:100%}
   #side{grid-area:1/2/3/3;overflow-y:auto;padding:0 clamp(16px,2vw,28px) 28px;scrollbar-width:thin;scrollbar-color:var(--on) transparent}
   #tabs{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px}
-  #cropbar{padding-top:24px}
+  #cropbar,#gaugebar{padding-top:24px}
 }
 /* Phone on its side: the crop buttons must not end up below the screen */
-@media(min-width:560px) and (max-height:520px){#cropbar{padding-top:8px}#cropbar>h2{display:none}#cropways>button,#shapes button{min-height:50px;gap:2px;padding:3px 2px}#shapes{gap:4px}#cropinv,#cropring{min-height:46px}#cropbox{margin:8px 0}#turnrow>button{padding-inline:9px;font-size:14px}#cropinv{gap:5px}#wandback{gap:4px;font-size:14px}}
+@media(min-width:560px) and (max-height:520px){#cropbar,#gaugebar{padding-top:8px}#cropbar>h2,#gaugebar>h2{display:none}#cropways>button,#shapes button{min-height:50px;gap:2px;padding:3px 2px}#shapes{gap:4px}#cropinv,#cropring{min-height:46px}#cropbox{margin:8px 0}#turnrow>button{padding-inline:9px;font-size:14px}#cropinv{gap:5px}#wandback{gap:4px;font-size:14px}}
 </style></head><body>
 <main>
 <header><h1>새겨봄 <small>사진으로 타투 도안 만들기</small></h1></header>
@@ -215,6 +218,9 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 <div data-way="wand"><div id="wandrow"><div id="wandrest" role="group" aria-label="누르거나 문지르는 곳을 지울지 남길지"><button data-rest="1">지우기</button><button data-rest="0">남기기</button></div><button id="wandback">되돌리기</button></div><div id="wandsl"></div><p id="wandsay" role="status"></p></div></div>
 <div class="row" id="turnrow"><button id="cropinv">선택 반전</button><button id="cropring" aria-pressed="false"><span>테두리 선 넣기</span><i class="sw"></i></button></div>
 <div class="row"><button id="cropok" class="main">이대로 자르기</button><button id="cropall">전체 사진으로</button><button id="cropno">취소</button></div></div>
+<div id="gaugebar" hidden><h2>카드로 크기 맞추기</h2><p id="gaugesay" role="status"></p><div id="gaugecm"></div>
+<div class="row" id="gaugeuse"><button id="gaugefill">이 길이로 도안 맞추기</button><button id="gaugekeep">크기 저장</button></div>
+<div class="row"><button id="gaugeok" class="main"></button><button id="gaugeback">카드 다시 맞추기</button><button id="gaugeno">취소</button></div></div>
 <div id="tabs" role="tablist" aria-label="작업 단계"></div>
 <p id="info" role="status"></p>
 <div class="panel" id="p-design">
@@ -242,13 +248,14 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 <p id="liveinfo" role="status" hidden></p>
 <div id="arcard" hidden></div>
 <div id="livehelp"><p>도안을 몸에 실제 크기로 대 보고, 크기를 재고, 촬영합니다. AR이 안 되는 기기에서는 일반 카메라가 켜집니다.</p>
-<ul class="notes"><li>밝은 곳에서 30~50cm 떨어져 천천히 움직이세요.</li><li>놓은 도안은 몸을 따라가지 않습니다.</li><li>잰 크기는 어림값이니 자로 확인하세요.</li><li>사진과 카메라 화면은 밖으로 보내지 않습니다.</li></ul></div>
+<ul class="notes"><li>밝은 곳에서 50cm쯤 떨어져 천천히 움직이세요.</li><li>놓은 도안은 몸을 따라가지 않습니다.</li><li>AR로 잰 크기는 어림값이라 실제와 다를 수 있습니다. 시술 전에 자로 확인하세요.</li><li>정확히 재려면 옆에 카드를 뒤집어 놓고 촬영하세요.</li><li>사진과 카메라 화면은 밖으로 보내지 않습니다.</li></ul></div>
 <p id="argoogle" hidden>이 앱은 Google에서 제공하는 <a href="https://play.google.com/store/apps/details?id=com.google.ar.core" target="_blank" rel="noopener">Google Play Services for AR</a>(ARCore)로 작동하며, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>이 적용됩니다.</p></section>
 <section data-label="잰 크기" id="sizepage" hidden><h2>잰 크기</h2><div id="sizes"></div></section>
 <section data-label="몸 사진"><h2>몸에 미리보기</h2>
-<div class="row"><label class="pick main" id="bodypick"><span>몸 사진 넣기</span><input id="bodyfile" type="file" accept="image/*"></label><button id="bodysave" aria-label="합친 사진 저장"></button></div>
+<div class="row"><label class="pick main" id="bodypick"><span>몸 사진 넣기</span><input id="bodyfile" type="file" accept="image/*"></label><button id="gaugego">카드로 크기 맞추기</button><button id="bodysave" aria-label="합친 사진 저장"></button></div>
 <div id="fit"><div class="row" id="grip" role="group" aria-label="끌어서 할 일"><button data-grip="move">옮기기</button><button data-grip="tilt">기울이기</button><button data-grip="bend">휘기</button><button id="posereset" aria-label="도안 위치와 모양을 처음으로">리셋</button></div>
-<div id="bodysl"></div></div></section>
+<div id="bodysl"></div></div>
+<p id="bodyhint">실제 크기로 맞추려면 피부 옆에 카드를 뒤집어 놓고 바로 위에서 찍은 사진을 넣으세요. 은행&nbsp;카드, 교통카드, 신분증이면 됩니다.</p></section>
 </div>
 <div class="panel" id="p-save" hidden>
 <section data-label="저장"><h2>실제 크기와 저장</h2><div id="size"></div>
@@ -271,7 +278,7 @@ html.arapp{color-scheme:light;background:none}.arapp body{background:none}.arapp
 </main>
 <div id="ar" hidden><button id="arend" aria-label="카메라 끄기"></button><i id="arx"></i><b class="arlen" id="arw" hidden></b><b class="arlen" id="arh" hidden></b>
 <div id="artray"><p id="arsay" role="status"></p><p id="ardist" hidden></p><button id="ardot" class="main"></button><div id="arfit"><p id="arsize"></p><div id="arsl"></div></div>
-<div class="row tiles" id="artools"><button id="armeasure">크기 재기</button><button id="arfill">도안 맞추기</button><button id="arsave">크기 저장</button><button id="arturn">돌리기</button><button id="arplace">다시 놓기</button><button id="arshot">촬영</button><button id="arplain">일반 카메라</button><button id="arskip">세로 건너뛰기</button><button id="arcancel">그만 재기</button></div></div></div>
+<div class="row tiles" id="artools"><button id="armeasure">크기 재기</button><button id="arfill">도안 맞추기</button><button id="arsave">크기 저장</button><button id="arturn">돌리기</button><button id="arplace">다시 놓기</button><button id="arshot">촬영</button><button id="arplain">일반 카메라</button><button id="arskip">세로 건너뛰기</button><button id="arcancel">그만 재기</button></div><p id="arnote"><span>AR로 잰 크기는 실제와 다를 수 있습니다.</span> <span>정확히 재려면 옆에 카드를 뒤집어 놓고 촬영하세요.</span></p></div></div>
 <script id="core">
 /*CONVERT: pure functions only, also run by _test/convert-test.js without a page*/
 // The two innermost loops of the blur as WebAssembly (made by _test/make-wasm.js): the same sums in the same order as the plain version below, about five times as fast
@@ -790,7 +797,7 @@ const design=mk(1,1), flats=mk(1,1), layer=mk(1,1), under=mk(1,1), view=$('view'
 const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
 const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input class="num" id="o-${k}" type="text" inputmode="${a<0?'text':'decimal'}" autocomplete="off" aria-label="${n} 숫자로 입력"></label>`;
 // Line icons drawn with the text colour, so they follow pressed and normal states
-const IC={ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>',move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',tilt:'<path d="M5 3l14 4v10L5 21zM12 1.5v3M12 19.5v3"/>',bend:'<path d="M3 8q9-7 18 0v11q-9-7-18 0zM12 4.5v11"/>',
+const IC={card:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>',move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',tilt:'<path d="M5 3l14 4v10L5 21zM12 1.5v3M12 19.5v3"/>',bend:'<path d="M3 8q9-7 18 0v11q-9-7-18 0zM12 4.5v11"/>',
   camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3M9.5 11a3.5 3.5 0 0 0 5 5"/>',camflip:'<path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/>',
   reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
   design:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
@@ -815,7 +822,7 @@ const IC={ruler:'<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',close:'<pa
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
 for(const[k]of TABS)$('p-'+k).setAttribute('role','tabpanel');
-for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo'],['arend','close'],['armeasure','ruler'],['arfill','crop'],['arsave','save'],['arturn','camflip'],['arplace','move'],['arshot','body'],['arplain','camflip'],['arskip','redo'],['arcancel','close'],['wandback','undo'],['cropinv','turn']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo'],['arend','close'],['armeasure','ruler'],['arfill','crop'],['arsave','save'],['arturn','camflip'],['arplace','move'],['arshot','body'],['arplain','camflip'],['arskip','redo'],['arcancel','close'],['wandback','undo'],['cropinv','turn'],['gaugego','card'],['gaugefill','crop'],['gaugekeep','save']])$(id).insertAdjacentHTML('afterbegin',ic(k));
 for(const b of document.querySelectorAll('#grip [data-grip]'))b.insertAdjacentHTML('afterbegin',ic(b.dataset.grip));for(const b of $('cropways').children)b.insertAdjacentHTML('afterbegin',ic(b.dataset.way));
 $('shapes').innerHTML=SHAPES.map(([k,n,r,d])=>{const a=Math.min(1,r),b=Math.min(1,1/r);return`<button data-shape="${k}"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke" transform="translate(${50-50*a} ${50-50*b}) scale(${a} ${b})"/></svg>${n}</button>`}).join('');
 for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
@@ -908,6 +915,32 @@ function bodyArt(){const k=[layerNo,fontNo,st.mirror,st.color,JSON.stringify(tex
 // ppc: pixels of the body photo in one centimetre, known for photos taken in AR. Then the size on the photo and the size to save are one and the same
 let ppc=null,lastAr=null;const scaled=()=>!!(ppc&&body&&!cam);
 function setSize(v){if(scaled()){st.cm=clamp(v/100*body.width/ppc,2,60);marks=null}else pose.s=clamp(v,3,150)}
+/* A card in the photo gives its real size: bank, transit and identity cards are all 8.56 x 5.398cm. Its four corners tell how to get from the photo to centimetres on the skin beside it.
+   gauge: {c: corners one after another, r: the two ends of the ruler}, in fractions of the body photo. fitting: the same while it is being set, step 0 is the card and 1 the ruler */
+const CARD=[8.56,5.398];let gauge=null,fitting=null;
+function carded(q){
+  const w=body.width,h=body.height,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q.map(([x,y])=>[x*w,y*h]),a=x1-x2,b=x3-x2,d=y1-y2,e=y3-y2,s=x0-x1+x2-x3,t=y0-y1+y2-y3,u=a*e-b*d,g=(s*e-b*t)/u,i=(a*t-s*d)/u,
+    [W,H]=Math.hypot(x1-x0,y1-y0)+Math.hypot(x2-x3,y2-y3)>=Math.hypot(x3-x0,y3-y0)+Math.hypot(a,d)?CARD:[CARD[1],CARD[0]],
+    A=(x1-x0+g*x1)/W,B=(x3-x0+i*x3)/H,D=(y1-y0+g*y1)/W,E=(y3-y0+i*y3)/H,G=g/W,I=i/H,
+    M=[E-y0*I,x0*I-B,B*y0-x0*E,y0*G-D,A-x0*G,x0*D-A*y0,D*I-E*G,B*G-A*I,A*E-B*D],
+    cm=(x,y)=>{const k=M[6]*x+M[7]*y+M[8];return[(M[0]*x+M[1]*y+M[2])/k,(M[3]*x+M[4]*y+M[5])/k]}, // a point of the photo in centimetres, from the first corner
+    at=(X,Y)=>{const k=G*X+I*Y+1;return[(A*X+B*Y+x0)/k,(D*X+E*Y+y0)/k]}, // and back
+    turns=[[x0,y0,x1,y1,x2,y2],[x1,y1,x2,y2,x3,y3],[x2,y2,x3,y3,x0,y0],[x3,y3,x0,y0,x1,y1]].map(([a,b,c,d,e,f])=>(c-a)*(f-d)-(d-b)*(e-c)),least=(Math.min(w,h)*.04)**2;
+  return{W,H,ok:turns.every(v=>v>least)||turns.every(v=>v<-least),
+    long:(p,q)=>{const[a,b]=cm(p[0]*w,p[1]*h),[c,d]=cm(q[0]*w,q[1]*h);return Math.hypot(c-a,d-b)},
+    // Pixels in a centimetre around a point, and how many times longer one direction is than the other there: 1 seen from straight above
+    scale(x,y){const[a,b]=cm(x-1,y),[c,d]=cm(x+1,y),[e,f]=cm(x,y-1),[g,h]=cm(x,y+1),X=(c-a)/2,Y=(d-b)/2,U=(g-e)/2,V=(h-f)/2,m=(X*X+Y*Y+U*U+V*V)/2,n=Math.abs(X*V-Y*U),r=Math.sqrt(Math.max(0,m*m-n*n));return{ppc:1/Math.sqrt(n),lean:Math.sqrt((m+r)/(m-r))}},
+    mid:at(W/2,H/2),
+    // The outline with its round corners (.318cm), o centimetres further in
+    edge(o=0){const p=new Path2D(),r=.318;[[W-r,r,-90],[W-r,H-r,0],[r,H-r,90],[r,r,180]].forEach(([X,Y,a],k)=>{for(let j=0;j<7;j++){const t=(a+15*j)*Math.PI/180,z=at(X+(r-o)*Math.cos(t),Y+(r-o)*Math.sin(t));k||j?p.lineTo(...z):p.moveTo(...z)}});p.closePath();return p}}}
+// How large a centimetre is where the design lies now. In a photo taken at a slant that changes from place to place, but never by more than double
+function cardPpc(){const g=carded(gauge.c),m=g.scale(...g.mid).ppc,v=g.scale(pose.x*body.width,pose.y*body.height).ppc;return v>0?clamp(v,m/2,m*2):m}
+const ruled=f=>{const[p,q]=f.r,v=carded(f.c).long(p,q);return Math.abs((q[0]-p[0])*body.width)>=Math.abs((q[1]-p[1])*body.height)?{w:v}:{h:v}}; // what the ruler shows, as a width or a height by how it lies
+// The body photo, with the inside of the card blurred once the size has been set: no card number leaves with a saved photo
+let fog=null;
+function showBody(x){x.drawImage(body,0,0);if(!gauge)return;const w=body.width,h=body.height,g=carded(gauge.c);
+  if(!fog||fog.b!==body||fog.g!==gauge){const k=Math.min(1,11/(g.scale(...g.mid).ppc*CARD[0])),c=mk(Math.max(2,w*k),Math.max(2,h*k)),y=c.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(body,0,0,c.width,c.height);fog={b:body,g:gauge,c}}
+  x.save();x.clip(g.edge(.15));x.imageSmoothingQuality='high';x.drawImage(fog.c,0,0,w,h);x.restore()}
 // Width and height written beside the design, on the screen and in the saved photo
 function sizeMarks(x,w,h,px,art,names=true){
   const g=shaped(art),size=inkBox(art),o=inkBox(g.c,480);if(!o||!size)return;
@@ -964,14 +997,37 @@ async function startCam(){
 let ar=null;
 const sub3=(a,b)=>a.map((v,i)=>v-b[i]),dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len3=a=>Math.hypot(...a),unit=a=>{const l=len3(a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],along=(p,d,k)=>p.map((v,i)=>v+d[i]*k);
 const mul=(m,p)=>[0,1,2,3].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]*(p.length>3?p[3]:1));
+// A look is what one camera picture tells: where the phone is (e) and looks (d), how far the middle of the screen is (z, p), and points of the surface around it (s)
+const arMid=l=>{const m=[...l].sort((x,y)=>x-y);return m[m.length>>1]},arMid3=l=>[0,1,2].map(i=>arMid(l.map(p=>p[i])));
+const arRay=l=>({e:arMid3(l.map(r=>r.e)),d:unit(arMid3(l.map(r=>r.d))),z:arMid(l.map(r=>r.z))}); // the middle one of the last looks, so the shake of the press does not count
+// Of several distances the nearest group that is more than a few stray ones: at the edge of an arm that is the arm, not the floor behind it
+function arNear(l){l=[...l].sort((x,y)=>x-y);for(let i=0,k=1;k<=l.length;k++)if(k===l.length||l[k]-l[k-1]>Math.max(.02,.06*l[k-1])){if(k-i>=Math.max(1,l.length*.2))return l[i+k-1>>1];i=k}return 0}
+/* Both ends of a side (looks A and B) are laid on one flat piece of skin: the one that fits most of what was seen between them. By itself an end is not to be trusted:
+   it mostly lies on an edge, and a hair beyond that the phone sees the floor, which made 9cm into 19. side: [point, direction, length] of a side measured before, which the piece has to hold */
+function arFlat(A,B,looks,side){
+  const a=arRay(A),b=arRay(B),Z=looks.map(r=>r.z),z=arNear(Z)||arMid(Z),y=side&&side[1];let v=unit(a.d.map((q,i)=>q+b.d[i]));if(y)v=unit(along(v,y,-dot3(v,y)));
+  let O=side?side[0]:along(a.e,a.d,z),c=0,m=0,n=v,on=0,S=looks.flatMap(r=>r.s);if(S.length>700)S=S.filter((p,i)=>i*700%S.length<700);
+  const meet=r=>{const k=dot3(r.d,n);return along(r.e,r.d,Math.abs(k)>.1?clamp(dot3(sub3(along(O,v,c),r.e),n)/k,r.z*.4,r.z*2.5):r.z)};
+  for(let pass=0;pass<2;pass++){ // the second time from where the ends came to lie
+    let x=sub3(pass?meet(b):along(b.e,b.d,z),pass&&!side?meet(a):O);if(pass&&!side)O=meet(a);x=along(x,v,-dot3(x,v));if(y)x=along(x,y,-dot3(x,y));const L=len3(x);if(L<.004)break;x=unit(x);
+    // Along the side (0), away from the eye (1), across (2): of the points beside the side, the line that most of them agree with. Those near the ends count less, and with little to go by the nearer and less steep surface wins
+    const w=y||cross(v,x),far=.006+.012*z,q=S.map(p=>{p=sub3(p,O);return[dot3(p,x),dot3(p,v),dot3(p,w)]}).filter(p=>p[0]>-.004&&p[0]<L+.004&&(side?p[2]>-side[2]-.01&&p[2]<.01:Math.abs(p[2])<.012+.1*L)&&Math.abs(p[1])<.5*z),
+      few=q.length>26?q.filter((p,i)=>i*26%q.length<26):q,part=p=>p[0]>.15*L&&p[0]<.85*L?1:.25;let best=null,all=0;for(const p of q)all+=part(p);
+    const t=(c,m)=>{if(Math.abs(m)>1.2)return;let g=0;for(const p of q){const e=(p[1]-c-m*p[0])/far;if(e*e<1)g+=(1-e*e)*part(p)}g=(g+all*.3*(1-Math.abs(m)/1.2))*(1-.3*Math.abs(m))*(1-.25*(c+m*L/2)/z);if(!best||g>best.g)best={c,m,g}};
+    if(side)t(0,0);few.forEach((p,i)=>{if(side){if(p[0]>.008)t(0,p[1]/p[0]);return}t(p[1],0);for(let j=0;j<i;j++){const o=few[j],u=p[0]-o[0];if(Math.abs(u)>Math.max(.008,.25*L)){const k=(p[1]-o[1])/u;t(p[1]-k*p[0],k)}}});
+    if(!best)break;c=best.c;m=best.m; // settled on the average of all that agree
+    let N=0,X=0,Y=0,XX=0,XY=0,lo=1e9,hi=-1e9;on=0;for(const p of q)if(Math.abs(p[1]-c-m*p[0])<far){const g=part(p);on++;N+=g;X+=g*p[0];Y+=g*p[1];XX+=g*p[0]*p[0];XY+=g*p[0]*p[1];lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0])}on/=q.length;
+    if(side){if(XX>1e-5)m=XY/XX}else if(N){const D=N*XX-X*X;if(hi-lo>.35*L&&D>1e-9){m=(N*XY-X*Y)/D;c=(Y-m*X)/N}else{m=0;c=Y/N}}
+    n=unit(cross(along(x,v,m),w));if(dot3(n,v)<0)n=n.map(q=>-q)}
+  return{a:side?side[0]:meet(a),b:meet(b),on,tilt:Math.abs(m),z}} // on: how much of what was seen agrees, tilt: how steep it is
 // In the Android app (1.2 and later) the app itself runs the camera and AR behind this page; this stands in for the browser's WebXR
 let arBusy=false;const inApp=!!(window.TattooApp&&window.TattooApp.arStart);const canShot=inApp&&!!window.TattooApp.arShot;$('argoogle').hidden=!inApp;if(window.TattooApp){$('keepwhere').textContent='이 휴대폰의 앱 안에만 남고 다른 기기에는 안 보입니다.';$('keeplost').textContent='앱을 지우거나 앱 데이터를 지우면 사라집니다.'}
 function appXr(){
   const A=window.TattooApp,root=document.documentElement;let s=null,cb=null,open=null,c=null;
   const done=()=>{if(!s)return;const e=s;s=cb=null;root.classList.remove('arapp');if(c)c.remove();e.dispatchEvent(new Event('end'))};
   window.tattooAr={end:done,shot(b,m){if(ar&&s)arShot(b,m)},ready(why){const o=open;open=null;if(o)why?o[1](Object.assign(new Error(why),{name:why})):o[0]()},
-    frame(m){if(!s||!cb)return;const f=cb,t=m&&{matrix:m.slice(0,16),inverse:{matrix:m.slice(16,32)}};cb=null;
-      f(0,{session:s,getViewerPose:()=>t?{transform:t,views:[{transform:t,projectionMatrix:m.slice(32,48)}]}:null,getHitTestResults:()=>m&&m.length>50?[{getPose:()=>({transform:{position:{x:m[48],y:m[49],z:m[50]}}})}]:[]})}};
+    frame(m,o){if(!s||!cb)return;const f=cb,t=m&&{matrix:m.slice(0,16),inverse:{matrix:m.slice(16,32)}};cb=null;
+      f(0,{session:s,around:o,getViewerPose:()=>t?{transform:t,views:[{transform:t,projectionMatrix:m.slice(32,48)}]}:null,getHitTestResults:()=>m&&m.length>50?[{getPose:()=>({transform:{position:{x:m[48],y:m[49],z:m[50]}}})}]:[]})}};
   return{isSessionSupported:async()=>true,
     async requestSession(){await new Promise((ok,no)=>{open=[ok,no];A.arStart()});const e=s=new EventTarget();root.classList.add('arapp');
       return Object.assign(e,{renderState:{},updateRenderState(r){Object.assign(e.renderState,r)},requestReferenceSpace:async t=>t,requestHitTestSource:async()=>1,requestAnimationFrame(f){cb=f},async end(){if(s!==e)return;A.arStop();done()}})},
@@ -982,7 +1038,7 @@ async function openCam(){
   if(ar||arBusy)return;stopCam();arBusy=true;let r='none';try{r=await openAr()}finally{arBusy=false}
   if(r==='ok')return;
   if(r==='NotAllowedError'){liveSay(inApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 이 앱을 골라 카메라를 허용해 주세요.':'카메라나 AR 사용이 막혀 있습니다. 주소창 왼쪽의 표시를 눌러 권한을 허용한 뒤 다시 눌러 주세요.');refresh();return}
-  await startCam();if(cam)liveSay((r==='fail'?"AR을 켜지 못해 일반 카메라를 켰습니다. 플레이스토어에서 'AR용 Google Play 서비스'를 설치하거나 업데이트하면 크기도 잴 수 있습니다.":'이 기기나 브라우저는 AR을 지원하지 않아 크기를 잴 수 없습니다.')+' 한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요.')}
+  await startCam();if(cam)liveSay((r==='fail'?"AR을 켜지 못해 일반 카메라를 켰습니다. 플레이스토어에서 'AR용 Google Play 서비스'를 설치하거나 업데이트하면 크기도 잴 수 있습니다.":'이 기기나 브라우저는 AR을 지원하지 않습니다. 크기는 옆에 카드를 뒤집어 놓고 촬영해서 맞추세요.')+' 한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요.')}
 async function openAr(){
   if(hosted||(window.TattooApp&&!inApp))return'none';
   const app=inApp?appXr():null,xr=app||navigator.xr;let ok=false;for(let i=0;running&&i<30;i++)await wait(100); // the design may still be on its way
@@ -990,7 +1046,7 @@ async function openAr(){
   if(!ok)return'none';
   let s;try{
     s=await xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],optionalFeatures:['depth-sensing'],domOverlay:{root:$('ar')},depthSensing:{usagePreference:['cpu-optimized'],dataFormatPreference:['luminance-alpha','float32']}});
-    const gl=mk(1,1).getContext('webgl',{xrCompatible:true,alpha:true}),a=ar={s,gl,app,mode:'aim',a:null,b:null,area:null,lay:null,seen:[],zs:[],turn:0,n:0,said:''};
+    const gl=mk(1,1).getContext('webgl',{xrCompatible:true,alpha:true}),a=ar={s,gl,app,mode:'aim',a:null,b:null,area:null,lay:null,seen:[],way:[],turn:0,n:0,said:''};
     s.addEventListener('end',()=>endAr(a));
     s.updateRenderState({baseLayer:app?app.layer(gl):new XRWebGLLayer(s,gl)});arGl(a);
     a.space=await s.requestReferenceSpace('local');a.eye=await s.requestReferenceSpace('viewer');
@@ -1009,34 +1065,41 @@ function arGl(a){
   g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,t);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)}
 // Corners arrive already projected: top left, top right, bottom left, bottom right
 function arQuad(a,v,kind,c){const g=a.gl,e=4/1024,m=kind?0:e,n=1-m,d=[];[[m,m],[n,m],[m,n],[n,n]].forEach((q,i)=>d.push(...v[i],...q));g.uniform4fv(a.c,c);g.uniform1f(a.k,kind);g.bufferData(g.ARRAY_BUFFER,new Float32Array(d),g.DYNAMIC_DRAW);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
-// Skin has little pattern for AR to hold on to, so a surface found well behind it (table, floor) gives way to the depth picture when the phone has one
-function arSpot(a,f,view,pose){
-  const P=view.projectionMatrix,m=pose.transform.matrix,eye=[m[12],m[13],m[14]],dir=[-m[8],-m[9],-m[10]];let hit=0,deep=0;
-  const r=f.getHitTestResults(a.hits)[0],q=r&&r.getPose(a.space);if(q){const t=q.transform.position;hit=dot3(sub3([t.x,t.y,t.z],eye),dir)}
-  try{const d=f.getDepthInformation&&f.getDepthInformation(view);if(d){const l=[],u=(1-P[8])/2,v=(1+P[9])/2;for(const i of[-.015,0,.015])for(const j of[-.015,0,.015]){const z=d.getDepthInMeters(u+i,v+j);if(z>0)l.push(z)}l.sort((x,y)=>x-y);if(l.length>4)deep=l[l.length>>1]}}catch{}
-  const z=deep&&(!hit||deep<hit-.03)?deep:hit;return z>.05?{p:along(eye,dir,z),z}:null}
+// Skin has little pattern for AR to hold on to, so a surface found well behind it (table, floor) gives way to the depth picture when the phone has one.
+// That one is asked at 81 places around the middle, 9 in a row, each .02 to the side for every metre away. The app (2.6 and later) sends them in millimetres, from the top left
+function arLook(a,f,view,pose){
+  const P=view.projectionMatrix,m=pose.transform.matrix,e=[m[12],m[13],m[14]],d=[-m[8],-m[9],-m[10]],R=[m[0],m[1],m[2]],U=[m[4],m[5],m[6]],o=f.around,G=[-4,-3,-2,-1,0,1,2,3,4],mid=[];let hit=0,s=[],get=o&&((i,j)=>o[(4-j)*9+i+4]/1000);
+  const r=f.getHitTestResults(a.hits)[0],q=r&&r.getPose(a.space);if(q){const t=q.transform.position;hit=dot3(sub3([t.x,t.y,t.z],e),d)}
+  try{const q=!o&&f.getDepthInformation&&f.getDepthInformation(view);if(q)get=(i,j)=>q.getDepthInMeters((1-P[8]+P[0]*i*.02)/2,(1+P[9]-P[5]*j*.02)/2);
+    if(get)for(const j of G)for(const i of G){const z=get(i,j);if(z>.05&&z<6){s.push(along(along(along(e,d,z),R,i*.02*z),U,j*.02*z));if(i*i<2&&j*j<2)mid.push(z)}}}catch{}
+  const deep=mid.length>2?arNear(mid):0,same=Math.abs(deep-hit)<Math.max(.012,.025*hit),z=deep&&(!hit||deep<hit&&!same)?deep:hit;if(z<=.05)return null;
+  const p=along(e,d,z);if(!s.length||deep&&z===hit&&!same)s=[p];return{e,d,z,p,s}}
 const arReal=a=>{const[w,h]=fit();return[a.box.w*w,a.box.h*h]};
 const areaText=r=>[r.w&&`가로 ${r.w.toFixed(1)}`,r.h&&`세로 ${r.h.toFixed(1)}`].filter(Boolean).join(' × ')+'cm';
-const cmsHtml=(n,r)=>`<div class="cms">${n?`<h3>${n}</h3>`:''}<div>${[['가로',r.w],['세로',r.h]].filter(q=>q[1]).map(([k,v])=>`<p>${k}<b>${v.toFixed(1)}</b>cm</p>`).join('')}</div></div>`;
+const cmsHtml=(n,r,more='')=>`<div class="cms">${n?`<h3>${n}</h3>`:''}<div>${[['가로',r.w],['세로',r.h]].filter(q=>q[1]).map(([k,v])=>`<p>${k}<b>${v.toFixed(1)}</b>cm</p>`).join('')}</div>${more}</div>`;
 // Largest size of the design that stays inside the measured area
 function fillArea(r,o,turn){let w=o.w*fit()[0],h=o.h*fit()[1];if(turn%2)[w,h]=[h,w];st.cm=clamp(fit()[0]*Math.min(r.w?r.w/w:1e9,r.h?r.h/h:1e9),2,60);marks=null}
 const arAxes=a=>{const q=a.turn*Math.PI/2,{x,y}=a.lay;return[x.map((v,i)=>v*Math.cos(q)-y[i]*Math.sin(q)),x.map((v,i)=>v*Math.sin(q)+y[i]*Math.cos(q))]};
-const arMid=l=>{const m=[...l].sort((x,y)=>x-y);return m[m.length>>1]},arPoint=a=>[0,1,2].map(i=>arMid(a.seen.map(p=>p[i]))); // middle value, so the shake of the press does not count
 // From the end of the first side to p, square to that side
 const arSide=(a,p)=>{const x=unit(sub3(a.b,a.a)),v=sub3(p,a.b);return along(v,x,-dot3(v,x))};
+// The side that is being measured, as it stands now
+const arNow=a=>a.mode==='m3'?arFlat(a.seen,a.seen,a.way,[a.b,unit(sub3(a.b,a.a)),len3(sub3(a.b,a.a))]):arFlat(a.A,a.seen,a.way);
 function arFrame(t,f){
   const a=ar;if(!a||f.session!==a.s)return;a.s.requestAnimationFrame(arFrame);
   const g=a.gl,L=a.s.renderState.baseLayer,pose=f.getViewerPose(a.space);g.bindFramebuffer(g.FRAMEBUFFER,L.framebuffer);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
-  if(!pose){a.now=null;a.seen=[];a.zs=[];if(a.mode==='aim'){a.lay=null;if(a.app)a.app.place('')}$('arw').hidden=$('arh').hidden=true;arUi();return}
+  if(!pose){a.now=null;a.seen=[];if(a.mode==='aim'){a.lay=null;if(a.app)a.app.place('')}$('arw').hidden=$('arh').hidden=true;arUi();return}
   const view=pose.views[0],vp=L.getViewport(view),P=view.projectionMatrix,V=view.transform.inverse.matrix,m=pose.transform.matrix,eye=[m[12],m[13],m[14]],right=[m[0],m[1],m[2]],up=[m[4],m[5],m[6]];
   g.viewport(vp.x,vp.y,vp.width,vp.height);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);a.cam={eye,up,right};
   const on=p=>mul(P,mul(V,p)),W2=innerWidth,H2=innerHeight,scr=c=>[(c[0]/c[3]+1)/2*W2,(1-c[1]/c[3])/2*H2],px=2/W2,py=2/H2,flat=c=>c[3]>.02;
-  if(a.mode!=='set'){const s=a.now=arSpot(a,f,view,pose);a.seen=s?[...a.seen,s.p].slice(-8):[];a.zs=s?[...a.zs,s.z].slice(-8):[];
-    if(a.mode==='aim')a.lay=s&&s.z<=1.5?{o:along(eye,[-m[8],-m[9],-m[10]],arMid(a.zs)),x:right,y:up}:null}
+  // AR knows distances from how the phone moves, so before it has moved some 10cm nothing is measured
+  if(!a.warm){const w=a.went||(a.went=[[...eye],[...eye],performance.now()]);for(let i=0;i<3;i++){w[0][i]=Math.min(w[0][i],eye[i]);w[1][i]=Math.max(w[1][i],eye[i])}a.warm=len3(sub3(w[1],w[0]))>=.1&&performance.now()-w[2]>1000}
+  if(a.mode!=='set'){const s=a.now=arLook(a,f,view,pose);a.seen=s?[...a.seen,s].slice(-8):[];
+    if(s&&(a.mode==='m2'||a.mode==='m3')){a.way.push(s);if(a.way.length>120)a.way=a.way.filter((r,i)=>i%2||i>111)}
+    if(a.mode==='aim')a.lay=s&&s.z<=1.5?{o:along(eye,s.d,arMid(a.seen.map(r=>r.z))),x:right,y:up}:null}
   $('arx').style.left=(1-P[8])*50+'%';$('arx').style.top=(1+P[9])*50+'%';
   const labs={arw:null,arh:null},RED=[1,.357,.29,1],WHITE=[1,1,1,1];
   // A label sits just outside the middle of a side, pushed away from c
-  const lab=(k,p,c,n,v)=>{const q=on(p),z=on(c);if(!v||!flat(q)||!flat(z))return;const A=scr(q),B=scr(z),d=Math.hypot(A[0]-B[0],A[1]-B[1])||1,r=k==='arw'?24:52;labs[k]=[A[0]+(A[0]-B[0])/d*r,A[1]+(A[1]-B[1])/d*r,`${n} ${v.toFixed(1)}cm`]};
+  const lab=(k,p,c,n,v,r=k==='arw'?24:52)=>{const q=on(p),z=on(c);if(!v||!flat(q)||!flat(z))return;const A=scr(q),B=scr(z),d=Math.hypot(A[0]-B[0],A[1]-B[1])||1;labs[k]=[A[0]+(A[0]-B[0])/d*r,A[1]+(A[1]-B[1])/d*r,`${n} ${a.mode==='set'||a.mode==='aim'?'':'약 '}${v.toFixed(1)}cm`]};
   if((a.mode==='aim'||a.mode==='set')&&a.lay){
     const[w,h]=arReal(a),o=a.lay.o,[X,Y]=arAxes(a),k=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([i,j])=>along(along(o,X,i*w/200),Y,j*h/200));
     if(a.app)a.app.place([...k.flat(),pose1()].map(v=>v.toFixed(5)).join());else arQuad(a,k.map(on),0,[0,0,0,pose1()]);
@@ -1044,36 +1107,40 @@ function arFrame(t,f){
   else if(a.app)a.app.place('');
   const dot=(p,r,c)=>{const q=on(p);if(flat(q))arQuad(a,[[-1,1],[1,1],[-1,-1],[1,-1]].map(([i,j])=>[q[0]+i*r*px*q[3],q[1]+j*r*py*q[3],q[2],q[3]]),2,c)};
   const line=(A,B)=>{const p=on(A),q=on(B);if(!flat(p)||!flat(q))return;const s=scr(p),e=scr(q),d=Math.hypot(e[0]-s[0],e[1]-s[1])||1,nx=-(e[1]-s[1])/d,ny=(e[0]-s[0])/d,o=(c,k)=>[c[0]+nx*k*px*c[3],c[1]-ny*k*py*c[3],c[2],c[3]];for(const[k,c]of[[3.5,WHITE],[2,RED]])arQuad(a,[o(p,k),o(q,k),o(p,-k),o(q,-k)],1,c)};
-  const p=a.now&&a.now.p,size=(A,B)=>len3(sub3(A,B))*100,mid=(A,B)=>along(A,sub3(B,A),.5);
-  if(a.mode==='m2'){if(p){const d=sub3(p,a.a);a.side=Math.abs(dot3(d,up))>Math.abs(dot3(d,right))?'세로':'가로';line(a.a,p);lab('arw',mid(a.a,p),along(mid(a.a,p),up,-.05),a.side,size(a.a,p))}dot(a.a,10,WHITE);dot(a.a,7,RED)}
-  if(a.mode==='m3'){line(a.a,a.b);if(p){const r=arSide(a,p),C=along(a.b,r,1),D=along(a.a,r,1),o=mid(a.a,C);line(a.b,C);line(C,D);line(D,a.a);lab('arh',mid(a.b,C),o,a.side==='가로'?'세로':'가로',len3(r)*100);lab('arw',mid(a.a,a.b),o,a.side,size(a.a,a.b))}for(const q of[a.a,a.b]){dot(q,10,WHITE);dot(q,7,RED)}}
-  for(const k in labs){const e=$(k),l=labs[k];e.hidden=!l;if(l){const v=l[2].trim();if(e.textContent!==v)e.textContent=v;e.style.transform=`translate(${clamp(l[0],58,W2-58)}px,${clamp(l[1],30,H2-(a.th||150)-24)}px) translate(-50%,-50%)`}}
+  const F=a.now&&(a.mode==='m2'||a.mode==='m3')?arNow(a):null,p=F&&F.b,size=(A,B)=>len3(sub3(A,B))*100,mid=(A,B)=>along(A,sub3(B,A),.5);
+  if(a.mode==='m2'){if(p){a.a=F.a;const d=sub3(p,a.a);a.side=Math.abs(dot3(d,up))>Math.abs(dot3(d,right))?'세로':'가로';const m=mid(a.a,p),tall=a.side==='세로';line(a.a,p);lab('arw',m,along(m,tall?right:up,-.05),a.side,size(a.a,p),tall?95:46)}dot(a.a,10,WHITE);dot(a.a,7,RED)}
+  if(a.mode==='m3'){line(a.a,a.b);if(p){const r=arSide(a,p),C=along(a.b,r,1),D=along(a.a,r,1),o=mid(a.a,C);line(a.b,C);line(C,D);line(D,a.a);const tall=a.side==='세로';lab('arh',mid(a.b,C),o,tall?'가로':'세로',len3(r)*100,tall?46:95);if(H2>440)lab('arw',mid(a.a,a.b),o,a.side,size(a.a,a.b),tall?80:24)}for(const q of[a.a,a.b]){dot(q,10,WHITE);dot(q,7,RED)}}
+  for(const k in labs){const l=labs[k];if(l){l[0]=clamp(l[0],78,W2-78);l[1]=clamp(l[1],30,H2-(a.th||150)-24)}}
+  const wl=labs.arw,hl=labs.arh;if(wl&&hl&&Math.abs(wl[0]-hl[0])<146&&Math.abs(wl[1]-hl[1])<36){const[u,d]=wl[1]<hl[1]?[wl,hl]:[hl,wl];u[1]=d[1]-36} // one above the other, never one over the other
+  for(const k in labs){const e=$(k),l=labs[k];e.hidden=!l;if(l){const v=l[2].trim();if(e.textContent!==v)e.textContent=v;e.style.transform=`translate(${l[0]}px,${l[1]}px) translate(-50%,-50%)`}}
   if(!(a.n++%6))arUi();
 }
 const pose1=()=>Math.max(.5,pose.o/100);
-const arReady=a=>!!a.now&&a.now.z<=1.5&&a.seen.length>3;
+const arReady=a=>!!a.now&&a.now.z<=1.5&&a.now.z>=.15&&a.seen.length>3&&!!a.warm;
 function arUi(){
-  const a=ar;if(!a)return;const M=a.mode,ok=arReady(a),far=a.now&&a.now.z>1.5,set1=M==='set',t=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v},show=(k,v)=>{$(k).hidden=!v},side=a.side||'가로',other=side==='가로'?'세로':'가로';$('arskip').lastChild.textContent=other+' 건너뛰기';
+  const a=ar;if(!a)return;const M=a.mode,ok=arReady(a),far=a.now&&a.now.z>1.5,near=a.now&&a.now.z<.15,set1=M==='set',t=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v},show=(k,v)=>{$(k).hidden=!v},side=a.side||'가로',other=side==='가로'?'세로':'가로';$('arskip').lastChild.textContent=other+' 건너뛰기';
   show('arx',!set1&&!(M==='aim'&&ok));show('ardot',!set1);show('arfit',set1);$('arx').classList.toggle('on',ok);$('ardot').disabled=!ok;
   t('ardot',{aim:'여기에 놓기',m1:'시작점 정하기',m2:`${side} 끝점 정하기`,m3:`${other} 끝점 정하기`,set:''}[M]);
   const rest=M==='aim'||set1;show('armeasure',rest);show('arfill',set1&&a.area);show('arsave',set1&&a.area);show('arturn',set1);show('arplace',set1);show('arshot',rest&&a.app&&canShot);show('arplain',M==='aim');show('arskip',M==='m3');show('arcancel',!rest);
-  $('arsay').classList.toggle('warn',!set1&&!ok);show('ardist',!set1&&ok);$('arshot').disabled=M==='aim'&&!a.lay;$('arshot').classList.toggle('main',set1);
+  $('arsay').classList.toggle('warn',!set1&&!ok);show('ardist',!set1&&ok);show('arnote',!rest||set1&&a.area);$('arshot').disabled=M==='aim'&&!a.lay;$('arshot').classList.toggle('main',set1);
   if(set1){const[w]=arReal(a);t('arsay',a.said||'크기를 바꾸거나 촬영하세요.');show('arsize',a.area);if(a.area)t('arsize','잰 크기 '+areaText(a.area));const r=$('arcm');r.max=Math.round(60*a.box.w*10)/10;set('arcm',+w.toFixed(1),'cm')}
-  else{t('arsay',far?'너무 멉니다. 더 가까이 대 주세요.':!ok?'자리를 찾는 중입니다. 폰을 좌우로 천천히 움직이세요.':a.said||{aim:'도안을 자리에 맞추고 놓으세요.',m1:'동그라미를 한쪽 끝에 맞추세요.',m2:'동그라미를 반대쪽 끝에 맞추세요.',m3:`동그라미를 ${other}의 끝에 맞추세요.`}[M]);if(ok)t('ardist',`폰에서 ${Math.round(a.now.z*100)}cm 떨어짐`)}
-  a.th=$('artray').offsetHeight;
+  else{const cm=ok&&Math.round(a.now.z*100);t('arsay',far?'너무 멉니다. 더 가까이 대 주세요.':near?'너무 가깝습니다. 50cm쯤 떨어져 주세요.':!ok?'거리를 재는 중입니다. 폰을 좌우로 한 뼘쯤 천천히 움직이세요.':a.said||{aim:'도안을 자리에 맞추고 놓으세요.',m1:'동그라미를 한쪽 끝에 맞추세요.',m2:'폰을 돌리지 말고 그대로 옮겨 반대쪽 끝에 맞추세요.',m3:`폰을 그대로 옮겨 ${other}의 끝에 맞추세요.`}[M]);if(ok)t('ardist',`폰에서 ${cm}cm 떨어짐${!rest&&(cm<40||cm>80)?'. 50cm쯤이 더 정확합니다.':''}`)}
+  $('artray').classList.toggle('slim',!set1&&innerHeight<=600&&(!rest||innerWidth>=560));a.th=$('artray').offsetHeight;
 }
-const arGo=(m,said='')=>{const a=ar;if(!a)return;a.mode=m;a.said=said;a.seen=[];a.zs=[];if(m==='m1')a.a=a.b=a.area=null;if(m==='aim')a.lay=null;arUi()};
+const arGo=(m,said='')=>{const a=ar;if(!a)return;a.mode=m;a.said=said;a.seen=[];if(m==='m1'){a.a=a.b=a.area=a.A=null;a.way=[];a.off=false}if(m==='aim')a.lay=null;arUi()};
 // The measured sides become width and height by how the phone is held, so either side may be measured first
 function arDone(a,r){
   const d=sub3(a.b,a.a),o=along(along(a.a,d,.5),r||[0,0,0],.5),e=sub3(a.cam.eye,o),x=unit(d),y=r?unit(r):cross(unit(along(e,x,-dot3(e,x))),x),up=a.cam.up,w=len3(d)*100,h=r?len3(r)*100:null,s=Math.abs(dot3(x,up))>Math.abs(dot3(y,up));
   let Y=s?x:y,X=s?y:x;if(dot3(Y,up)<0)Y=Y.map(v=>-v);if(dot3(cross(X,Y),e)<0)X=X.map(v=>-v);
-  a.area=s?{w:h,h:w}:{w,h};a.lay={o,x:X,y:Y};a.turn=0;arGo('set')}
-$('ardot').onclick=()=>{const a=ar;if(!a||!arReady(a)||(a.mode==='aim'&&!a.lay))return;const p=arPoint(a);
+  a.area=s?{w:h,h:w}:{w,h};a.lay={o,x:X,y:Y};a.turn=0;arGo('set',a.off?'많이 다를 수 있습니다. 바로 위에서 한 번 더 재 보세요.':'')}
+$('ardot').onclick=()=>{const a=ar;if(!a||!arReady(a)||(a.mode==='aim'&&!a.lay))return;const F=a.mode==='m2'||a.mode==='m3'?arNow(a):null;
+  // So steep a surface is mostly a mistake. The number is shown, but not as one to rely on
+  if(F){a.off=a.off||F.tilt>.6;if(inApp&&window.TattooApp.arNote)window.TattooApp.arNote(JSON.stringify({side:a.mode,cm:len3(sub3(F.b,a.mode==='m2'?F.a:a.b))*100,on:F.on,tilt:F.tilt,z:F.z,looks:a.way.length,ends:[a.mode==='m2'?arRay(a.A):null,arRay(a.seen)],way:a.way.filter((r,i)=>!(i%4)).map(r=>[r.z,r.s.length,...r.e])}))}
   const near=v=>{if(len3(v)>=.005)return false;a.said='두 점이 너무 가깝습니다. 동그라미를 더 옮겨 주세요.';arUi();return true};
   if(a.mode==='aim')arGo('set');
-  else if(a.mode==='m1'){a.a=p;arGo('m2')}
-  else if(a.mode==='m2'){if(!near(sub3(p,a.a))){a.b=p;arGo('m3')}}
-  else if(a.mode==='m3'){const r=arSide(a,p);if(!near(r))arDone(a,r)}};
+  else if(a.mode==='m1'){a.A=a.seen;a.way=[...a.seen];a.a=a.now.p;arGo('m2')}
+  else if(a.mode==='m2'){if(!near(sub3(F.b,F.a))){a.a=F.a;a.b=F.b;a.way=[...a.seen];arGo('m3')}}
+  else if(a.mode==='m3'){const r=arSide(a,F.b);if(!near(r))arDone(a,r)}};
 $('armeasure').onclick=()=>arGo('m1');$('arcancel').onclick=()=>arGo('aim');$('arplace').onclick=()=>arGo('aim');
 $('arskip').onclick=()=>{if(ar&&ar.cam)arDone(ar,null)};
 $('arturn').onclick=()=>{if(ar){ar.turn=(ar.turn+1)%4;ar.said='';arUi()}};
@@ -1086,21 +1153,21 @@ $('arshot').onclick=()=>{const a=ar;if(a&&a.app&&!a.shooting){a.shooting=true;wi
 function arShot(b64,m){
   const a=ar,im=new Image();im.onload=()=>{if(ar!==a)return;
     const all=shrink(im,im.naturalWidth,im.naturalHeight,2000);body=mk(all.width,all.height*(1-(a.th||0)/innerHeight));body.getContext('2d').drawImage(all,0,0); // only what was visible above the buttons
-    pose={...POSE,o:pose.o};ppc=null;
+    pose={...POSE,o:pose.o};ppc=gauge=fitting=null;
     if(m&&a.lay&&(a.mode==='aim'||a.mode==='set')){const V=m.slice(16,32),P=m.slice(32,48),[w,h]=fit(),b=a.box,[X,Y]=arAxes(a),c=along(along(a.lay.o,X,(.5-b.x-b.w/2)*w/100),Y,-(.5-b.y-b.h/2)*h/100),at=p=>{const q=mul(P,mul(V,p));return[(q[0]/q[3]+1)/2*all.width,(1-q[1]/q[3])/2*all.height]},p=at(c),e=at(along(c,X,w/200)),d=[e[0]-p[0],e[1]-p[1]];
       pose.x=clamp(p[0]/body.width,0,1);pose.y=clamp(p[1]/body.height,0,1);ppc=Math.hypot(...d)*2/w;pose.r=turn(Math.atan2(d[1],d[0])*180/Math.PI)}
-    a.s.end().catch(()=>{});note='촬영했습니다.';tab='body';grip='move';refresh();const p=$('p-body');p.scrollTo({left:p.scrollWidth});keepShot()};
+    a.s.end().catch(()=>{});note='촬영했습니다.';tab='body';grip='move';refresh();photoPage();keepShot()};
   im.onerror=()=>{if(ar===a){a.shooting=false;a.said='촬영하지 못했습니다. 다시 눌러 주세요.';arUi()}};im.src='data:image/jpeg;base64,'+b64}
 // Measured sizes kept on this device: numbers only
 const SIZES=KEY+'-sizes';let sizes=[];try{sizes=JSON.parse(localStorage.getItem(SIZES)||'[]').filter(r=>r&&(r.w>0||r.h>0))}catch{}
 const keepSizes=()=>{try{localStorage.setItem(SIZES,JSON.stringify(sizes));return true}catch{return false}};
 function sizesUi(){$('sizepage').hidden=!sizes.length;$('sizes').replaceChildren(...sizes.map(r=>{const d=document.createElement('div');d.className='size';d.innerHTML=cmsHtml('',r)+'<p class="when"></p><div class="row"><button>도안 맞추기</button><button>지우기</button></div>';
-  d.querySelector('.when').textContent=new Date(r.t).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});const[u,x]=d.querySelectorAll('button');
+  d.querySelector('.when').textContent=new Date(r.t).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})+(r.by==='card'?', 카드로 잼':', AR로 잼(실제와 다를 수 있음)');const[u,x]=d.querySelectorAll('button');
   u.onclick=()=>{const o=inkBox(bodyArt());if(!o)return;fillArea(r,o,0);const[a,b]=real(o);note=`도안을 가로 ${a.toFixed(1)} × 세로 ${b.toFixed(1)}cm로 맞췄습니다.`;refresh()};
   sure(x,()=>{sizes=sizes.filter(q=>q!==r);keepSizes();sizesUi()});return d}))}
 $('arsave').onclick=()=>{const a=ar;if(!a||!a.area)return;if(a.kept!==a.area||!sizes.includes(a.rec)){a.rec={...a.area,t:Date.now()};a.kept=a.area;sizes=[a.rec,...sizes].slice(0,20)}
   a.said=keepSizes()?'크기를 저장했습니다. 미리보기의 잰 크기에서 볼 수 있습니다.':'이 기기에서는 크기를 저장할 수 없습니다.';sizesUi();arUi()};
-const what=()=>cropping?'crop':tab==='body'?(cam?'live':'body'):tab==='design'&&showOrig?'orig':'design';
+const what=()=>cropping?'crop':fitting?'gauge':tab==='body'?(cam?'live':'body'):tab==='design'&&showOrig?'orig':'design';
 // Room for the picture, measured only when it may have changed
 let PW=0,PH=0;const room=()=>{const p=$('paper');PW=p.clientWidth;PH=p.clientHeight};
 // While the finger rests, the finished design and its edges are worked out, so that the next screens open without waiting for them
@@ -1110,14 +1177,15 @@ function paint(k=what()){
   const empty=k==='body'&&!body;view.hidden=empty;$('hint').hidden=!empty;
   if(empty){$('hint').textContent='카메라를 켜거나 몸 사진을 넣으면 여기에서 도안을 얹어 볼 수 있습니다.';return}
   if(k==='live'){w=video.videoWidth||640;h=video.videoHeight||480}
-  if(k==='crop'){w=full.width;h=full.height}if(k==='body'){w=body.width;h=body.height}
+  if(k==='crop'){w=full.width;h=full.height}if(k==='body'||k==='gauge'){w=body.width;h=body.height}
   if(view.width!==w||view.height!==h){view.width=w;view.height=h}else x.clearRect(0,0,w,h);
   // Canvas is a replaced element: size it to fit the paper in both directions
   // While cropping it stays clear of the sides of the screen: a finger that starts there means 'back' to the phone
-  if(!PW)room();const f=Math.max(.01,Math.min((PW-(k==='crop'?72:28))/w,(PH-28)/h)),px=1/f;
+  if(!PW)room();const f=Math.max(.01,Math.min((PW-(k==='crop'||k==='gauge'?72:28))/w,(PH-28)/h)),px=1/f;
   view.style.width=w*f+'px';view.style.height=h*f+'px';
   if(k==='orig'){const p=outline(crop,0,0,w,h);x.save();if(p)x.clip(p);x.drawImage(src,0,0);x.restore()}
-  if(k==='body'){const a=bodyArt();x.drawImage(body,0,0);placed(x,w,h,a);if(ppc)sizeMarks(x,w,h,px*.8,a,w/px>260);appMark(x,w,h,px*.8)}
+  if(k==='gauge'){gaugePaint(x,w,h,px);return}
+  if(k==='body'){const a=bodyArt();showBody(x);placed(x,w,h,a);if(ppc)sizeMarks(x,w,h,px*.8,a,w/px>260);appMark(x,w,h,px*.8)}
   if(k==='live'){frame(x,w,h);placed(x,w,h,bodyArt())}
   if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h,p=outline(c,X,Y,A,B),free=c.k==='free',bars=(q,k=1)=>{x.lineCap=x.lineJoin='round';for(const[v,n]of[['#fff',5.5],['#ff5b4a',3]]){x.strokeStyle=v;x.lineWidth=n*k*px;x.stroke(q)}};x.fillStyle='rgba(0,0,0,.62)';
     if(free){ // drawn by hand: the line follows the finger; once closed, only what it holds stays bright, or all but that, also where it crosses itself
@@ -1138,6 +1206,15 @@ function paint(k=what()){
     if(tab==='draw'&&texts[sel]){const t=texts[sel],[a,b]=textBox(x,t);x.save();x.translate(t.x,t.y);x.rotate(t.r*Math.PI/180);x.setLineDash([8*px,6*px]);x.lineWidth=1.5*px;x.strokeStyle='#ff5b4a';x.strokeRect(-a/2-8*px,-b/2-4*px,a+16*px,b+8*px);x.restore()}
   }
 }
+// The card or the ruler on the photo, with open rings where the finger takes hold. Under a finger nothing can be seen, so what is there shows three times as large in a corner
+function gaugePaint(x,w,h,px){
+  const f=fitting,g=carded(f.c),card=g.edge(),pts=(f.step?f.r:f.c).map(([a,b])=>[a*w,b*h]),rod=new Path2D(),two=(q,n)=>{x.lineCap=x.lineJoin='round';for(const[v,m]of[['#fff',n*2],['#ff5b4a',n]]){x.strokeStyle=v;x.lineWidth=m;x.stroke(q)}},ring=(X,Y,r,n)=>{const q=new Path2D();q.arc(X,Y,r,0,7);two(q,n)};
+  if(f.step){const[[a,b],[c,d]]=pts,l=Math.hypot(c-a,d-b)||1,i=-(d-b)/l*9*px,j=(c-a)/l*9*px;rod.moveTo(a,b);rod.lineTo(c,d);for(const[X,Y]of pts){rod.moveTo(X-i,Y-j);rod.lineTo(X+i,Y+j)}}
+  const lay=n=>{x.drawImage(body,0,0);if(f.step){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=n*.7;x.stroke(card);two(rod,n)}else{const q=new Path2D();q.rect(0,0,w,h);q.addPath(card);x.fillStyle='rgba(0,0,0,.45)';x.fill(q,'evenodd');two(card,n)}};
+  lay(2*px);const on=act&&act.k==='gauge'?act.i:-1;pts.forEach(([X,Y],i)=>ring(X,Y,(i===on?17:13)*px,2.2*px));
+  if(f.step){const r=ruled(f),[[a,b],[c,d]]=pts,l=Math.hypot(c-a,d-b)||1,i=-(d-b)/l,j=(c-a)/l,k=(r.w?j<0:i>0)?1:-1,o=(r.w?30:54)*px;pill(x,areaText(r),(a+c)/2+i*k*o,(b+d)/2+j*k*o,px*1.2,w,h)}
+  if(on>=0){const[X,Y]=pts[on],R=Math.min(62*px,w*.3,h*.3),e=R+4*px,A=X<w/2?w-e:e,B=Math.hypot(X-A,Y-e)>R+34*px?e:h-e;
+    x.save();x.beginPath();x.arc(A,B,R,0,7);x.clip();x.fillStyle='#161616';x.fillRect(A-R,B-R,2*R,2*R);x.translate(A,B);x.scale(3,3);x.translate(-X,-Y);lay(.45*px);x.restore();ring(A,B,R,1.6*px)}}
 const fit=()=>{let w=st.cm,h=w*H/W;if(h>90){h=90;w=h*W/H}return[w,h]};
 const attr=(e,k,v)=>{v=String(v);if(e.getAttribute(k)!==v)e.setAttribute(k,v)},text=(e,v)=>{if(e.textContent!==v)e.textContent=v}; // only what changed is touched
 const press=(id,v)=>attr($(id),'aria-pressed',!!v);
@@ -1161,14 +1238,17 @@ function chipsUi(){const gone=c=>c.has<4e-4,k=JSON.stringify([st.edge,(pal||[]).
   $('chips').innerHTML=chip(-1,st.edge?rgb(st.edge):null,'선',st.edge?'선 색':'선(빠짐)')+(pal||[]).map((c,i)=>gone(c)?'':chip(i,c.now,'',c.now?near(c.now):near(c.raw)+'(빠짐)')).join('')}
 function ui(){
   if(st.mode==='photo'&&tool==='fill')tool='pen';
-  if(W&&scaled())pose.s=fit()[0]*ppc/body.width*100;
+  if(gauge&&body&&!cam)ppc=cardPpc();if(W&&scaled())pose.s=fit()[0]*ppc/body.width*100;
   {const on=scaled();$('l-bsize').hidden=on;$('l-bcm').hidden=!on;const c=$('arcard');c.hidden=!lastAr||!!cam;
-    if(W&&tab==='body'&&(on||lastAr)){const o=inkBox(bodyArt()),[w,h]=real(o);$('bcm').max=Math.round(60*(o?o.w:1)*10)/10;set('bcm',+w.toFixed(1),'cm');if(lastAr){const t=cmsHtml('도안 크기',{w,h})+(lastAr.area?cmsHtml('잰 크기',lastAr.area):'');if(c.shown!==t){c.shown=t;c.innerHTML=t}}}}
+    if(W&&tab==='body'&&(on||lastAr)){const o=inkBox(bodyArt()),[w,h]=real(o);$('bcm').max=Math.round(60*(o?o.w:1)*10)/10;set('bcm',+w.toFixed(1),'cm');if(lastAr){const t=cmsHtml('도안 크기',{w,h})+(lastAr.area?cmsHtml('잰 크기',lastAr.area,'<p class="say">AR로 잰 크기는 실제와 다를 수 있습니다. 시술 전에 자로 확인하세요.</p>'):'');if(c.shown!==t){c.shown=t;c.innerHTML=t}}}}
   mark('tabs','tab',tab,'aria-selected');mark('modes','mode',st.mode);mark('tools','tool',tool);$('tools').children[1].hidden=st.mode==='photo';
   {const own=COLORS.some(q=>q[0]===st.color),c=$('colors');mark('colors','color',own?st.color:'more');swatch(c.lastElementChild,own?'':st.color,own);c.hidden=has('color photo');$('chips').hidden=st.mode!=='color';$('asis').hidden=st.mode!=='photo';if(st.mode==='color')chipsUi()}
   inksUi('pencolors',penNow());$('textcolors').hidden=!texts[sel];if(texts[sel])inksUi('textcolors',texts[sel].c||'');
-  for(const[k]of TABS)$('p-'+k).hidden=!!cropping||k!==tab;
-  $('tabs').hidden=$('info').hidden=!!cropping;$('cropbar').hidden=!cropping;$('side').classList.toggle('cropping',!!cropping);
+  for(const[k]of TABS)$('p-'+k).hidden=!!cropping||!!fitting||k!==tab;
+  $('tabs').hidden=$('info').hidden=!!cropping||!!fitting;$('cropbar').hidden=!cropping;$('gaugebar').hidden=!fitting;$('side').classList.toggle('cropping',!!cropping||!!fitting);
+  if(fitting){const f=fitting,g=carded(f.c),lean=g.ok?g.scale(...g.mid).lean:9,one=f.step;$('gaugeok').disabled=!g.ok||!f.moved;text($('gaugeok'),one?'완료':'다음');$('gaugeuse').hidden=$('gaugeback').hidden=$('gaugecm').hidden=!one;$('gaugeno').hidden=!!one;
+    text($('gaugesay'),one?f.said||(lean>1.3?'카드가 비스듬히 찍혀 조금 다를 수 있습니다. 바로 위에서 찍으면 더 정확합니다.':'두 동그라미를 재고 싶은 곳의 양 끝에 맞추세요. 카드와 같은 높이의 피부라야 맞습니다.'):!g.ok?'동그라미가 서로 엇갈렸습니다. 카드의 네 모서리에 하나씩 맞추세요.':f.moved&&lean>1.9?'카드 모양과 많이 다릅니다. 동그라미를 네 모서리에 다시 맞추세요.':'동그라미를 끌어 주황 선을 사진 속 카드 가장자리에 맞추세요. 은행\u00a0카드, 교통카드, 신분증이면 됩니다.');
+    if(one){const t=cmsHtml('',ruled(f)),e=$('gaugecm');if(e.shown!==t){e.shown=t;e.innerHTML=t}}}
   if(cropping){const v=way(cropping);mark('cropways','way',v);mark('shapes','shape',cropping.k);for(const d of $('cropbox').children)d.classList.toggle('on',d.dataset.way===v);
     const out=cropping.out,none=out&&remains(cropping)<.0025?'남는 곳이 거의 없습니다. 선택 반전을 다시 누르세요.':'';$('cropinv').disabled=v==='free'?!cropping.d:v==='wand'&&!cropping.t.length;
     $('cropring').classList.toggle('off',v==='box'&&!out);press('cropring',rimOn(cropping));$('cropok').disabled=(v==='free'||v==='wand')&&!cropping.d||!!cropping.few||!!none;
@@ -1186,7 +1266,7 @@ function ui(){
   press('bg',st.bg);press('inv',st.inv);press('mirror',st.mirror);press('orig',showOrig);press('flip',flip);press('bare',bare);$('bare').hidden=st.mode==='line'&&!ops.some(s=>s.c||s.t==='fill')&&!texts.some(t=>t.c);press('check',checking);
   $('undo').disabled=!ops.length;$('redoop').disabled=!undone.length;
   const t=texts[sel];$('deltext').disabled=!t;$('textopts').hidden=!t;if(t){set('tsize',t.z);set('trot',t.r,'°');mark('fonts','font',t.f)}
-  $('bodysave').hidden=!body;$('bodypick').classList.toggle('main',!body);$('bodypick').querySelector('span').hidden=!!body;$('bodyfile').setAttribute('aria-label',body?'다른 몸 사진 넣기':'몸 사진 넣기');$('fit').hidden=!body&&!cam;
+  $('bodysave').hidden=$('gaugego').hidden=!body||!!cam;$('bodyhint').hidden=!!body;$('bodypick').classList.toggle('main',!body);$('bodypick').querySelector('span').hidden=!!body;$('bodyfile').setAttribute('aria-label',body?'다른 몸 사진 넣기':'몸 사진 넣기');$('fit').hidden=!body&&!cam;
   {const b=$('live'),on=!!cam;if(b.dataset.on!==String(on)){b.dataset.on=on;b.className=on?'':'main';b.innerHTML=on?ic('camoff'):ic('body')+'카메라 켜기';if(on)b.setAttribute('aria-label','카메라 끄기');else b.removeAttribute('aria-label')}}$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam||!!lastAr;
   view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',cropping?!['free','wand'].includes(cropping.k):tab==='body'||(tab==='draw'&&tool==='text'));
   if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
@@ -1238,7 +1318,7 @@ function cut(next){ // apply a crop, carrying strokes and letters along
     for(const t of texts){const a=st.mirror?W-X(oW-t.x):X(t.x);t.x=Math.min(W*.95,Math.max(W*.05,a));t.y=Math.min(H*.95,Math.max(H*.05,Y(t.y)));t.z=Math.min(40,Math.max(2,Math.round(t.z*k*big)))}}
   ink=null;marks=null;artCache=null;layerNo++;layer.width=W;layer.height=H;hued=false;pal=null;
 }
-function setImage(c,isSample){full=c;W=H=0;ops=[];undone=[];texts=[];sel=-1;curId=null;lastAr=null;$('jobname').value='';$('text').value='';cropping=lasso=wand=null;range=20;rest=true;sample=isSample;showOrig=false;note='';swap=[];cut({x:0,y:0,w:1,h:1});redo();jobsUi()}
+function setImage(c,isSample){full=c;W=H=0;ops=[];undone=[];texts=[];sel=-1;curId=null;lastAr=null;$('jobname').value='';$('text').value='';cropping=lasso=wand=fitting=null;range=20;rest=true;sample=isSample;showOrig=false;note='';swap=[];cut({x:0,y:0,w:1,h:1});redo();jobsUi()}
 const dataUrl=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
 // Photos the page cannot open itself (HEIC from an iPhone): the Android app (1.7 and later) turns them into JPEG with the phone's own decoder
 async function phoneJpeg(f){
@@ -1253,7 +1333,7 @@ function load(f,then,again){
   im.onerror=bad;im.src=url;
 }
 const loadPhoto=f=>load(f,im=>{tab='design';st.mirror=false;setImage(shrink(im,im.naturalWidth,im.naturalHeight,2400),false);note=st.mode==='line'?'스타일에서 도안 모양을 고르세요.':'';ui()});
-const loadBody=f=>load(f,im=>{body=shrink(im,im.naturalWidth,im.naturalHeight,2000);ppc=null;tab='body';note='';refresh()});
+const loadBody=f=>load(f,im=>{body=shrink(im,im.naturalWidth,im.naturalHeight,2000);ppc=gauge=fitting=null;tab='body';note='';refresh()});
 function rose(){
   const c=mk(900,1100),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1100);
   const leaf=(X,Y,a,s)=>{x.save();x.translate(X,Y);x.rotate(a);x.scale(s,s);const g=x.createLinearGradient(0,-60,0,60);g.addColorStop(0,'#9aa89a');g.addColorStop(.5,'#4a5a4a');g.addColorStop(.52,'#8b998b');g.addColorStop(1,'#3a463a');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(60,-95,170,-80,250,0);x.bezierCurveTo(170,70,60,85,0,0);x.fill();x.restore()};
@@ -1377,18 +1457,18 @@ async function saveJob(fresh){
   while(running)await wait(80);
   try{
     const id=!fresh&&curId||Date.now()+'-'+Math.random().toString(36).slice(2,7),c=mk(160,160),x=c.getContext('2d'),a=finished(),f=160/Math.max(W,H);x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(a,(160-W*f)/2,(160-H*f)/2,W*f,H*f);
-    const job={id,name:$('jobname').value.trim()||'이름 없는 작업',time:Date.now(),sample,photo:full.jpg||(full.jpg=await blobOf(full,'image/jpeg',.93)),body:body?body.jpg||(body.jpg=await blobOf(body,'image/jpeg',.9)):null,crop,st:{...st},swap,ops,texts,pose,ppc,thumb:c.toDataURL('image/png')},now=state();
+    const job={id,name:$('jobname').value.trim()||'이름 없는 작업',time:Date.now(),sample,photo:full.jpg||(full.jpg=await blobOf(full,'image/jpeg',.93)),body:body?body.jpg||(body.jpg=await blobOf(body,'image/jpeg',.9)):null,crop,st:{...st},swap,ops,texts,pose,ppc,gauge,thumb:c.toDataURL('image/png')},now=state();
     await store('readwrite',s=>{s.put(job)});curId=id;kept=now;note='이 기기에 저장했습니다.';
   }catch{note='저장하지 못했습니다. 기기의 남은 공간을 확인해 주세요.'}
   ui();jobsUi();
 }
 // The work as it was last kept, to tell whether leaving now would lose anything
-let kept=null;const state=()=>[JSON.stringify([crop,st,ops,texts,pose,swap]),body],unsaved=()=>(!sample||ops.length||texts.length||!!body)&&!(curId&&kept&&state().every((v,i)=>v===kept[i]));
+let kept=null;const state=()=>[JSON.stringify([crop,st,ops,texts,pose,swap,gauge]),body],unsaved=()=>(!sample||ops.length||texts.length||!!body)&&!(curId&&kept&&state().every((v,i)=>v===kept[i]));
 const image=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{ok(shrink(im,im.naturalWidth,im.naturalHeight,2400));URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u});
 async function openJob(id){
   try{
     const j=await store('readonly',s=>s.get(id)),p=await image(j.photo),b=j.body?await image(j.body):null;p.jpg=j.photo;if(b)b.jpg=j.body; // kept as they are, so saving again does not wear them down
-    Object.assign(st,DEF,known(j.st));setImage(p,!!j.sample);cut(j.crop);ops=j.ops;texts=j.texts;swap=Array.isArray(j.swap)?j.swap:[];body=b;ppc=b&&j.ppc>0?j.ppc:null;pose={...POSE,...j.pose};
+    Object.assign(st,DEF,known(j.st));setImage(p,!!j.sample);cut(j.crop);ops=j.ops;texts=j.texts;swap=Array.isArray(j.swap)?j.swap:[];body=b;ppc=b&&j.ppc>0?j.ppc:null;gauge=b&&j.gauge&&j.gauge.c&&j.gauge.r?j.gauge:null;fitting=null;pose={...POSE,...j.pose};
     curId=j.id;$('jobname').value=j.name;for(const t of texts)loadFont(t);tab='design';note=`'${j.name}' 작업을 열었습니다.`;redo();kept=state();jobsUi();
   }catch{note='이 작업을 열지 못했습니다.';ui()}
 }
@@ -1450,12 +1530,24 @@ document.addEventListener('focusout',e=>{const o=e.target;if(o!==typing)return;t
 $('live').onclick=()=>{if(cam){stopCam();liveSay('');refresh()}else openCam()};
 $('camflip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
 // Keeps the current camera picture as the body photo, so it can be adjusted and saved
-$('camshot').onclick=()=>{const w=video.videoWidth,h=video.videoHeight;if(!w)return;body=mk(w,h);ppc=null;frame(body.getContext('2d'),w,h);stopCam();liveSay('');note='촬영했습니다.';refresh();const p=$('p-body');p.scrollTo({left:p.scrollWidth});keepShot()};
+$('camshot').onclick=()=>{const w=video.videoWidth,h=video.videoHeight;if(!w)return;body=mk(w,h);ppc=gauge=fitting=null;frame(body.getContext('2d'),w,h);stopCam();liveSay('');note='촬영했습니다.';refresh();photoPage();keepShot()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam){stopCam();liveSay('화면을 벗어나서 카메라를 껐습니다.');refresh()}});
 for(const b of $('grip').children)if(b.dataset.grip)b.onclick=()=>{grip=b.dataset.grip;refresh()};
 $('posereset').onclick=()=>{pose={...POSE};refresh()};
+// The preview has its photo on the last of its pages; a panel that was hidden begins again at the first
+const photoPage=()=>{const p=$('p-body');p.scrollTo({left:p.scrollWidth})};
+$('gaugego').onclick=()=>{if(!body)return;const g=gauge,w=body.width,h=body.height,a=.2*Math.min(1,h/w*1.2),b=a*w/h*CARD[1]/CARD[0];
+  fitting={step:0,moved:!!g,c:g?g.c.map(p=>[...p]):[[.5-a,.5-b],[.5+a,.5-b],[.5+a,.5+b],[.5-a,.5+b]],r:g?g.r.map(p=>[...p]):null};act=null;note='';refresh()};
+$('gaugeno').onclick=()=>{fitting=act=null;refresh();photoPage()};$('gaugeback').onclick=()=>{fitting.step=0;fitting.said='';act=null;refresh()};
+const gauged=()=>{gauge={c:fitting.c,r:fitting.r};fitting=act=null;note='카드로 크기를 맞췄습니다. 카드 안쪽은 흐리게 가렸습니다.'};
+$('gaugeok').onclick=()=>{const f=fitting;if(f.step){gauged();refresh();photoPage();return}f.step=1;f.said='';act=null;if(!f.r){const y=f.c.reduce((v,p)=>v+p[1],0)/4>.5?.25:.75;f.r=[[.3,y],[.7,y]]}refresh()};
+// The design comes to lie on the ruler, as long as it is and turned like it
+$('gaugefill').onclick=()=>{const r=ruled(fitting),o=inkBox(bodyArt());if(!o)return;const[[x0,y0],[x1,y1]]=fitting.r,w=body.width,h=body.height,X=(x1-x0)*w,Y=(y1-y0)*h;gauged();fillArea(r,o,0);
+  pose.r=Math.round((r.w?Math.atan(Y/X):-Math.atan(X/Y))*180/Math.PI);pose.x=(x0+x1)/2;pose.y=(y0+y1)/2;const t=pose.r*Math.PI/180,k=cardPpc(),[W,H]=fit(),i=(o.x+o.w/2-.5)*W*k,j=(o.y+o.h/2-.5)*H*k;pose.x=clamp(pose.x-(i*Math.cos(t)-j*Math.sin(t))/w,0,1);pose.y=clamp(pose.y-(i*Math.sin(t)+j*Math.cos(t))/h,0,1);
+  const[a,b]=real(o);note=`도안을 가로 ${a.toFixed(1)} × 세로 ${b.toFixed(1)}cm로 맞췄습니다.`;refresh();photoPage()};
+$('gaugekeep').onclick=()=>{sizes=[{...ruled(fitting),t:Date.now(),by:'card'},...sizes].slice(0,20);fitting.said=keepSizes()?'크기를 저장했습니다. 미리보기의 잰 크기에서 볼 수 있습니다.':'이 기기에서는 크기를 저장할 수 없습니다.';sizesUi();ui()};
 // The Android app (1.7 and later) asks here first when back is pressed: true means something was open and is closed now
-window.appBack=()=>{if(inkSheet&&inkSheet.open){inkSheet.close();return true}if(quitAsk&&quitAsk.open){quitAsk.close();return true}if(cropping){$('cropno').click();return true}if(cam||camWait){stopCam();liveSay('');refresh();return true}if(window.TattooApp&&window.TattooApp.quit){askQuit();return true}return false};
+window.appBack=()=>{if(inkSheet&&inkSheet.open){inkSheet.close();return true}if(quitAsk&&quitAsk.open){quitAsk.close();return true}if(cropping){$('cropno').click();return true}if(fitting){$(fitting.step?'gaugeback':'gaugeno').click();return true}if(cam||camWait){stopCam();liveSay('');refresh();return true}if(window.TattooApp&&window.TattooApp.quit){askQuit();return true}return false};
 // Nothing open any more: the app (2.1 and later) can be left, but asks first. Older ones step into the background by themselves
 let quitAsk=null;
 function askQuit(){
@@ -1463,7 +1555,7 @@ function askQuit(){
     d.innerHTML='<h2 id="quithead">종료하시겠습니까?</h2><p>작업함에 저장하지 않은 작업은 사라집니다.</p><div class="row"><button class="main">예</button><button>아니오</button></div>';
     const[yes,no]=d.querySelectorAll('button');yes.onclick=()=>window.TattooApp.quit();no.onclick=()=>d.close();document.body.append(d)}
   quitAsk.querySelector('p').hidden=!unsaved();quitAsk.showModal();quitAsk.focus()}
-const bodySave=()=>save(()=>{clearTimeout(stir);stir=0;const c=mk(body.width,body.height),x=c.getContext('2d');const a=bodyArt();x.drawImage(body,0,0);placed(x,c.width,c.height,a);const u=Math.max(c.width,c.height)/430;if(scaled())sizeMarks(x,c.width,c.height,u,a);appMark(x,c.width,c.height,u);return blobOf(c,'image/jpeg',.93)},`tattoo-${stamp()}.jpg`);
+const bodySave=()=>save(()=>{clearTimeout(stir);stir=0;const c=mk(body.width,body.height),x=c.getContext('2d');const a=bodyArt();showBody(x);placed(x,c.width,c.height,a);const u=Math.max(c.width,c.height)/430;if(scaled())sizeMarks(x,c.width,c.height,u,a);appMark(x,c.width,c.height,u);return blobOf(c,'image/jpeg',.93)},`tattoo-${stamp()}.jpg`);
 $('bodysave').onclick=()=>bodySave();
 
 /* moving house: an old address sends people on to HOME. Work saved at the old address is locked to it by the browser,
@@ -1558,6 +1650,9 @@ function hit(X,Y){const x=view.getContext('2d'),s=10*perPx();for(let i=texts.len
 const pinch=()=>{const[a,b]=[...ptr.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
 view.onpointerdown=e=>{
   if(!view.classList.contains('live')||e.button>0)return;e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch{}const p=at(e);ptr.set(e.pointerId,p);
+  if(fitting){if(ptr.size>1)return;const w=view.width,h=view.height,f=fitting,P=f.step?f.r:f.c,u=perPx(),d=P.map(([a,b])=>Math.hypot(a*w-p[0],b*h-p[1])/u),i=d.indexOf(Math.min(...d));if(d[i]<40){act={k:'gauge',id:e.pointerId,i,p,t:e.timeStamp};later();return}
+    let on=false;if(f.step){const[[a,b],[c,q]]=P.map(([a,b])=>[a*w,b*h]),l=(c-a)**2+(q-b)**2||1,k=clamp(((p[0]-a)*(c-a)+(p[1]-b)*(q-b))/l,0,1);on=Math.hypot(a+k*(c-a)-p[0],b+k*(q-b)-p[1])<28*u}else on=view.getContext('2d').isPointInPath(carded(f.c).edge(),...p);
+    if(on)act={k:'gauge',id:e.pointerId,i:-1,p,t:e.timeStamp};return} // held between its ends, it moves as a whole
   if(tab==='body'&&!cropping){act=ptr.size===2?{k:'pinch',s:pinch(),pose:{...pose}}:{k:'pose',p,pose:{...pose}};return}
   if(ptr.size>1){if(act&&act.k==='wand'){act=null;refresh()}else if(act&&act.k==='pour')act=null;return} // two fingers are no press
   if(cropping&&cropping.k==='free'){act={k:'lasso',id:e.pointerId,p:[p]};later();return}
@@ -1591,11 +1686,13 @@ view.onpointermove=e=>{
       if(act.off?off:!off&&far<(l.length?3:8)*u)continue;const r=off?[-1,-1]:partOf(z);l.push(...r);act.g.to(...r);act.off=off;act.p=z}
     veil(act);later();return}
   const dx=p[0]-act.p[0],dy=p[1]-act.p[1];
+  if(act.k==='gauge'){if(!fitting||act.id!==e.pointerId)return;const P=fitting.step?fitting.r:fitting.c,u=perPx(),k=e.pointerType==='mouse'?1:clamp(.3+(Math.hypot(dx,dy)/u/Math.max(4,e.timeStamp-act.t)-.04)*3,.3,1),l=act.i<0?P:[P[act.i]]; // a slow finger moves it by less, which makes the last hair easy
+    const X=clamp(dx*k/w,-Math.min(...l.map(q=>q[0])),1-Math.max(...l.map(q=>q[0]))),Y=clamp(dy*k/h,-Math.min(...l.map(q=>q[1])),1-Math.max(...l.map(q=>q[1])));for(const q of l){q[0]+=X;q[1]+=Y}act.p=p;act.t=e.timeStamp;fitting.moved=true;fitting.said='';later(true);return}
   if(act.k==='text'&&texts[sel]){const t=texts[sel];t.x=clamp(act.x+dx,0,W);t.y=clamp(act.y+dy,0,H);marks=null;later()}
   if(act.k==='pose'&&grip!=='move'){ // drag turns or curls the design, measured along its own sides
     const q=act.pose,a=-q.r*Math.PI/180,m=Math.min(w,h),X=(dx*Math.cos(a)-dy*Math.sin(a))/m,Y=(dx*Math.sin(a)+dy*Math.cos(a))/m;
     if(grip==='tilt'){pose.tx=clamp(q.tx+X*130,-75,75);pose.ty=clamp(q.ty+Y*130,-75,75)}else{pose.bx=clamp(q.bx+X*200,-100,100);pose.by=clamp(q.by+Y*200,-100,100)}settle();later(true)}
-  else if(act.k==='pose'){pose.x=clamp(act.pose.x+dx/w,0,1);pose.y=clamp(act.pose.y+dy/h,0,1);later()}
+  else if(act.k==='pose'){pose.x=clamp(act.pose.x+dx/w,0,1);pose.y=clamp(act.pose.y+dy/h,0,1);later(!!gauge)}
   if(act.k==='crop'&&cropping){const c=act.c,n=cropping,m=.05,X=dx/w,Y=dy/h;
     if(n.k&&act.h&&act.v){ // a shape pulled by its corner keeps its proportions
       const k=clamp(1+(act.h*X/c.w+act.v*Y/c.h)/2,Math.min(1,m/Math.min(c.w,c.h)),Math.min((act.h<0?c.x+c.w:1-c.x)/c.w,(act.v<0?c.y+c.h:1-c.y)/c.h));
@@ -1606,10 +1703,10 @@ view.onpointermove=e=>{
 };
 view.onpointerup=view.onpointercancel=e=>{ptr.delete(e.pointerId);if(act&&act.k==='lasso'&&act.id===e.pointerId){const p=act.p;act=null;if(cropping&&cropping.k==='free'&&e.type==='pointerup')closeLasso(p);refresh()}
   if(act&&act.k==='wand'&&act.id===e.pointerId){const{q,g,t}=act,l=q[4];act=null;while(l.length&&l[l.length-1]<0)l.length-=2;if(!l.length)q.length=4;if(e.type==='pointerup'&&cropping&&cropping.k==='wand')picked([...cropping.t,q],t===cropping.t&&g);refresh()} // not when the phone took this touch for itself
-  if(act&&act.k==='crop'&&cropping&&cropping.out)ui();
+  if(act&&act.k==='crop'&&cropping&&cropping.out)ui();if(act&&act.k==='gauge'&&act.id===e.pointerId){act=null;later(true)}
   if(act&&act.k==='pour'&&act.id===e.pointerId){const p=act.p;act=null;if(e.type==='pointerup')pour(st.mirror?W-p[0]:p[0],p[1])}
   if(act&&act.k==='pinch'&&ptr.size===1)act={k:'pose',p:[...ptr.values()][0],pose:{...pose}};else if(!ptr.size)act=null};
-view.addEventListener('wheel',e=>{if(tab!=='body'||cropping||(!body&&!cam))return;e.preventDefault();setSize(pose.s*Math.exp(-e.deltaY*.0012));later(true)},{passive:false});
+view.addEventListener('wheel',e=>{if(tab!=='body'||cropping||fitting||(!body&&!cam))return;e.preventDefault();setSize(pose.s*Math.exp(-e.deltaY*.0012));later(true)},{passive:false});
 const P=$('paper'),take=f=>tab==='body'?loadBody(f):loadPhoto(f);
 P.ondragover=e=>{e.preventDefault();P.classList.add('drop')};P.ondragleave=()=>P.classList.remove('drop');
 P.ondrop=e=>{e.preventDefault();P.classList.remove('drop');take(e.dataTransfer.files[0])};
